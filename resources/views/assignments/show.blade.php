@@ -15,30 +15,23 @@
                     <span class="badge-code-modern">{{ $assignment->course->code ?? 'TUGAS' }}</span>
                     <span class="badge-status-dot {{ $assignment->status }}">
                         <span class="dot"></span>
-                        {{ ucfirst($assignment->status) }}
+                        {{ match($assignment->status) { 'published' => 'Diterbitkan', 'draft' => 'Draf', 'closed' => 'Ditutup', default => ucfirst($assignment->status) } }}
                     </span>
                 </div>
                 <h1 style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin: 0 0 0.4rem 0;">
                     {{ $assignment->title }}
                 </h1>
                 <div style="font-size: 0.85rem; color: #64748b; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                    <span>Batas Waktu: <strong>{{ $assignment->due_at?->translatedFormat('d M Y, H:i') }}</strong></span>
+                    <span>Tenggat: <strong>{{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}</strong></span>
                     <span>&bull;</span>
                     <span>Nilai Maksimal: <strong>{{ $assignment->max_score }}</strong></span>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 @can('manage', [\App\Models\Rubric::class, $assignment])
-                    <a href="{{ route('assignments.rubric.manage', $assignment) }}" class="btn-open-class" style="color: #2563eb; border-color: #bfdbfe; text-decoration: none; font-weight: 700; background: #eff6ff; display: inline-flex; align-items: center; gap: 0.4rem;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                            <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
-                            <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
-                            <path d="M7 21h10"/>
-                            <path d="M12 3v18"/>
-                            <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
-                        </svg>
-                        <span>{{ $assignment->rubric ? 'Kelola Rubrik' : '+ Buat Rubrik' }}</span>
+                    <a href="{{ route('assignments.rubric.manage', $assignment) }}" class="btn-open-class" style="color: #2563eb; border-color: #bfdbfe; background: #eff6ff;">
+                        {{ $assignment->rubric ? 'Kelola Rubrik' : 'Buat Rubrik' }}
                     </a>
                 @endcan
                 @can('update', $assignment)
@@ -47,10 +40,10 @@
                     </a>
                 @endcan
                 @can('delete', $assignment)
-                    <form action="{{ route('assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Hapus tugas ini?');" style="display: inline; margin: 0;">
+                    <form action="{{ route('assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Hapus tugas ini?');" style="display: inline-flex; margin: 0;">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca;">
+                        <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">
                             Hapus
                         </button>
                     </form>
@@ -99,7 +92,7 @@
                         <div class="submission-status-box">
                             <span class="status-lbl">Waktu Pengumpulan</span>
                             <p class="status-val">
-                                {{ $mySubmission->submitted_at?->translatedFormat('d M Y, H:i') }}
+                                {{ $mySubmission->submitted_at ? $mySubmission->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                             </p>
                         </div>
 
@@ -124,7 +117,7 @@
 
                     @if($mySubmission->grade && $mySubmission->grade->feedback)
                         <div style="margin-bottom: 1.5rem; padding: 1.25rem; background: #f0fdf4; border-radius: 14px; border: 1px solid #bbf7d0;">
-                            <strong style="color: #166534; font-size: 0.875rem;">Catatan Penilai (Feedback):</strong>
+                            <strong style="color: #166534; font-size: 0.875rem;">Catatan Umpan Balik Dosen:</strong>
                             <p style="color: #15803d; font-size: 0.95rem; margin-top: 0.25rem; line-height: 1.6;">{{ $mySubmission->grade->feedback }}</p>
                         </div>
                     @endif
@@ -159,7 +152,7 @@
                             <form action="{{ route('submissions.destroy', $mySubmission) }}" method="POST" onsubmit="return confirm('Hapus pengumpulan tugas Anda? Berkas fisik akan ikut terhapus dari server.');" style="display: inline; margin: 0;">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca;">
+                                <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">
                                     Hapus Pengumpulan
                                 </button>
                             </form>
@@ -183,7 +176,7 @@
                                     @csrf
                                     <div style="margin-bottom: 1rem;">
                                         <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
-                                            Pilih Berkas Pengganti (PDF, DOC, DOCX - Maksimal 5 MB) *
+                                            Pilih Berkas Pengganti (PDF, DOC, DOCX - Maksimal 5 MB) <span style="color: #dc2626;">*</span>
                                         </label>
                                         <input type="file" name="file" accept=".pdf,.doc,.docx" required class="filter-search-input" style="padding-left: 1rem;">
                                         @error('file')
@@ -212,7 +205,7 @@
                         @csrf
                         <div style="margin-bottom: 1.25rem;">
                             <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
-                                Unggah Berkas Jawaban Tugas (PDF, DOC, DOCX - Maksimal 5 MB) *
+                                Unggah Berkas Jawaban Tugas (PDF, DOC, DOCX - Maksimal 5 MB) <span style="color: #dc2626;">*</span>
                             </label>
                             <input type="file" name="file" accept=".pdf,.doc,.docx" required class="filter-search-input" style="padding-left: 1rem;">
                             <p style="color: #64748b; font-size: 0.75rem; margin-top: 0.35rem;">Berkas disimpan di server privat aman untuk menjaga kerahasiaan lembar jawaban.</p>
