@@ -74,7 +74,7 @@
                             <circle cx="12" cy="12" r="10"/>
                             <polyline points="12 6 12 12 16 14"/>
                         </svg>
-                        Terdaftar: {{ $user->created_at?->format('d M Y') ?? '-' }}
+                        Terdaftar: {{ $user->created_at?->translatedFormat('d M Y') ?? '-' }}
                     </span>
                 </div>
             </div>

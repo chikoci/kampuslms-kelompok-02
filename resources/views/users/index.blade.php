@@ -50,18 +50,13 @@
             </div>
 
             <div class="filter-controls-group">
-                {{-- Filter Role --}}
-                <div class="filter-select-box">
-                    <select name="role" class="filter-select-input">
-                        <option value="">Semua Peran (Role)</option>
-                        <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
-                        <option value="dosen" {{ request('role') === 'dosen' ? 'selected' : '' }}>Dosen Pengampu</option>
-                        <option value="mahasiswa" {{ request('role') === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
-                    </select>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%); pointer-events: none;">
-                        <polyline points="6 9 12 15 18 9"/>
-                    </svg>
-                </div>
+                {{-- Filter Peran --}}
+                <select name="role" class="filter-select-modern">
+                    <option value="">Semua Peran</option>
+                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
+                    <option value="dosen" {{ request('role') === 'dosen' ? 'selected' : '' }}>Dosen Pengampu</option>
+                    <option value="mahasiswa" {{ request('role') === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
+                </select>
 
                 <button type="submit" class="filter-btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -71,8 +66,8 @@
                 </button>
 
                 @if(request()->hasAny(['q', 'role']))
-                    <a href="{{ route('users.index') }}" class="filter-btn-reset">
-                        Reset
+                    <a href="{{ route('users.index') }}" class="btn-open-class filter-btn-reset">
+                        Atur Ulang
                     </a>
                 @endif
             </div>
@@ -88,8 +83,8 @@
                 <thead>
                     <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
                         <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; text-align: left;">Pengguna</th>
-                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; text-align: left;">Email Kampus</th>
-                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; text-align: center;">Peran (Role)</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; text-align: left;">Alamat Email</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; text-align: center;">Peran</th>
                         <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; text-align: center;">NIM / NIP</th>
                         <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; text-align: right;">Aksi</th>
                     </tr>
@@ -114,7 +109,7 @@
                                         <a href="{{ route('users.show', $user) }}" style="font-weight: 700; color: #0f172a; text-decoration: none; font-size: 0.925rem; display: block; line-height: 1.2;">
                                             {{ $user->name }}
                                         </a>
-                                        <span style="font-size: 0.75rem; color: #94a3b8;">Terdaftar: {{ $user->created_at?->format('d M Y') ?? '-' }}</span>
+                                        <span style="font-size: 0.75rem; color: #94a3b8;">Terdaftar: {{ $user->created_at?->translatedFormat('d M Y') ?? '-' }}</span>
                                     </div>
                                 </div>
                             </td>

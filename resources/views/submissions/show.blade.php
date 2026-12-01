@@ -71,7 +71,7 @@
                     {{ $submission->assignment->title }}
                 </h1>
                 <p style="color: #64748b; font-size: 0.875rem; margin: 0;">
-                    Tenggat Pengumpulan: <strong style="color: #1e293b;">{{ $submission->assignment->due_at ? $submission->assignment->due_at->translatedFormat('d F Y, H:i') : 'Tidak ditentukan' }} WIB</strong>
+                    Tenggat Pengumpulan: <strong style="color: #1e293b;">{{ $submission->assignment->due_at ? $submission->assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : 'Tidak ditentukan' }}</strong>
                 </p>
             </div>
 
@@ -86,7 +86,7 @@
                     <div style="display: flex; gap: 0.75rem; font-size: 0.825rem; color: #475569; margin-top: 0.25rem;">
                         <span>NIM: <strong>{{ $submission->student->nim_nip ?? '-' }}</strong></span>
                         <span>•</span>
-                        <span>Surel: {{ $submission->student->email }}</span>
+                        <span>Email: {{ $submission->student->email }}</span>
                     </div>
                 </div>
 
@@ -94,7 +94,7 @@
                 <div style="padding: 1.25rem; background: #f8fafc; border-radius: 16px; border: 1px solid #eef2f6;">
                     <div style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;">Waktu Pengumpulan</div>
                     <div style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-top: 0.35rem;">
-                        {{ $submission->submitted_at ? $submission->submitted_at->translatedFormat('d F Y, H:i') : '-' }} WIB
+                        {{ $submission->submitted_at ? $submission->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                     </div>
                     <div style="font-size: 0.825rem; color: #64748b; margin-top: 0.25rem;">
                         {{ $submission->submitted_at ? $submission->submitted_at->diffForHumans() : '-' }}
@@ -225,7 +225,7 @@
                         @endif
 
                         <p style="font-size: 0.78rem; color: #16a34a; margin-top: 0.75rem; margin-bottom: 0;">
-                            Dinilai oleh: <strong>{{ $submission->grade->grader?->name ?? 'Dosen Pengampu' }}</strong> pada {{ $submission->grade->graded_at?->translatedFormat('d M Y, H:i') }} WIB
+                            Dinilai oleh: <strong>{{ $submission->grade->grader?->name ?? 'Dosen Pengampu' }}</strong> pada {{ $submission->grade->graded_at?->translatedFormat('d M Y, H:i') }} WITA
                         </p>
                     </div>
                 @else
@@ -246,7 +246,7 @@
                     <div style="padding: 1.5rem; background: #f8fafc; border-radius: 18px; border: 1.5px solid #e2e8f0;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
                             <h4 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;">
-                                {{ $submission->grade ? 'Perbarui Nilai & Feedback Mahasiswa' : 'Beri Nilai Mahasiswa' }}
+                                {{ $submission->grade ? 'Perbarui Nilai & Umpan Balik Mahasiswa' : 'Beri Nilai Mahasiswa' }}
                             </h4>
                             @if($rubric && $rubric->criteria->isNotEmpty())
                                 <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem;">
@@ -345,7 +345,7 @@
                                 {{-- 2. Form Penilaian Standar Jika Tidak Memakai Rubrik --}}
                                 <div style="margin-bottom: 1.25rem;">
                                     <label for="scoreInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">
-                                        Nilai Akhir (Skala 0 - {{ $submission->assignment->max_score ?? 100 }})
+                                        Nilai Akhir (Skala 0 - {{ $submission->assignment->max_score ?? 100 }}) <span style="color: #dc2626;">*</span>
                                     </label>
                                     <input type="number" 
                                            step="0.01" 
@@ -366,7 +366,7 @@
 
                             <div style="margin-bottom: 1.5rem;">
                                 <label for="feedbackInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">
-                                    Catatan / Umpan Balik Umum (Feedback) untuk Mahasiswa
+                                    Catatan Umpan Balik Umum untuk Mahasiswa
                                 </label>
                                 <textarea id="feedbackInput" 
                                           name="feedback" 
@@ -388,7 +388,7 @@
                                     <button type="button" 
                                             onclick="if(confirm('Apakah Anda yakin ingin menghapus penilaian ini?')) document.getElementById('delete-grade-form').submit();"
                                             class="btn btn-secondary" 
-                                            style="color: #dc2626; border-color: #fecaca; background: #fff; padding: 0.65rem 1.25rem;">
+                                            style="color: #dc2626; border-color: #fecaca; background: #fef2f2; padding: 0.65rem 1.25rem; font-weight: 700;">
                                         Hapus Nilai
                                     </button>
                                 @endif
