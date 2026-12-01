@@ -21,7 +21,7 @@
             @csrf
 
             <div class="form-group">
-                <label for="code" class="form-label">Kode Mata Kuliah</label>
+                <label for="code" class="form-label">Kode Mata Kuliah <span style="color: #dc2626;">*</span></label>
                 <input type="text" name="code" id="code" class="form-control @error('code') is-invalid @enderror" value="{{ old('code') }}" placeholder="Contoh: SI206" required>
                 <p class="form-hint">Kode unik mata kuliah (maksimal 20 karakter, contoh: SI101, SI206).</p>
                 @error('code')
@@ -30,7 +30,7 @@
             </div>
 
             <div class="form-group">
-                <label for="name" class="form-label">Nama Mata Kuliah</label>
+                <label for="name" class="form-label">Nama Mata Kuliah <span style="color: #dc2626;">*</span></label>
                 <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Contoh: Pemrograman Berorientasi Objek" required>
                 @error('name')
                     <p class="form-error">{{ $message }}</p>
@@ -47,7 +47,7 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="sks" class="form-label">Bobot SKS</label>
+                    <label for="sks" class="form-label">Bobot SKS <span style="color: #dc2626;">*</span></label>
                     <input type="number" name="sks" id="sks" class="form-control @error('sks') is-invalid @enderror" value="{{ old('sks', 3) }}" min="1" max="6" required>
                     @error('sks')
                         <p class="form-error">{{ $message }}</p>
@@ -55,11 +55,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="status" class="form-label">Status</label>
+                    <label for="status" class="form-label">Status <span style="color: #dc2626;">*</span></label>
                     <select name="status" id="status" class="form-select @error('status') is-invalid @enderror" required>
-                        <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                        <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="archived" {{ old('status') === 'archived' ? 'selected' : '' }}>Archived</option>
+                        <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>Draf</option>
+                        <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="archived" {{ old('status') === 'archived' ? 'selected' : '' }}>Diarsipkan</option>
                     </select>
                     @error('status')
                         <p class="form-error">{{ $message }}</p>
@@ -68,7 +68,7 @@
             </div>
 
             <div class="form-group">
-                <label for="lecturer_id" class="form-label">Dosen Pengampu</label>
+                <label for="lecturer_id" class="form-label">Dosen Pengampu <span style="color: #dc2626;">*</span></label>
                 <select name="lecturer_id" id="lecturer_id" class="form-select @error('lecturer_id') is-invalid @enderror" required>
                     <option value="">-- Pilih Dosen Pengampu --</option>
                     @foreach ($lecturers as $lecturer)

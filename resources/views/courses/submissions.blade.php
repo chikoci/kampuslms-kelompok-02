@@ -142,7 +142,7 @@
                             {{-- Tanggal Kumpul --}}
                             <td style="padding: 0.75rem 1rem;">
                                 <div style="font-size: 0.8rem; color: #334155;">
-                                    {{ $submission->submitted_at?->translatedFormat('d M Y, H:i') ?? '-' }}
+                                    {{ $submission->submitted_at ? $submission->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                                 </div>
                                 @if ($submission->is_late)
                                     <span class="badge" style="background: #fef2f2; color: #dc2626; font-size: 0.65rem; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 600;">
@@ -180,11 +180,14 @@
 
                             {{-- Aksi --}}
                             <td style="padding: 0.75rem 1rem; text-align: right;">
+                                @php
+                                    $isAdmin = auth()->user()?->role === 'admin';
+                                @endphp
                                 <a href="{{ route('submissions.show', $submission) }}"
-                                   class="btn {{ $hasGrade ? 'btn-secondary' : 'btn-primary' }} btn-sm"
+                                   class="btn {{ ($isAdmin || $hasGrade) ? 'btn-secondary' : 'btn-primary' }} btn-sm"
                                    style="font-size: 0.78rem; padding: 0.3rem 0.65rem; text-decoration: none;"
-                                   title="{{ $hasGrade ? 'Lihat / Edit Nilai' : 'Beri Nilai' }}">
-                                    {{ $hasGrade ? 'Lihat' : 'Beri Nilai' }} &rarr;
+                                   title="{{ $isAdmin ? 'Lihat Detail Pengumpulan' : ($hasGrade ? 'Lihat / Edit Nilai' : 'Beri Nilai') }}">
+                                    {{ ($isAdmin || $hasGrade) ? 'Lihat' : 'Beri Nilai' }} &rarr;
                                 </a>
                             </td>
                         </tr>

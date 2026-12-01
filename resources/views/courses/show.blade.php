@@ -57,7 +57,7 @@
                     <span class="badge-code-modern" style="font-size: 0.8rem; padding: 0.25rem 0.65rem;">{{ $course->code }}</span>
                     <span class="badge-status-dot {{ $course->status }}">
                         <span class="dot"></span>
-                        {{ ucfirst($course->status) }}
+                        {{ match($course->status) { 'active' => 'Aktif', 'draft' => 'Draf', 'archived' => 'Diarsipkan', default => ucfirst($course->status) } }}
                     </span>
                 </div>
                 <h1 style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin: 0 0 0.5rem 0; letter-spacing: -0.01em;">
@@ -83,22 +83,31 @@
                 <div class="sub">Bobot Akademik Semester</div>
             </div>
 
-            <div class="detail-meta-box detail-meta-box-clickable" onclick="togglePesertaView()" role="button" tabindex="0" title="Klik untuk melihat peserta kelas" style="cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
-                    <div class="lbl" style="margin: 0;">Mahasiswa Terdaftar</div>
-                    <span class="badge" id="badgeLihatPeserta" style="background: #eff6ff; color: #2563eb; font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;">
-                        <span id="badgeLihatPesertaText">Lihat Peserta</span>
-                        <svg id="badgeLihatPesertaIcon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
-                    </span>
+            @if (auth()->user()?->role === 'mahasiswa')
+                <div class="detail-meta-box detail-meta-box-clickable" onclick="togglePesertaView()" role="button" tabindex="0" title="Klik untuk melihat peserta kelas" style="cursor: pointer;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                        <div class="lbl" style="margin: 0;">Mahasiswa Terdaftar</div>
+                        <span class="badge" id="badgeLihatPeserta" style="background: #eff6ff; color: #2563eb; font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <span id="badgeLihatPesertaText">Lihat Peserta</span>
+                            <svg id="badgeLihatPesertaIcon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </div>
+                    <div class="val">{{ $course->students_count ?? $course->students()->count() }} <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">Orang</span></div>
+                    <div class="sub">Peserta Kelas Aktif</div>
                 </div>
-                <div class="val">{{ $course->students_count ?? $course->students()->count() }} <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">Orang</span></div>
-                <div class="sub">Peserta Kelas Aktif</div>
-            </div>
+            @else
+                <div class="detail-meta-box">
+                    <div class="lbl">Mahasiswa Terdaftar</div>
+                    <div class="val">{{ $course->students_count ?? $course->students()->count() }} <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">Orang</span></div>
+                    <div class="sub">Peserta Kelas Aktif</div>
+                </div>
+            @endif
         </div>
     </div>
 
-    {{-- FULL VIEW PESERTA MAHASISWA TERDAFTAR (IN-PAGE TABEL SESUAI REFERENSI) --}}
-    <div id="pesertaFullSection" class="card-modern" style="display: none; margin-bottom: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); animation: fadeIn 0.2s ease;">
+    @if (auth()->user()?->role === 'mahasiswa')
+        {{-- FULL VIEW PESERTA MAHASISWA TERDAFTAR (KHUSUS MAHASISWA) --}}
+        <div id="pesertaFullSection" class="card-modern" style="display: none; margin-bottom: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); animation: fadeIn 0.2s ease;">
         <div class="card-header-row" style="margin-bottom: 0.85rem; padding-bottom: 0.65rem; border-bottom: 1px solid #f1f5f9;">
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -152,7 +161,7 @@
                                     {{ $student->name }}
                                 </td>
                                 <td style="padding: 0.85rem 1rem; color: #64748b; font-size: 0.85rem;">
-                                    {{ $student->pivot->enrolled_at ? \Carbon\Carbon::parse($student->pivot->enrolled_at)->translatedFormat('d M Y, H:i') : '-' }}
+                                    {{ $student->pivot->enrolled_at ? \Carbon\Carbon::parse($student->pivot->enrolled_at)->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                                 </td>
                             </tr>
                         @endforeach
@@ -160,7 +169,8 @@
                 </table>
             </div>
         @endif
-    </div>
+        </div>
+    @endif
 
     {{-- SECTION 1: MATERI PERKULIAHAN --}}
     <div class="card-modern" style="margin-bottom: 1rem;">
@@ -193,12 +203,12 @@
                         </h4>
                         <div class="course-compact-meta">
                             <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 6px;">
-                                {{ ucfirst($material->type) }}
+                                {{ match($material->type) { 'file' => 'Berkas', 'link' => 'Tautan', 'text' => 'Teks', default => ucfirst($material->type) } }}
                             </span>
                             @if($material->formatted_file_size)
                                 <span style="font-size: 0.72rem; color: #64748b;">{{ $material->formatted_file_size }}</span>
                             @endif
-                            <span style="font-size: 0.72rem; color: #64748b;">&bull; {{ $material->created_at?->format('d M Y') }}</span>
+                            <span style="font-size: 0.72rem; color: #64748b;">&bull; {{ $material->created_at?->translatedFormat('d M Y') }}</span>
                         </div>
                     </div>
 
@@ -293,10 +303,10 @@
                             @endif
                             <span class="badge-status-dot {{ $assignment->status }}" style="font-size: 0.68rem; padding: 0.12rem 0.45rem;">
                                 <span class="dot"></span>
-                                {{ ucfirst($assignment->status) }}
+                                {{ match($assignment->status) { 'published' => 'Diterbitkan', 'draft' => 'Draf', 'closed' => 'Ditutup', default => ucfirst($assignment->status) } }}
                             </span>
                             <span style="font-size: 0.72rem; color: #64748b;">
-                                Tenggat: {{ $assignment->due_at?->translatedFormat('d M Y, H:i') ?? '-' }}
+                                Tenggat: {{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                             </span>
                         </div>
                     </div>
@@ -425,7 +435,7 @@
                                         {{ $student->name }}
                                     </td>
                                     <td style="color: #64748b; font-size: 0.85rem;">
-                                        {{ $student->pivot->enrolled_at ? \Carbon\Carbon::parse($student->pivot->enrolled_at)->translatedFormat('d M Y, H:i') : '-' }}
+                                        {{ $student->pivot->enrolled_at ? \Carbon\Carbon::parse($student->pivot->enrolled_at)->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                                     </td>
                                     @can('unenroll', $course)
                                         <td style="text-align: right;">

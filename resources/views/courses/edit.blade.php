@@ -14,7 +14,7 @@
                 <span class="badge-code-modern">{{ $course->code }}</span>
                 <span class="badge-status-dot {{ $course->status }}">
                     <span class="dot"></span>
-                    {{ ucfirst($course->status) }}
+                    {{ match($course->status) { 'active' => 'Aktif', 'draft' => 'Draf', 'archived' => 'Diarsipkan', default => ucfirst($course->status) } }}
                 </span>
             </div>
             <h1 style="font-size: 1.75rem; font-weight: 800; color: #0f172a; margin: 0 0 0.35rem 0; letter-spacing: -0.02em;">
@@ -30,7 +30,7 @@
             @method('PUT')
 
             <div class="form-group">
-                <label for="code" class="form-label">Kode Mata Kuliah</label>
+                <label for="code" class="form-label">Kode Mata Kuliah <span style="color: #dc2626;">*</span></label>
                 <input type="text" name="code" id="code" class="form-control @error('code') is-invalid @enderror" value="{{ old('code', $course->code) }}" required>
                 <p class="form-hint">Kode unik mata kuliah (contoh: SI101, SI206).</p>
                 @error('code')
@@ -39,7 +39,7 @@
             </div>
 
             <div class="form-group">
-                <label for="name" class="form-label">Nama Mata Kuliah</label>
+                <label for="name" class="form-label">Nama Mata Kuliah <span style="color: #dc2626;">*</span></label>
                 <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $course->name) }}" required>
                 @error('name')
                     <p class="form-error">{{ $message }}</p>
@@ -56,7 +56,7 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="sks" class="form-label">Bobot SKS</label>
+                    <label for="sks" class="form-label">Bobot SKS <span style="color: #dc2626;">*</span></label>
                     <input type="number" name="sks" id="sks" class="form-control @error('sks') is-invalid @enderror" value="{{ old('sks', $course->sks) }}" min="1" max="6" required>
                     @error('sks')
                         <p class="form-error">{{ $message }}</p>
@@ -64,11 +64,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="status" class="form-label">Status</label>
+                    <label for="status" class="form-label">Status <span style="color: #dc2626;">*</span></label>
                     <select name="status" id="status" class="form-select @error('status') is-invalid @enderror" required>
-                        <option value="draft" {{ old('status', $course->status) === 'draft' ? 'selected' : '' }}>Draft</option>
-                        <option value="active" {{ old('status', $course->status) === 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="archived" {{ old('status', $course->status) === 'archived' ? 'selected' : '' }}>Archived</option>
+                        <option value="draft" {{ old('status', $course->status) === 'draft' ? 'selected' : '' }}>Draf</option>
+                        <option value="active" {{ old('status', $course->status) === 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="archived" {{ old('status', $course->status) === 'archived' ? 'selected' : '' }}>Diarsipkan</option>
                     </select>
                     @error('status')
                         <p class="form-error">{{ $message }}</p>
@@ -77,7 +77,7 @@
             </div>
 
             <div class="form-group">
-                <label for="lecturer_id" class="form-label">Dosen Pengampu</label>
+                <label for="lecturer_id" class="form-label">Dosen Pengampu @if (auth()->user()?->role === 'admin') <span style="color: #dc2626;">*</span> @endif</label>
                 @if (auth()->user()?->role === 'admin')
                     <select name="lecturer_id" id="lecturer_id" class="form-select @error('lecturer_id') is-invalid @enderror" required>
                         <option value="">-- Pilih Dosen Pengampu --</option>
