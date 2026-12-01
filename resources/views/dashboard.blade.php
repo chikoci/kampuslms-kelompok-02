@@ -9,7 +9,7 @@
         <div class="admin-hero-unified">
             <div class="admin-hero-unified-left">
                 <span class="admin-unified-badge">Dashboard Admin</span>
-                <h1 class="admin-unified-title">Hi, {{ auth()->user()->name }}!</h1>
+                <h1 class="admin-unified-title">Halo, {{ auth()->user()->name }}!</h1>
                 <p class="admin-unified-subtitle">Ringkasan sistem dan kontrol data civitas akademika.</p>
 
                 {{-- Tiga Card Statistik Sejajar --}}
@@ -161,34 +161,34 @@
                 <div class="hero-welcome-left">
                     <div class="hero-welcome-text">
                         <span class="badge badge-primary" style="margin-bottom: 0.5rem; display: inline-block; font-size: 0.75rem; font-weight: 700;">Dashboard Dosen</span>
-                        <h1 class="hero-welcome-title">Hi, {{ auth()->user()->name }}!</h1>
+                        <h1 class="hero-welcome-title">Halo, {{ auth()->user()->name }}!</h1>
                         <p class="hero-welcome-subtitle">Kelola mata kuliah, materi ajar, dan evaluasi tugas mahasiswa pengampu Anda.</p>
                     </div>
 
                     <div class="hero-metric-row">
                         {{-- Mata Kuliah Diampu --}}
-                        <div class="hero-metric-item">
+                        <a href="{{ route('courses.index') }}" class="hero-metric-item">
                             <div class="hero-metric-text">
                                 <span class="label">Mata Kuliah Diampu</span>
                                 <span class="value">{{ $metrics['courses_count'] }}</span>
                             </div>
-                        </div>
+                        </a>
 
                         {{-- Total Tugas Dikumpulkan --}}
-                        <div class="hero-metric-item">
+                        <a href="{{ route('courses.index') }}" class="hero-metric-item">
                             <div class="hero-metric-text">
                                 <span class="label">Tugas Dikumpulkan</span>
                                 <span class="value">{{ $metrics['total_submissions'] ?? ($metrics['total_assignments'] ?? 0) }}</span>
                             </div>
-                        </div>
+                        </a>
 
                         {{-- Menunggu Penilaian --}}
-                        <div class="hero-metric-item">
+                        <a href="#pengumpulan-belum-dinilai" class="hero-metric-item">
                             <div class="hero-metric-text">
                                 <span class="label">Menunggu Penilaian</span>
                                 <span class="value">{{ $metrics['pending_grading_count'] }}</span>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
 
@@ -209,9 +209,9 @@
                                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
                                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
                             </svg>
-                            Notifications
+                            Notifikasi
                         </h3>
-                        <a href="{{ route('notifications.index') }}" class="card-header-link">See all &rarr;</a>
+                        <a href="{{ route('notifications.index') }}" class="card-header-link">Lihat Semua &rarr;</a>
                     </div>
 
                     @php
@@ -232,7 +232,7 @@
                             </div>
                             <div style="flex: 1; min-width: 0;">
                                 <div style="font-size: 0.85rem; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    {{ $notifData['title'] ?? ($notifData['assignment_title'] ?? 'Pemberitahuan Tugas / Pengumpulan') }}
+                                    {{ $notifData['title'] ?? ($notifData['assignment_title'] ?? 'Notifikasi Tugas / Pengumpulan') }}
                                 </div>
                                 <div style="font-size: 0.75rem; color: #64748b;">
                                     {{ $notif->created_at->diffForHumans() }}
@@ -279,7 +279,7 @@
                 </div>
             </div>
 
-            <div class="card-modern">
+            <div class="card-modern" id="pengumpulan-belum-dinilai" style="scroll-margin-top: 110px;">
                 <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -338,35 +338,35 @@
                 <div class="hero-welcome-left">
                     <div class="hero-welcome-text">
                         <span class="badge badge-primary" style="margin-bottom: 0.5rem; display: inline-block; font-size: 0.75rem; font-weight: 700;">Dashboard Mahasiswa</span>
-                        <h1 class="hero-welcome-title">Hi, {{ auth()->user()->name }}!</h1>
+                        <h1 class="hero-welcome-title">Halo, {{ auth()->user()->name }}!</h1>
                         <p class="hero-welcome-subtitle">Selamat datang di Kampus LMS!</p>
                     </div>
 
                     {{-- 3 Kartu Metrik Ringkas Mahasiswa (Simple: Teks Label + Angka Total) --}}
                     <div class="hero-metric-row">
                         {{-- Mata Kuliah yang Diikuti --}}
-                        <div class="hero-metric-item">
+                        <a href="{{ route('courses.index') }}" class="hero-metric-item">
                             <div class="hero-metric-text">
                                 <span class="label">Mata Kuliah yang Diikuti</span>
                                 <span class="value">{{ $metrics['courses_count'] }}</span>
                             </div>
-                        </div>
+                        </a>
 
                         {{-- Tugas Mendatang --}}
-                        <div class="hero-metric-item">
+                        <a href="#tugas-mendatang" class="hero-metric-item">
                             <div class="hero-metric-text">
                                 <span class="label">Tugas Mendatang</span>
                                 <span class="value">{{ $metrics['upcoming_count'] }}</span>
                             </div>
-                        </div>
+                        </a>
 
                         {{-- Tugas Terkumpul --}}
-                        <div class="hero-metric-item">
+                        <a href="{{ route('grades.student') }}" class="hero-metric-item">
                             <div class="hero-metric-text">
                                 <span class="label">Tugas Terkumpul</span>
                                 <span class="value">{{ $metrics['submitted_count'] }}</span>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
 
@@ -387,9 +387,9 @@
                                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
                                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
                             </svg>
-                            Notifications
+                            Notifikasi
                         </h3>
-                        <a href="{{ route('notifications.index') }}" class="card-header-link">See all &rarr;</a>
+                        <a href="{{ route('notifications.index') }}" class="card-header-link">Lihat Semua &rarr;</a>
                     </div>
 
                     @php
@@ -452,7 +452,7 @@
                             <path d="M6 6h10"/>
                             <path d="M6 10h10"/>
                         </svg>
-                        Matakuliah Anda
+                        Mata Kuliah Anda
                     </h3>
                     <a href="{{ route('courses.index') }}" class="card-header-link">Lihat Semua &rarr;</a>
                 </div>
@@ -474,7 +474,7 @@
             </div>
 
             {{-- 2. TUGAS MENDATANG (LIST RINGKAS: JUDUL TUGAS UTAMA, KURSUS & KODE DI BAWAHNYA) --}}
-            <div class="card-modern">
+            <div class="card-modern" id="tugas-mendatang" style="scroll-margin-top: 110px;">
                 <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -506,7 +506,7 @@
                                     </div>
                                 </div>
                                 <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 6px; flex-shrink: 0; white-space: nowrap;">
-                                    {{ $assignment->due_at->translatedFormat('d M, H:i') }}
+                                    {{ $assignment->due_at->translatedFormat('d M Y, H:i') }} WITA
                                 </span>
                             </div>
                         @endforeach
