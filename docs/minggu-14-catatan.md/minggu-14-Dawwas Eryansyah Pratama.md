@@ -134,69 +134,67 @@ Seluruh syarat BUILD Minggu 14 pada proyek KampusLMS Kelompok 02 kini telah terp
 
 ## Bagian CHECKPOINT: Gerbang Wawancara Materi 14 (14.4)
 
-Panduan jawaban ringkas dan langkah peragaan langsung untuk wawancara Checkpoint 14 bersama dosen:
+Ini penjelasan **6 poin Checkpoint 14 versi file catatan Chiko** ([minggu-14-Chiko Dhiva Pramana.md](file:///d:/PROWEB/kampuslms-kelompok-02/docs/minggu-14-catatan.md/minggu-14-Chiko%20Dhiva%20Pramana.md#L269-L337)), disederhanakan bahasanya supaya gampang kamu pahami dan ingat:
 
 ---
 
-### 1. Peragakan: hapus satu fitur, tunjukkan test yang menjadi merah karenanya.
-* **Fitur yang Dimatikan Sementara:** Pengecekan otorisasi awal pada penghapusan nilai di `app/Http/Controllers/SubmissionController.php` baris `349` (`Gate::authorize('update', $submission->assignment->course);`).
-* **Test Penjaganya:** `test_unauthorized_user_cannot_destroy_grade_even_when_grade_is_null` di `tests/Feature/EnrollmentAndGradingTest.php`.
-* **Langkah Peragaan (Step-by-Step):**
-  1. **Jalankan dulu dalam kondisi normal:**
-     ```bash
-     php artisan test --filter=test_unauthorized_user_cannot_destroy_grade_even_when_grade_is_null
-     ```
-     *(Hasil **PASS hijau** karena Mahasiswa & Dosen lain ditolak `403` meski nilai masih `null`).*
-  2. **Matikan otorisasi awal sementara:** Buka `app/Http/Controllers/SubmissionController.php` baris `349`, beri komentar `//`:
-     ```php
-     // Gate::authorize('update', $submission->assignment->course);
-     ```
-     Simpan (`Ctrl + S`).
-  3. **Jalankan test yang sama lagi:**
-     ```bash
-     php artisan test --filter=test_unauthorized_user_cannot_destroy_grade_even_when_grade_is_null
-     ```
-     *(Hasil langsung **FAILED merah**: `Expected response status code [403] but received 302.`, membuktikan request hapus nilai lolos tanpa diblokir saat `grade === null`).*
-  4. **Kembalikan kode semula:** Hapus `//` di baris `349`, simpan, lalu jalankan test sekali lagi agar kembali **PASS hijau**.
-* **Kalimat ke Dosen:**  
-  *"Ini Pak/Bu, awalnya test proteksi hapus nilai ini hijau. Begitu saya matikan `Gate::authorize` di awal `SubmissionController::destroyGrade` baris 349, test-nya langsung merah karena mahasiswa yang menembak endpoint hapus nilai saat grade masih null malah dapat 302 redirect, bukan 403. Saat saya aktifkan lagi, test kembali hijau."*
+### 1. Peragakan: Hapus Satu Fitur, Tunjukkan Test Menjadi Merah
+Fitur yang dimatikan adalah **penjaga unduhan tugas** supaya mahasiswa tidak bisa mengunduh tugas milik temannya:
+
+* **File & baris yang dibuka:** [SubmissionController.php](file:///d:/PROWEB/kampuslms-kelompok-02/app/Http/Controllers/SubmissionController.php#L179) baris **179** (`Gate::authorize('download', $submission);`).
+* **Test penjaganya:** `test_student_cannot_download_or_view_other_student_submission` di [PrioritySecurityAndFlowTest.php](file:///d:/PROWEB/kampuslms-kelompok-02/tests/Feature/PrioritySecurityAndFlowTest.php).
+
+**Langkah peragaannya:**
+1. **Jalankan test saat masih normal (Hijau):**
+   ```powershell
+   $env:APP_ENV='testing'; $env:DB_CONNECTION='sqlite'; $env:DB_DATABASE=':memory:'; php artisan test --filter=test_student_cannot_download_or_view_other_student_submission
+   ```
+   *(Hasil: **PASS hijau**, artinya orang lain berhasil ditolak `403`.)*
+2. **Matikan penjaganya sementara:** Buka `SubmissionController.php` baris **179**, tambah `//` di depannya lalu **`Ctrl + S`**:
+   ```php
+   // Gate::authorize('download', $submission);
+   ```
+3. **Jalankan test lagi (Merah):** Jalankan perintah yang sama → hasil langsung **FAILED merah** (`Expected response status code [403] but received 200`), artinya mahasiswa lain lolos bisa unduh file temannya.
+4. **Kembalikan:** Hapus `//`, **`Ctrl + S`**, jalankan lagi → kembali **PASS hijau**.
+
+> **Inti penjelasannya:** Test ini bukan cuma pajangan. Begitu penjaga keamanannya dimatikan, test langsung protes merah.
 
 ---
 
-### 2. Kenapa test yang hanya `assertStatus(200)` sering tidak bermakna?
-* **Jawabannya:**  
-  Status `200 OK` hanya membuktikan server tidak *crash* (`500`), **tidak membuktikan isi halaman maupun efek ke database benar**. Jika isi controller dikosongkan, atau rata-rata nilai salah hitung (misal skor `0.0` berubah jadi `-`), atau tugas draft dosen bocor ke mahasiswa, test yang hanya mengecek `assertStatus(200)` tetap hijau (*false positive*). Karena itu test harus memeriksa konten (`assertSee`/`assertDontSee`), variabel view (`assertViewHas`), atau perubahan database (`assertDatabaseHas`).
+### 2. Kenapa Test yang Hanya `assertStatus(200)` Sering Tidak Bermakna?
+* **Bahasa sederhananya:**
+  Status `200` itu cuma bilang *"halaman berhasil kebuka dan tidak error 500"*, tapi **tidak mengecek apakah isinya benar atau salah**.
+* **Contoh gampang:** Misal halaman daftar tugas malah kosong, atau tugas rahasia (draf) dosen ikut tampil ke mahasiswa—kalau test cuma cek `assertStatus(200)`, test-nya tetap hijau.
+* **Harusnya:** Test juga wajib cek isi halaman (`assertSee` / `assertDontSee`) atau cek data masuk ke database (`assertDatabaseHas`).
 
 ---
 
-### 3. Kenapa test jalur ditolak lebih penting daripada test jalur sukses di aplikasi ini?
-* **Jawabannya:**  
-  Kalau jalur sukses yang rusak (misal tombol simpan nilai error), pengguna langsung sadar dan melapor karena fiturnya tidak bisa dipakai. Sebaliknya, jika **jalur ditolak (keamanan) yang jebol** — misalnya Dosen bisa masuk `/my-grades` atau Mahasiswa menembak `DELETE /submissions/{id}/grades` — aplikasi tetap tampak berjalan normal tanpa error, sehingga celah kebocoran data bisa lolos diam-diam ke produksi. Dengan feature test `403 Forbidden`, seluruh kombinasi peran × endpoint terjaga otomatis setiap kali ada perubahan kode.
+### 3. Kenapa Test Jalur Ditolak (`403`) Lebih Penting daripada Test Jalur Sukses?
+* **Bahasa sederhananya:**
+  * Kalau **jalur sukses** rusak (misal tombol simpan mati), orang langsung tahu dan lapor karena tidak bisa dipakai.
+  * Kalau **jalur keamanan** yang jebol (misal mahasiswa bisa buka atau unduh tugas teman lewat URL), website kelihatan jalan normal tanpa error, jadi **tidak ada yang sadar kalau data sedang bocor diam-diam**.
+  * Selain itu, kita tidak mungkin cek manual semua peran (Admin, Dosen, Mahasiswa) ke semua URL setiap ubah kode—biar test `403` yang otomatis mengeceknya.
 
 ---
 
-### 4. Apa fungsi `RefreshDatabase`? Kenapa migrasi harus reversible agar ia bekerja?
-* **Jawabannya:**  
-  - **Fungsi `RefreshDatabase`:** Menjamin setiap test dimulai dari kondisi database yang bersih dan terisolasi, sehingga data dari satu test tidak mengotori atau memengaruhi test berikutnya.
-  - **Kenapa migrasi harus reversible (`down()`):** Karena untuk mereset skema database secara bersih pada saat testing maupun rollback, Laravel bergantung pada method `down()` untuk membalikkan perubahan `up()`. Jika ada satu migrasi yang `down()`-nya rusak atau terhalang *foreign key*, proses reset akan gagal dan seluruh test macet.
-* **Tempat Tunjuk:** Baris `use RefreshDatabase;` pada `tests/Feature/EnrollmentAndGradingTest.php` baris `16` (dan `tests/Feature/NotificationQueueTest.php`).
+### 4. Apa Fungsi `RefreshDatabase` & Kenapa Migrasi Harus *Reversible* (`down()`)?
+* **Tempat tunjuk di kode:** Baris `use RefreshDatabase;` di [PrioritySecurityAndFlowTest.php](file:///d:/PROWEB/kampuslms-kelompok-02/tests/Feature/PrioritySecurityAndFlowTest.php#L26) baris **26**.
+* **Fungsi `RefreshDatabase`:** Mengosongkan dan mereset database ke kondisi bersih setiap kali satu test jalan, supaya data sisa test A tidak mengotori atau bikin bentrok di test B.
+* **Kenapa migrasi harus *reversible* (punya `down()` yang benar):** Karena untuk membersihkan ulang database saat testing, Laravel mengandalkan `down()` buat membongkar tabel lalu `up()` buat bikin ulang. Kalau `down()`-nya rusak atau gagal, proses reset macet dan semua test ikut gagal.
 
 ---
 
-### 5. Buka `docs/debugging.md`. Ceritakan satu bug: bagaimana Anda mempersempit penyebabnya?
-* **Tempat Peragaan:** Buka `docs/debugging.md` di VS Code, arahkan ke **Bug 3: `LazyLoadingViolationException` (`Attempted to lazy load [lecturer]`)** — yang langsung berkaitan dengan modul `GradeController::studentGrades()` dan `CourseController::index()`.
-* **Cara Menjelaskan ke Dosen (Singkat & Sistematis):**  
-  *"Gejalanya setelah `Model::preventLazyLoading()` kami aktifkan di `AppServiceProvider`, halaman Daftar Mata Kuliah dan Transkrip Nilai (`/my-grades`) tiba-tiba error 500.*
-  *Cara mempersempit penyebabnya:*
-  1. *Pertama baca `storage/logs/laravel.log`: pesan error langsung menyebutkan relasi yang terlupa (`lecturer`) pada model `Course` dan file view pemanggilnya (`courses/index.blade.php` & `grades/student.blade.php`).*
-  2. *Kedua cek tab **Queries** di Laravel Debugbar: terlihat query berulang `select * from users where id = ?` setiap baris mata kuliah di dalam loop `@foreach`.*
-  3. *Ketiga periksa `CourseController::index()` dan `GradeController::studentGrades()`: memang relasi `lecturer` belum dimasukkan ke `with()`.*
-  *Setelah ditambahkan eager loading `'lecturer'`, error hilang, query N+1 tuntas, dan sekarang dicegah regresi oleh `AuthzTest::test_course_index_is_scoped_by_role` serta `NotificationQueueTest::test_student_can_view_own_grades_transcript`."*
-* *(Tambahan bug nyata dari revisi minggu ini bila dosen menanyakan contoh lain: bug bypass otorisasi `destroyGrade()` saat `grade === null`, yang awalnya tersamarkan jadi `403` karena `fetch()` otomatis mengikuti `302 Redirect`, lalu berhasil dibuktikan lewat `redirect: 'manual'` di tab Network dan ditutup dengan `EnrollmentAndGradingTest::test_unauthorized_user_cannot_destroy_grade_even_when_grade_is_null`.)*
+### 5. Buka `docs/debugging.md`. Ceritakan Satu Bug & Cara Mempersempit Penyebabnya
+* **Tempat Peragaan:** [docs/debugging.md](file:///d:/PROWEB/kampuslms-kelompok-02/docs/debugging.md#L7-L26) — **Bug 1: Kegagalan Senyap Notifikasi Penilaian Tidak Terkirim ke Mahasiswa**.
+* **Konsep Event & Listener (Analogi Sederhana):**
+  * **Event (`SubmissionGraded`):** Ibarat pengeras suara yang mengumumkan ke seluruh sistem: *"Halo, tugas ini baru saja dinilai!"*
+  * **Listener (`SendGradeNotification`):** Petugas yang mendengar pengumuman itu, lalu bertugas membuat notifikasi lonceng untuk mahasiswa.
+* **Narasi Penjelasan & Cara Mempersempitnya:**
+  > *"Awalnya saat dosen simpan nilai, muncul notif sukses tapi lonceng mahasiswa kosong tanpa error. Kami lacak bertahap: pertama cek tabel `grades`, nilainya masuk berarti fitur simpannya aman. Kedua cek tabel `jobs` di database, kosong berarti notifnya memang tidak pernah masuk antrean. Ketiga kami cek `SubmissionController::grade()`, ketemu ternyata kami lupa memanggil `event(new SubmissionGraded)` setelah simpan nilai, dan di listener `failed()` parameter `$event`-nya juga lupa dipasang sehingga log error `submission_id`-nya `null`. Setelah diperbaiki, sekarang kami kunci pakai dua automated test agar tidak terulang lagi."*
+* **Test Pencegah Regresi:** `NotificationQueueTest::test_grading_submission_dispatches_event_and_notifies_student_safely` dan `NotificationQueueTest::test_send_grade_notification_failed_handler_logs_submission_id`.
 
 ---
 
-### 6. Kenapa `dd()` tidak boleh masuk PR, sementara `Log::info()` boleh?
-* **Jawabannya:**  
-  - **`dd()` (*Dump and Die*)** langsung menghentikan eksekusi PHP dan mencetak struktur variabel internal mentah ke layar pengguna — jika lolos ke PR/produksi, halaman langsung rusak, data rahasia bisa bocor, dan eksekusi `php artisan test` di CI ikut berhenti mendadak.
-  - **`Log::info()`** hanya menulis catatan diagnostik secara diam-diam ke berkas privat server (`storage/logs/laravel.log` / Railway Logs) tanpa menghentikan aplikasi ataupun mengganggu tampilan pengguna.
+### 6. Kenapa `dd()` Tidak Boleh Masuk PR, Sementara `Log::info()` Boleh?
+* **`dd()` (*Dump and Die*):** Langsung **mematikan program** dan mencetak isi data mentah ke layar browser. Kalau terbawa ke server asli, website langsung mati di depan pengguna, data dalam sistem bisa bocor, dan `php artisan test` langsung berhenti di tengah jalan.
+* **`Log::info()`:** Cuma menulis catatan **diam-diam ke file log server** (`storage/logs/laravel.log`). Tidak kelihatan oleh pengguna dan tidak menghentikan jalannya website, jadi aman dipakai.
