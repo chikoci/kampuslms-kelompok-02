@@ -4,10 +4,10 @@
         {{-- SISI KIRI: FORM LOGIN --}}
         <div class="login-form-pane">
             <h1 style="font-size: 2.25rem; font-weight: 800; color: #0f172a; margin: 0 0 0.45rem 0; letter-spacing: -0.025em; line-height: 1.2;">
-                Welcome Back!
+                Selamat Datang!
             </h1>
             <p style="color: #64748b; font-size: 0.95rem; margin: 0 0 2.25rem 0;">
-                Let's continue your learning journey together.
+                Silakan masuk untuk melanjutkan aktivitas perkuliahan Anda.
             </p>
 
             <form action="{{ route('login.post') }}" method="POST">
@@ -16,14 +16,14 @@
                 {{-- Input Email --}}
                 <div style="margin-bottom: 1.25rem;">
                     <label for="email" style="display: block; font-size: 0.875rem; font-weight: 600; color: #1e293b; margin-bottom: 0.4rem;">
-                        Email
+                        Alamat Email <span style="color: #dc2626;">*</span>
                     </label>
                     <input type="email" 
                            name="email" 
                            id="email" 
                            class="filter-search-input @error('email') is-invalid @enderror" 
                            value="{{ old('email') }}" 
-                           placeholder="Enter your email address" 
+                           placeholder="Masukkan alamat email Anda" 
                            required 
                            autofocus 
                            style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
@@ -32,11 +32,11 @@
                     @enderror
                 </div>
 
-                {{-- Input Password --}}
+                {{-- Input Kata Sandi --}}
                 <div style="margin-bottom: 1.15rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
                         <label for="password" style="font-size: 0.875rem; font-weight: 600; color: #1e293b; margin: 0;">
-                            Password
+                            Kata Sandi <span style="color: #dc2626;">*</span>
                         </label>
                         @if (Route::has('password.request'))
                             <a href="{{ route('password.request') }}" style="font-size: 0.8rem; color: #2563eb; text-decoration: none; font-weight: 600;">
@@ -48,7 +48,7 @@
                            name="password" 
                            id="password" 
                            class="filter-search-input @error('password') is-invalid @enderror" 
-                           placeholder="Enter your password" 
+                           placeholder="Masukkan kata sandi Anda"  
                            required 
                            style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
                     @error('password')

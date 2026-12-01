@@ -29,7 +29,7 @@
             @method('PUT')
 
             <div class="form-group">
-                <label for="name" class="form-label">Nama Lengkap</label>
+                <label for="name" class="form-label">Nama Lengkap <span style="color: #dc2626;">*</span></label>
                 <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $user->name) }}" required>
                 @error('name')
                     <p class="form-error">{{ $message }}</p>
@@ -37,7 +37,7 @@
             </div>
 
             <div class="form-group">
-                <label for="email" class="form-label">Alamat Email</label>
+                <label for="email" class="form-label">Alamat Email <span style="color: #dc2626;">*</span></label>
                 <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
                 @error('email')
                     <p class="form-error">{{ $message }}</p>
@@ -46,7 +46,7 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="role" class="form-label">Peran (Role)</label>
+                    <label for="role" class="form-label">Peran <span style="color: #dc2626;">*</span></label>
                     <select name="role" id="role" class="form-select @error('role') is-invalid @enderror" required>
                         <option value="mahasiswa" {{ old('role', $user->role) === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
                         <option value="dosen" {{ old('role', $user->role) === 'dosen' ? 'selected' : '' }}>Dosen</option>
@@ -68,7 +68,7 @@
 
             <div class="form-group">
                 <label for="password" class="form-label">Kata Sandi Baru (Opsional)</label>
-                <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Kosongkan jika tidak ingin mengubah password">
+                <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Kosongkan jika tidak ingin mengubah kata sandi">
                 <p class="form-hint">Isi minimal 6 karakter hanya bila ingin mengganti kata sandi pengguna.</p>
                 @error('password')
                     <p class="form-error">{{ $message }}</p>

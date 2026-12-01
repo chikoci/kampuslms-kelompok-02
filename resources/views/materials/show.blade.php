@@ -15,28 +15,28 @@
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
                     <span class="badge-code-modern" style="font-size: 0.75rem;">{{ $material->course->code ?? 'MATERI' }}</span>
                     <span class="badge" style="background: #eff6ff; color: #2563eb; font-size: 0.75rem; font-weight: 700; border-radius: 6px; padding: 0.2rem 0.5rem;">
-                        Tipe: {{ ucfirst($material->type) }}
+                        Tipe: {{ match($material->type) { 'file' => 'Berkas', 'link' => 'Tautan', 'text' => 'Teks', default => ucfirst($material->type) } }}
                     </span>
                 </div>
                 <h1 style="font-size: 1.75rem; font-weight: 800; color: #0f172a; margin: 0 0 0.35rem 0;">
                     {{ $material->title }}
                 </h1>
                 <p style="color: #64748b; font-size: 0.85rem; margin: 0;">
-                    Diunggah pada {{ $material->created_at?->translatedFormat('d F Y, H:i') }} &bull; Mata Kuliah: <strong>{{ $material->course->name }}</strong>
+                    Diunggah pada {{ $material->created_at?->translatedFormat('d M Y, H:i') }} WITA &bull; Mata Kuliah: <strong>{{ $material->course->name }}</strong>
                 </p>
             </div>
 
-            <div style="display: flex; gap: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 @can('update', $material)
                     <a href="{{ route('materials.edit', $material) }}" class="btn-open-class" style="color: #d97706; border-color: #fde68a;">
                         Edit
                     </a>
                 @endcan
                 @can('delete', $material)
-                    <form action="{{ route('materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?');" style="display: inline; margin: 0;">
+                    <form action="{{ route('materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?');" style="display: inline-flex; margin: 0;">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca;">
+                        <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">
                             Hapus
                         </button>
                     </form>

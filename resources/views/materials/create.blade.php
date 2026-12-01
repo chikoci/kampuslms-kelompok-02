@@ -15,15 +15,15 @@
         <form action="{{ route('courses.materials.store', $course) }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div style="margin-bottom: 1.25rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Judul Materi *</label>
-                <input type="text" name="title" value="{{ old('title') }}" required class="form-control" placeholder="Contoh: Pertemuan 09 - Upload File dan Keamanan" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Judul Materi <span style="color: #dc2626;">*</span></label>
+                <input type="text" name="title" value="{{ old('title') }}" required class="form-control" placeholder="Contoh: Pertemuan 09 - Unggah Berkas dan Keamanan" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
                 @error('title')
                     <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem;">{{ $message }}</p>
                 @enderror
             </div>
 
             <div style="margin-bottom: 1.25rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Tipe Materi *</label>
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Tipe Materi <span style="color: #dc2626;">*</span></label>
                 <select name="type" id="material_type" required class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;" onchange="toggleMaterialInputs()">
                     <option value="file" {{ old('type', 'file') === 'file' ? 'selected' : '' }}>Berkas Dokumen (PDF, PPTX, DOCX - Maks 20 MB)</option>
                     <option value="link" {{ old('type') === 'link' ? 'selected' : '' }}>Tautan Eksternal (URL)</option>
@@ -35,7 +35,7 @@
             </div>
 
             <div id="file_container" style="margin-bottom: 1.25rem; {{ old('type', 'file') === 'file' ? '' : 'display: none;' }}">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Pilih Berkas Materi (PDF, PPTX, DOCX - Maksimal 20 MB) *</label>
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Pilih Berkas Materi (PDF, PPTX, DOCX - Maksimal 20 MB) <span style="color: #dc2626;">*</span></label>
                 <input type="file" name="file" class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
                 <p style="color: #6b7280; font-size: 0.75rem; margin-top: 0.25rem;">Berkas disimpan di disk privat server (bukan public) demi keamanan hak cipta.</p>
                 @error('file')
@@ -44,7 +44,7 @@
             </div>
 
             <div id="link_container" style="margin-bottom: 1.25rem; {{ old('type') === 'link' ? '' : 'display: none;' }}">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Tautan Eksternal (URL) *</label>
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Tautan Eksternal (URL) <span style="color: #dc2626;">*</span></label>
                 <input type="url" name="external_url" value="{{ old('external_url') }}" placeholder="https://example.com/slide-materi" class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
                 @error('external_url')
                     <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem;">{{ $message }}</p>

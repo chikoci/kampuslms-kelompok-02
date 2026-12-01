@@ -288,7 +288,7 @@ class NotificationQueueTest extends TestCase
         // Buka halaman notifikasi
         $viewResponse = $this->actingAs($this->student1)->get(route('notifications.index'));
         $viewResponse->assertStatus(200)
-            ->assertSee('Pusat Pemberitahuan')
+            ->assertSee('Pusat Notifikasi')
             ->assertSee($assignment->title);
 
         // Tandai sudah dibaca

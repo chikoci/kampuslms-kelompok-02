@@ -41,7 +41,7 @@
                 {{-- Input Email --}}
                 <div style="margin-bottom: 1.5rem;">
                     <label for="email" style="display: block; font-size: 0.875rem; font-weight: 600; color: #1e293b; margin-bottom: 0.4rem;">
-                        Alamat Email
+                        Alamat Email <span style="color: #dc2626;">*</span>
                     </label>
                     <input type="email" 
                            name="email" 

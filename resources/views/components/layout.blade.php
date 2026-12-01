@@ -75,7 +75,7 @@
                                 <path d="M6 6h10"/>
                                 <path d="M6 10h10"/>
                             </svg>
-                            <span>Matakuliah</span>
+                            <span>Mata Kuliah</span>
                         </a>
                     </li>
 
@@ -211,17 +211,31 @@
                 @endif
             </div>
 
-            {{-- Flash Messages --}}
+            {{-- Flash Messages Seragam (Sukses, Info, Peringatan, Galat) --}}
             @if (session('success'))
-                <div class="alert alert-success" style="border-radius: 16px; margin-bottom: 1.5rem; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
-                    <span style="font-weight: 700; font-size: 1.1rem;">&#10003;</span>
+                <div class="alert alert-success" style="border-radius: 14px; margin-bottom: 1.25rem; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <span style="font-weight: 700; font-size: 1.05rem;">&#10003;</span>
                     <div>{{ session('success') }}</div>
                 </div>
             @endif
 
+            @if (session('info'))
+                <div class="alert alert-info" style="border-radius: 14px; margin-bottom: 1.25rem; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <span style="font-weight: 700; font-size: 1.05rem;">&#8505;</span>
+                    <div>{{ session('info') }}</div>
+                </div>
+            @endif
+
+            @if (session('warning'))
+                <div class="alert alert-warning" style="border-radius: 14px; margin-bottom: 1.25rem; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <span style="font-weight: 700; font-size: 1.05rem;">&#9888;</span>
+                    <div>{{ session('warning') }}</div>
+                </div>
+            @endif
+
             @if (session('error'))
-                <div class="alert alert-danger" style="border-radius: 16px; margin-bottom: 1.5rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
-                    <span style="font-weight: 700; font-size: 1.1rem;">&#9888;</span>
+                <div class="alert alert-danger" style="border-radius: 14px; margin-bottom: 1.25rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <span style="font-weight: 700; font-size: 1.05rem;">&#9888;</span>
                     <div>{{ session('error') }}</div>
                 </div>
             @endif
@@ -248,15 +262,22 @@
     <div class="guest-layout-wrapper">
         <div style="width: 100%; max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
             @if (session('success'))
-                <div class="alert alert-success" style="border-radius: 16px; margin-bottom: 1.5rem; width: 100%; max-width: 980px;">
-                    <span>&#10003;</span>
+                <div class="alert alert-success" style="border-radius: 14px; margin-bottom: 1.25rem; width: 100%; max-width: 980px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <span style="font-weight: 700; font-size: 1.05rem;">&#10003;</span>
                     <div>{{ session('success') }}</div>
                 </div>
             @endif
 
+            @if (session('info'))
+                <div class="alert alert-info" style="border-radius: 14px; margin-bottom: 1.25rem; width: 100%; max-width: 980px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <span style="font-weight: 700; font-size: 1.05rem;">&#8505;</span>
+                    <div>{{ session('info') }}</div>
+                </div>
+            @endif
+
             @if (session('error'))
-                <div class="alert alert-danger" style="border-radius: 16px; margin-bottom: 1.5rem; width: 100%; max-width: 980px;">
-                    <span>&#9888;</span>
+                <div class="alert alert-danger" style="border-radius: 14px; margin-bottom: 1.25rem; width: 100%; max-width: 980px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
+                    <span style="font-weight: 700; font-size: 1.05rem;">&#9888;</span>
                     <div>{{ session('error') }}</div>
                 </div>
             @endif

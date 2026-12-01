@@ -16,14 +16,14 @@
                     <span class="badge-code-modern" style="font-size: 0.72rem; padding: 0.1rem 0.45rem;">{{ $assignment->course->code ?? 'TUGAS' }}</span>
                     <span class="badge-status-dot {{ $assignment->status }}">
                         <span class="dot"></span>
-                        {{ ucfirst($assignment->status) }}
+                        {{ match($assignment->status) { 'published' => 'Diterbitkan', 'draft' => 'Draf', 'closed' => 'Ditutup', default => ucfirst($assignment->status) } }}
                     </span>
                 </div>
                 <h1 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin: 0 0 0.2rem 0;">
                     {{ $assignment->title }}
                 </h1>
                 <p style="color: #64748b; font-size: 0.8rem; margin: 0;">
-                    Tenggat: <strong>{{ $assignment->due_at?->translatedFormat('d M Y, H:i') }}</strong> &bull; Nilai Maks: <strong>{{ $assignment->max_score }}</strong>
+                    Tenggat: <strong>{{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}</strong> &bull; Nilai Maks: <strong>{{ $assignment->max_score }}</strong>
                 </p>
             </div>
 
@@ -55,7 +55,7 @@
                     <div style="flex: 1; min-width: 0;">
                         <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem;">
                             <span style="font-weight: 700; color: #0f172a; font-size: 0.9rem;">
-                                {{ $submission->submitted_at?->translatedFormat('d M Y, H:i') ?? 'Dikumpulkan' }}
+                                {{ $submission->submitted_at ? $submission->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : 'Dikumpulkan' }}
                             </span>
                             @if($submission->is_late)
                                 <span class="badge" style="background: #fee2e2; color: #b91c1c; font-size: 0.65rem; font-weight: 700; border-radius: 4px; padding: 0.08rem 0.35rem;">Terlambat</span>
@@ -96,7 +96,7 @@
                         @forelse ($submissions as $submission)
                             <tr>
                                 <td style="font-weight: 600; color: #0f172a;">
-                                    {{ $submission->submitted_at?->translatedFormat('d M Y, H:i') ?? '-' }}
+                                    {{ $submission->submitted_at ? $submission->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                                 </td>
                                 <td>
                                     @if($submission->file_path)
@@ -185,7 +185,7 @@
                             @endif
                         </div>
                         <div style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-                            <span>{{ $student->nim_nip ?? 'No NIM' }}</span>
+                            <span>{{ $student->nim_nip ?? 'Belum Ada NIM' }}</span>
                             <span>&bull;</span>
                             @if($sub)
                                 @if($hasGrade)
@@ -242,7 +242,7 @@
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem 1rem; color: #64748b; font-size: 0.8rem;">
-                                    {{ $sub?->submitted_at ? $sub->submitted_at->translatedFormat('d M Y, H:i') : '-' }}
+                                    {{ $sub?->submitted_at ? $sub->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                                     @if($sub && $sub->is_late)
                                         <span style="color: #dc2626; font-size: 0.7rem; font-weight: 700;">(Terlambat)</span>
                                     @endif
@@ -263,11 +263,18 @@
                                 </td>
                                 <td style="padding: 0.75rem 1rem; text-align: center;">
                                     @if($sub)
+                                        @php
+                                            $isAdmin = auth()->user()?->role === 'admin';
+                                        @endphp
                                         @if($sub->grade)
-                                            <a href="{{ route('submissions.show', $sub) }}" style="text-decoration: none;" title="Edit Nilai">
+                                            <a href="{{ route('submissions.show', $sub) }}" style="text-decoration: none;" title="{{ $isAdmin ? 'Lihat Detail Nilai' : 'Edit Nilai' }}">
                                                 <span class="badge" style="background: #dcfce7; color: #15803d; font-size: 0.825rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 6px;">
                                                     {{ number_format($sub->grade->score, 2) }}
                                                 </span>
+                                            </a>
+                                        @elseif($isAdmin)
+                                            <a href="{{ route('submissions.show', $sub) }}" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; text-decoration: none;" title="Lihat Detail Pengumpulan">
+                                                Lihat &rarr;
                                             </a>
                                         @else
                                             <a href="{{ route('submissions.show', $sub) }}" class="btn btn-primary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; text-decoration: none;">

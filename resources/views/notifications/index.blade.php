@@ -1,11 +1,11 @@
 <x-layout title="Daftar Notifikasi - KampusLMS" :breadcrumbs="[
     ['label' => 'Dashboard', 'url' => route('dashboard')],
-    ['label' => 'Pusat Pemberitahuan']
+    ['label' => 'Pusat Notifikasi']
 ]">
 
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
         <div>
-            <h1 class="page-title" style="margin-bottom: 0.25rem;">Pusat Pemberitahuan</h1>
+            <h1 class="page-title" style="margin-bottom: 0.25rem;">Pusat Notifikasi</h1>
             <p class="text-muted" style="margin: 0; font-size: 0.95rem;">
                 Notifikasi tugas baru dan pembaruan nilai perkuliahan Anda.
                 @if ($unreadCount > 0)
@@ -31,7 +31,7 @@
             <div style="font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.6;">🔕</div>
             <h3 style="margin-bottom: 0.35rem; color: #1e293b; font-size: 1.1rem;">Belum Ada Notifikasi</h3>
             <p class="text-muted" style="max-width: 420px; margin: 0 auto; font-size: 0.875rem;">
-                Saat dosen menerbitkan tugas baru atau memberikan penilaian, pemberitahuan akan otomatis muncul di sini.
+                Saat dosen menerbitkan tugas baru atau memberikan penilaian, notifikasi akan otomatis muncul di sini.
             </p>
         </div>
     @else
@@ -70,7 +70,7 @@
                             <p style="margin: 0.15rem 0 0 0; font-size: 0.75rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 {{ $data['course_name'] ?? '-' }}
                                 @if (!empty($data['due_at']))
-                                    &bull; Tenggat: {{ \Carbon\Carbon::parse($data['due_at'])->translatedFormat('d M Y, H:i') }}
+                                    &bull; Tenggat: {{ \Carbon\Carbon::parse($data['due_at'])->translatedFormat('d M Y, H:i') }} WITA
                                 @endif
                             </p>
                         </div>

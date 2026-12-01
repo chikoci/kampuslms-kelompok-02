@@ -34,7 +34,7 @@
                             {{ ucfirst($assignment->status) }}
                         </span>
                         <span style="font-size: 0.72rem; color: #64748b;">
-                            {{ $assignment->due_at?->format('d M Y, H:i') }}
+                            {{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                         </span>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
                             </a>
                         </td>
                         <td>
-                            {{ $assignment->due_at?->format('d M Y, H:i') }}
+                            {{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
                             @if($assignment->due_at?->isPast())
                                 <span class="badge badge-overdue">Lewat</span>
                             @else

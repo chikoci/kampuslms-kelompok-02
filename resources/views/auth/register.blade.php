@@ -20,7 +20,7 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="name" class="form-label">Nama Lengkap</label>
+                    <label for="name" class="form-label">Nama Lengkap <span style="color: #dc2626;">*</span></label>
                     <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Nama beserta gelar jika ada" required autofocus>
                     @error('name')
                         <p class="form-error">{{ $message }}</p>
@@ -28,7 +28,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="email" class="form-label">Alamat Surel (Email Kampus)</label>
+                    <label for="email" class="form-label">Alamat Email <span style="color: #dc2626;">*</span></label>
                     <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="user@kampuslms.test" required>
                     @error('email')
                         <p class="form-error">{{ $message }}</p>
@@ -38,7 +38,7 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="role" class="form-label">Peran (Role Sistem)</label>
+                    <label for="role" class="form-label">Peran <span style="color: #dc2626;">*</span></label>
                     <select name="role" id="role" class="form-select @error('role') is-invalid @enderror" required>
                         <option value="">-- Pilih Peran Pengguna --</option>
                         <option value="mahasiswa" {{ old('role') === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
@@ -62,7 +62,7 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="password" class="form-label">Kata Sandi Awal</label>
+                    <label for="password" class="form-label">Kata Sandi Awal <span style="color: #dc2626;">*</span></label>
                     <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required>
                     @error('password')
                         <p class="form-error">{{ $message }}</p>
@@ -70,7 +70,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="password_confirmation" class="form-label">Konfirmasi Kata Sandi Awal</label>
+                    <label for="password_confirmation" class="form-label">Konfirmasi Kata Sandi Awal <span style="color: #dc2626;">*</span></label>
                     <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" placeholder="Ulangi kata sandi awal" required>
                 </div>
             </div>

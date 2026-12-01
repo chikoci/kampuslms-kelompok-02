@@ -25,13 +25,13 @@
                     <h3 class="course-compact-title">{{ $material->title }}</h3>
                     <div class="course-compact-meta">
                         <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 6px;">
-                            {{ ucfirst($material->type) }}
+                            {{ match($material->type) { 'file' => 'Berkas', 'link' => 'Tautan', 'text' => 'Teks', default => ucfirst($material->type) } }}
                         </span>
                         @if($material->formatted_file_size)
                             <span style="font-size: 0.72rem; color: #64748b;">{{ $material->formatted_file_size }}</span>
                         @endif
                         <span style="font-size: 0.72rem; color: #64748b;">
-                            {{ $material->created_at?->format('d M Y') }}
+                            {{ $material->created_at?->translatedFormat('d M Y') }}
                         </span>
                     </div>
                 </div>

@@ -41,9 +41,9 @@
                 <div class="filter-controls-group">
                     <select name="status" class="filter-select-modern">
                         <option value="">Semua Status</option>
-                        <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                        <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Archived</option>
+                        <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draf</option>
+                        <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Diarsipkan</option>
                     </select>
 
                     <button type="submit" class="filter-btn-primary">
@@ -55,7 +55,7 @@
 
                     @if(request()->hasAny(['q', 'status']))
                         <a href="{{ route('courses.index') }}" class="btn-open-class filter-btn-reset">
-                            Reset
+                            Atur Ulang
                         </a>
                     @endif
                 </div>
@@ -90,7 +90,7 @@
                             <span class="badge-code-modern" style="font-size: 0.72rem; padding: 0.12rem 0.45rem;">{{ $course->code }}</span>
                             <span class="badge-status-dot {{ $course->status }}" style="font-size: 0.68rem; padding: 0.12rem 0.45rem;">
                                 <span class="dot"></span>
-                                {{ ucfirst($course->status) }}
+                                {{ match($course->status) { 'active' => 'Aktif', 'draft' => 'Draf', 'archived' => 'Diarsipkan', default => ucfirst($course->status) } }}
                             </span>
                         </div>
                         <div class="course-compact-meta">

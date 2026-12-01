@@ -17,7 +17,7 @@
             @csrf
             @method('PUT')
             <div style="margin-bottom: 1.25rem;">
-                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Judul Materi *</label>
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Judul Materi <span style="color: #dc2626;">*</span></label>
                 <input type="text" name="title" value="{{ old('title', $material->title) }}" required class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
                 @error('title')
                     <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem;">{{ $message }}</p>
@@ -49,7 +49,7 @@
 
             @if($material->type === 'link' || $material->external_url)
                 <div style="margin-bottom: 1.25rem;">
-                    <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Tautan Eksternal (URL) *</label>
+                    <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Tautan Eksternal (URL) <span style="color: #dc2626;">*</span></label>
                     <input type="url" name="external_url" value="{{ old('external_url', $material->external_url) }}" class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
                     @error('external_url')
                         <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem;">{{ $message }}</p>

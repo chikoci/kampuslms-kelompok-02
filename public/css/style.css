@@ -9,6 +9,10 @@
     padding: 0;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #f8fafc;
@@ -1412,6 +1416,19 @@ body.lms-modern {
     align-items: center;
     gap: 0.85rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+}
+
+a.hero-metric-item {
+    cursor: pointer;
+}
+
+a.hero-metric-item:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
 }
 
 .hero-metric-icon {
@@ -1502,15 +1519,21 @@ body.lms-modern {
 .btn-open-class {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.35rem;
-    padding: 0.45rem 1.15rem;
+    height: 38px;
+    padding: 0 1.15rem;
     border-radius: 9999px;
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #1e293b;
+    font-family: inherit;
     font-size: 0.85rem;
     font-weight: 600;
+    line-height: 1;
     text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
     transition: all 0.15s ease;
     white-space: nowrap;
 }
@@ -2196,8 +2219,9 @@ img {
         position: sticky !important;
         top: 0 !important;
         z-index: 1000 !important;
-        background: #f0f4f9 !important;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+        background: var(--bg-page, #f0f4f9) !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
         margin-top: -0.85rem !important;
         margin-left: -0.85rem !important;
         margin-right: -0.85rem !important;
@@ -2694,7 +2718,8 @@ img {
     }
 
     .btn-open-class {
-        padding: 0.3rem 0.75rem !important;
+        height: 32px !important;
+        padding: 0 0.75rem !important;
         font-size: 0.76rem !important;
         border-radius: 8px !important;
     }
@@ -3314,7 +3339,7 @@ img {
     position: sticky;
     top: 0;
     z-index: 1000;
-    background-color: #f0f4f9;
+    background-color: var(--bg-page, #f0f4f9);
     padding-top: 1rem;
     padding-bottom: 0.5rem;
     margin-top: -1.25rem;
@@ -3323,8 +3348,8 @@ img {
     margin-right: -2rem;
     padding-left: 2rem;
     padding-right: 2rem;
-    border-bottom: 1px solid rgba(226, 232, 240, 0.95);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    border-bottom: none;
+    box-shadow: none;
 }
 
 /* Global Pagination & SVG Guards agar tidak pernah berukuran raksasa */
