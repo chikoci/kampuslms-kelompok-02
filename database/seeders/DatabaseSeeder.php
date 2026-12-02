@@ -135,11 +135,11 @@ class DatabaseSeeder extends Seeder
                 Material::create([
                     'course_id' => $course->id,
                     'uploaded_by' => $course->lecturer_id,
-                    'title' => 'Pertemuan ' . ($idx + 1) . ': ' . $topic,
-                    'description' => 'Materi pembahasan pertemuan ke-' . ($idx + 1) . ' untuk mata kuliah ' . $course->name . '.',
+                    'title' => 'Pertemuan '.($idx + 1).': '.$topic,
+                    'description' => 'Materi pembahasan pertemuan ke-'.($idx + 1).' untuk mata kuliah '.$course->name.'.',
                     'type' => 'file',
-                    'file_path' => 'materials/' . strtolower($course->code) . '-pertemuan-' . ($idx + 1) . '.pdf',
-                    'original_name' => strtolower($course->code) . '-materi-' . ($idx + 1) . '.pdf',
+                    'file_path' => 'materials/'.strtolower($course->code).'-pertemuan-'.($idx + 1).'.pdf',
+                    'original_name' => strtolower($course->code).'-materi-'.($idx + 1).'.pdf',
                     'file_size' => rand(500000, 2500000),
                     'mime_type' => 'application/pdf',
                 ]);
@@ -153,7 +153,7 @@ class DatabaseSeeder extends Seeder
             $a1 = Assignment::create([
                 'course_id' => $course->id,
                 'created_by' => $course->lecturer_id,
-                'title' => 'Tugas 1: ' . $course->name . ' - Fondasi dan Skema',
+                'title' => 'Tugas 1: '.$course->name.' - Fondasi dan Skema',
                 'instructions' => 'Kerjakan modul praktikum bagian 1 dan kumpulkan laporan hasil pengujian sistem.',
                 'due_at' => now()->subDays(rand(5, 10)),
                 'max_score' => 100,
@@ -165,7 +165,7 @@ class DatabaseSeeder extends Seeder
             $a2 = Assignment::create([
                 'course_id' => $course->id,
                 'created_by' => $course->lecturer_id,
-                'title' => 'Tugas 2: ' . $course->name . ' - Implementasi Fitur',
+                'title' => 'Tugas 2: '.$course->name.' - Implementasi Fitur',
                 'instructions' => 'Lengkapi kode program sesuai spesifikasi dan pastikan semua pengujian lulus.',
                 'due_at' => now()->addDays(rand(3, 7)),
                 'max_score' => 100,
@@ -177,7 +177,7 @@ class DatabaseSeeder extends Seeder
             $a3 = Assignment::create([
                 'course_id' => $course->id,
                 'created_by' => $course->lecturer_id,
-                'title' => 'Tugas 3: ' . $course->name . ' - Proyek Terpadu',
+                'title' => 'Tugas 3: '.$course->name.' - Proyek Terpadu',
                 'instructions' => 'Rancang bangun solusi studi kasus lengkap secara mandiri atau berkelompok.',
                 'due_at' => now()->addDays(rand(12, 20)),
                 'max_score' => 100,
@@ -228,8 +228,8 @@ class DatabaseSeeder extends Seeder
                     $sub = Submission::create([
                         'assignment_id' => $assignment->id,
                         'user_id' => $student->id,
-                        'file_path' => 'submissions/' . strtolower($course->code) . '-tugas-' . $student->id . '.zip',
-                        'original_name' => 'Tugas_' . $course->code . '_' . str_replace(' ', '_', $student->name) . '.zip',
+                        'file_path' => 'submissions/'.strtolower($course->code).'-tugas-'.$student->id.'.zip',
+                        'original_name' => 'Tugas_'.$course->code.'_'.str_replace(' ', '_', $student->name).'.zip',
                         'file_size' => rand(150000, 3500000),
                         'note' => $isLate ? 'Mohon maaf terlambat mengumpulkan karena kendala teknis jaringan.' : 'Tugas sudah selesai dikerjakan sesuai spesifikasi.',
                         'submitted_at' => $submittedAt,
@@ -248,8 +248,8 @@ class DatabaseSeeder extends Seeder
                     $sub = Submission::create([
                         'assignment_id' => $assignment->id,
                         'user_id' => $student->id,
-                        'file_path' => 'submissions/' . strtolower($course->code) . '-tugas-' . $student->id . '.zip',
-                        'original_name' => 'Tugas_' . $course->code . '_' . str_replace(' ', '_', $student->name) . '.zip',
+                        'file_path' => 'submissions/'.strtolower($course->code).'-tugas-'.$student->id.'.zip',
+                        'original_name' => 'Tugas_'.$course->code.'_'.str_replace(' ', '_', $student->name).'.zip',
                         'file_size' => rand(200000, 4000000),
                         'note' => 'Pengumpulan tugas mandiri, mohon masukannya Pak/Bu.',
                         'submitted_at' => $submittedAt,
@@ -297,10 +297,10 @@ class DatabaseSeeder extends Seeder
         if ($demoSubmission && ! $demoSubmission->grade()->exists()) {
             Grade::create([
                 'submission_id' => $demoSubmission->id,
-                'graded_by'     => $demoSubmission->assignment->course->lecturer_id,
-                'score'         => 92.5,
-                'feedback'      => 'Pengerjaan sangat baik dan rapi. Seluruh kriteria spesifikasi terpenuhi.',
-                'graded_at'     => now()->subDays(2),
+                'graded_by' => $demoSubmission->assignment->course->lecturer_id,
+                'score' => 92.5,
+                'feedback' => 'Pengerjaan sangat baik dan rapi. Seluruh kriteria spesifikasi terpenuhi.',
+                'graded_at' => now()->subDays(2),
             ]);
         }
     }

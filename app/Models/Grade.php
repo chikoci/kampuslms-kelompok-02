@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\GradeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Grade extends Model
 {
-    /** @use HasFactory<\Database\Factories\GradeFactory> */
+    /** @use HasFactory<GradeFactory> */
     use HasFactory;
 
     /**

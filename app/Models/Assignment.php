@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\AssignmentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Cache;
 
 class Assignment extends Model
 {
-    /** @use HasFactory<\Database\Factories\AssignmentFactory> */
+    /** @use HasFactory<AssignmentFactory> */
     use HasFactory;
 
     /**
@@ -37,13 +39,13 @@ class Assignment extends Model
     protected static function booted(): void
     {
         static::saved(function (Assignment $assignment) {
-            \Illuminate\Support\Facades\Cache::forget("dashboard.dosen.{$assignment->created_by}.metrics");
-            \Illuminate\Support\Facades\Cache::forget('dashboard.admin.metrics');
+            Cache::forget("dashboard.dosen.{$assignment->created_by}.metrics");
+            Cache::forget('dashboard.admin.metrics');
         });
 
         static::deleted(function (Assignment $assignment) {
-            \Illuminate\Support\Facades\Cache::forget("dashboard.dosen.{$assignment->created_by}.metrics");
-            \Illuminate\Support\Facades\Cache::forget('dashboard.admin.metrics');
+            Cache::forget("dashboard.dosen.{$assignment->created_by}.metrics");
+            Cache::forget('dashboard.admin.metrics');
         });
     }
 

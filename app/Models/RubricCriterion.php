@@ -65,4 +65,3 @@ class RubricCriterion extends Model
         return round(((float) $this->weight / 100.0) * ($percentage / 100.0) * $maxScore, 2);
     }
 }
-

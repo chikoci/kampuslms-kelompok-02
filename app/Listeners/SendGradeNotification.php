@@ -42,9 +42,9 @@ class SendGradeNotification implements ShouldQueue
     {
         Log::error('SendGradeNotification: Pengiriman notifikasi nilai submission gagal diproses worker.', [
             'submission_id' => $event->submission->id ?? null,
-            'error'         => $exception->getMessage(),
-            'file'          => $exception->getFile(),
-            'line'          => $exception->getLine(),
+            'error' => $exception->getMessage(),
+            'file' => $exception->getFile(),
+            'line' => $exception->getLine(),
         ]);
     }
 }

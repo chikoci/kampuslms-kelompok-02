@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Material>
+ * @extends Factory<Material>
  */
 class MaterialFactory extends Factory
 {
@@ -34,10 +34,10 @@ class MaterialFactory extends Factory
         return [
             'course_id' => Course::factory(),
             'uploaded_by' => User::factory()->lecturer(),
-            'title' => 'Pertemuan ' . fake()->numberBetween(1, 14) . ': ' . fake()->randomElement($topics),
+            'title' => 'Pertemuan '.fake()->numberBetween(1, 14).': '.fake()->randomElement($topics),
             'description' => 'Ringkasan materi perkuliahan untuk dipelajari sebelum sesi praktikum kelas dimulai.',
             'type' => 'file',
-            'file_path' => 'materials/materi-minggu-' . fake()->numberBetween(1, 14) . '.pdf',
+            'file_path' => 'materials/materi-minggu-'.fake()->numberBetween(1, 14).'.pdf',
             'original_name' => 'Materi_Kuliah.pdf',
             'file_size' => fake()->numberBetween(500000, 5000000),
             'mime_type' => 'application/pdf',

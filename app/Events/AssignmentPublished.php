@@ -14,7 +14,5 @@ class AssignmentPublished
     /**
      * Membuat instance event baru saat tugas dipublikasikan.
      */
-    public function __construct(public Assignment $assignment)
-    {
-    }
+    public function __construct(public Assignment $assignment) {}
 }

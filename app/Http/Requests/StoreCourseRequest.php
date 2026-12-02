@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Course;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCourseRequest extends FormRequest
@@ -11,23 +13,23 @@ class StoreCourseRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->can('create', \App\Models\Course::class) ?? false;
+        return $this->user()?->can('create', Course::class) ?? false;
     }
 
     /**
      * Aturan validasi yang berlaku untuk request ini.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'code'        => ['required', 'string', 'max:20', 'unique:courses,code'],
-            'name'        => ['required', 'string', 'max:150'],
+            'code' => ['required', 'string', 'max:20', 'unique:courses,code'],
+            'name' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
-            'sks'         => ['required', 'integer', 'between:1,6'],
+            'sks' => ['required', 'integer', 'between:1,6'],
             'lecturer_id' => ['required', 'integer', 'exists:users,id'],
-            'status'      => ['required', 'in:draft,active,archived'],
+            'status' => ['required', 'in:draft,active,archived'],
         ];
     }
 
@@ -39,18 +41,18 @@ class StoreCourseRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'code.required'        => 'Kode mata kuliah wajib diisi.',
-            'code.unique'          => 'Kode mata kuliah ini sudah terdaftar di sistem.',
-            'code.max'             => 'Kode mata kuliah tidak boleh lebih dari 20 karakter.',
-            'name.required'        => 'Nama mata kuliah wajib diisi.',
-            'name.max'             => 'Nama mata kuliah tidak boleh lebih dari 150 karakter.',
-            'sks.required'         => 'Beban SKS wajib diisi.',
-            'sks.integer'          => 'Beban SKS harus berupa angka bulat.',
-            'sks.between'          => 'Beban SKS harus antara 1 sampai 6.',
+            'code.required' => 'Kode mata kuliah wajib diisi.',
+            'code.unique' => 'Kode mata kuliah ini sudah terdaftar di sistem.',
+            'code.max' => 'Kode mata kuliah tidak boleh lebih dari 20 karakter.',
+            'name.required' => 'Nama mata kuliah wajib diisi.',
+            'name.max' => 'Nama mata kuliah tidak boleh lebih dari 150 karakter.',
+            'sks.required' => 'Beban SKS wajib diisi.',
+            'sks.integer' => 'Beban SKS harus berupa angka bulat.',
+            'sks.between' => 'Beban SKS harus antara 1 sampai 6.',
             'lecturer_id.required' => 'Dosen pengampu wajib dipilih.',
-            'lecturer_id.exists'   => 'Dosen pengampu yang dipilih tidak valid atau tidak terdaftar.',
-            'status.required'      => 'Status mata kuliah wajib dipilih.',
-            'status.in'            => 'Status yang dipilih tidak valid (pilihan: draft, active, archived).',
+            'lecturer_id.exists' => 'Dosen pengampu yang dipilih tidak valid atau tidak terdaftar.',
+            'status.required' => 'Status mata kuliah wajib dipilih.',
+            'status.in' => 'Status yang dipilih tidak valid (pilihan: draft, active, archived).',
         ];
     }
 }

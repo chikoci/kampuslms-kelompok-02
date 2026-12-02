@@ -14,7 +14,5 @@ class SubmissionGraded
     /**
      * Membuat instance event baru saat tugas dinilai oleh dosen.
      */
-    public function __construct(public Submission $submission)
-    {
-    }
+    public function __construct(public Submission $submission) {}
 }

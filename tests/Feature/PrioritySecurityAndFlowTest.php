@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
-use App\Models\Grade;
 use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
@@ -26,13 +25,21 @@ class PrioritySecurityAndFlowTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $dosen1;
+
     private User $dosen2;
+
     private User $mhs1;
+
     private User $mhs2;
+
     private User $unregisteredMhs;
+
     private Course $course1;
+
     private Material $material1;
+
     private Assignment $assignment1;
 
     protected function setUp(): void
@@ -64,7 +71,7 @@ class PrioritySecurityAndFlowTest extends TestCase
 
         $materialPath = UploadedFile::fake()
             ->create('modul-pertemuan-14.pdf', 256, 'application/pdf')
-            ->store('materials/' . $this->course1->id, 'local');
+            ->store('materials/'.$this->course1->id, 'local');
 
         $this->material1 = Material::factory()->create([
             'course_id' => $this->course1->id,
@@ -195,7 +202,7 @@ class PrioritySecurityAndFlowTest extends TestCase
     {
         $subPath = UploadedFile::fake()
             ->create('rahasia-mhs1.pdf', 150, 'application/pdf')
-            ->store('submissions/' . $this->assignment1->id, 'local');
+            ->store('submissions/'.$this->assignment1->id, 'local');
 
         $submission = Submission::factory()->create([
             'assignment_id' => $this->assignment1->id,
@@ -435,7 +442,7 @@ class PrioritySecurityAndFlowTest extends TestCase
         $this->assertDatabaseMissing('materials', ['title' => 'Materi Berbahaya']);
         $this->assertDatabaseMissing('materials', ['title' => 'Materi Tautan Kosong']);
         $this->assertDatabaseMissing('grades', ['submission_id' => $submission->id]);
-        $this->assertCount(1, Storage::disk('local')->allFiles('materials/' . $this->course1->id));
+        $this->assertCount(1, Storage::disk('local')->allFiles('materials/'.$this->course1->id));
     }
 
     /**

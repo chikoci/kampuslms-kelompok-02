@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -31,7 +32,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'role' => 'mahasiswa',
-            'nim_nip' => '220' . fake()->unique()->numerify('#######'),
+            'nim_nip' => '220'.fake()->unique()->numerify('#######'),
             'remember_token' => Str::random(10),
         ];
     }
@@ -58,9 +59,9 @@ class UserFactory extends Factory
     public function dosen(): static
     {
         return $this->state(fn (array $attributes) => [
-            'name' => 'Dr. ' . fake('id_ID')->name() . ', M.Kom.',
+            'name' => 'Dr. '.fake('id_ID')->name().', M.Kom.',
             'role' => 'dosen',
-            'nim_nip' => '198' . fake()->unique()->numerify('###############'),
+            'nim_nip' => '198'.fake()->unique()->numerify('###############'),
         ]);
     }
 
@@ -76,7 +77,7 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'mahasiswa',
-            'nim_nip' => '220' . fake()->unique()->numerify('#######'),
+            'nim_nip' => '220'.fake()->unique()->numerify('#######'),
         ]);
     }
 

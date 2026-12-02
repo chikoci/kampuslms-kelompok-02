@@ -47,6 +47,7 @@ class Rubric extends Model
     public function isValidWeight(): bool
     {
         $sum = (float) $this->criteria->sum('weight');
+
         return abs($sum - 100.0) < 0.01;
     }
 
@@ -63,4 +64,3 @@ class Rubric extends Model
         return RubricAssessment::whereIn('rubric_criterion_id', $criterionIds)->exists();
     }
 }
-

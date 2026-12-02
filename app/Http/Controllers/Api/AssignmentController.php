@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\AssignmentPublished;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AssignmentResource;
 use App\Http\Resources\SubmissionResource;
@@ -55,7 +56,7 @@ class AssignmentController extends Controller
         $assignment->load(['course', 'creator']);
 
         if ($assignment->status === 'published') {
-            \App\Events\AssignmentPublished::dispatch($assignment);
+            AssignmentPublished::dispatch($assignment);
         }
 
         return (new AssignmentResource($assignment))
@@ -140,7 +141,7 @@ class AssignmentController extends Controller
         ]);
 
         $file = $request->file('file');
-        $filePath = $file->store('submissions/' . $assignment->id, 'local');
+        $filePath = $file->store('submissions/'.$assignment->id, 'local');
         $isLate = now()->greaterThan($assignment->due_at);
 
         $submission = Submission::create([

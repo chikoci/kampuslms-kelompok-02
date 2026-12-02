@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
-use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,22 +15,28 @@ class EnrollmentAndGradingTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $dosen1;
+
     protected User $dosen2;
+
     protected User $mhs1;
+
     protected User $mhs2;
+
     protected Course $course1;
+
     protected Course $course2;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->admin  = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'admin']);
         $this->dosen1 = User::factory()->create(['role' => 'dosen']);
         $this->dosen2 = User::factory()->create(['role' => 'dosen']);
-        $this->mhs1   = User::factory()->create(['role' => 'mahasiswa']);
-        $this->mhs2   = User::factory()->create(['role' => 'mahasiswa']);
+        $this->mhs1 = User::factory()->create(['role' => 'mahasiswa']);
+        $this->mhs2 = User::factory()->create(['role' => 'mahasiswa']);
 
         $this->course1 = Course::factory()->create(['lecturer_id' => $this->dosen1->id]);
         $this->course2 = Course::factory()->create(['lecturer_id' => $this->dosen2->id]);
@@ -40,17 +45,17 @@ class EnrollmentAndGradingTest extends TestCase
     public function test_dosen_can_create_text_only_material(): void
     {
         $response = $this->actingAs($this->dosen1)->post(route('courses.materials.store', $this->course1), [
-            'title'       => 'Materi Pengumuman Teks',
-            'type'        => 'text',
+            'title' => 'Materi Pengumuman Teks',
+            'type' => 'text',
             'description' => 'Ini adalah rangkuman materi perkuliahan teks.',
         ]);
 
         $response->assertRedirect(route('courses.show', $this->course1));
         $this->assertDatabaseHas('materials', [
-            'course_id'   => $this->course1->id,
-            'title'       => 'Materi Pengumuman Teks',
-            'type'        => 'text',
-            'file_path'   => null,
+            'course_id' => $this->course1->id,
+            'title' => 'Materi Pengumuman Teks',
+            'type' => 'text',
+            'file_path' => null,
         ]);
     }
 
@@ -96,29 +101,29 @@ class EnrollmentAndGradingTest extends TestCase
     public function test_dosen_can_delete_grade_and_navigate_looping_submissions(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course1->id,
+            'course_id' => $this->course1->id,
             'created_by' => $this->dosen1->id,
-            'max_score'  => 100,
+            'max_score' => 100,
         ]);
 
         $sub1 = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
 
         $sub2 = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs2->id,
+            'user_id' => $this->mhs2->id,
         ]);
 
         // Dosen memberi nilai sub1
         $this->actingAs($this->dosen1)->post(route('submissions.grades.store', $sub1), [
-            'score'    => 88,
+            'score' => 88,
             'feedback' => 'Bagus sekali',
         ]);
         $this->assertDatabaseHas('grades', [
             'submission_id' => $sub1->id,
-            'score'         => 88,
+            'score' => 88,
         ]);
 
         // Dosen memeriksa sub1 dan memastikan navigasi ke sub2 tersedia
@@ -142,14 +147,14 @@ class EnrollmentAndGradingTest extends TestCase
         $this->course1->students()->attach($this->mhs1->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course1->id,
+            'course_id' => $this->course1->id,
             'created_by' => $this->dosen1->id,
         ]);
 
         // Submission belum dinilai (grade === null)
         $sub = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
 
         // Mahasiswa harus ditolak 403
@@ -174,13 +179,13 @@ class EnrollmentAndGradingTest extends TestCase
         ]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course1->id,
+            'course_id' => $this->course1->id,
             'created_by' => $this->dosen1->id,
         ]);
 
         Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
 
         $response = $this->actingAs($this->dosen1)
@@ -203,24 +208,24 @@ class EnrollmentAndGradingTest extends TestCase
         $this->course1->students()->attach([$this->mhs1->id, $this->mhs2->id], ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course1->id,
+            'course_id' => $this->course1->id,
             'created_by' => $this->dosen1->id,
-            'status'     => 'published',
+            'status' => 'published',
         ]);
 
         $sub1 = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
         Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs2->id,
+            'user_id' => $this->mhs2->id,
         ]);
 
         Grade::factory()->create([
             'submission_id' => $sub1->id,
-            'graded_by'     => $this->dosen1->id,
-            'score'         => 90,
+            'graded_by' => $this->dosen1->id,
+            'score' => 90,
         ]);
 
         // 1. Mahasiswa terdaftar tetap ditolak (403)
