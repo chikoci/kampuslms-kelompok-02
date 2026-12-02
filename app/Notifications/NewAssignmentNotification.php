@@ -13,9 +13,7 @@ class NewAssignmentNotification extends Notification
     /**
      * Membuat instance notifikasi tugas baru.
      */
-    public function __construct(public Assignment $assignment)
-    {
-    }
+    public function __construct(public Assignment $assignment) {}
 
     /**
      * Tentukan saluran pengiriman (database).
@@ -37,12 +35,12 @@ class NewAssignmentNotification extends Notification
     {
         return [
             'assignment_id' => $this->assignment->id,
-            'course_id'     => $this->assignment->course_id,
-            'course_name'   => $this->assignment->course->name,
-            'title'         => $this->assignment->title,
-            'due_at'        => $this->assignment->due_at?->toIso8601String(),
-            'url'           => route('assignments.show', $this->assignment),
-            'type'          => 'assignment_published',
+            'course_id' => $this->assignment->course_id,
+            'course_name' => $this->assignment->course->name,
+            'title' => $this->assignment->title,
+            'due_at' => $this->assignment->due_at?->toIso8601String(),
+            'url' => route('assignments.show', $this->assignment),
+            'type' => 'assignment_published',
         ];
     }
 }

@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\MaterialFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Number;
 
 class Material extends Model
 {
-    /** @use HasFactory<\Database\Factories\MaterialFactory> */
+    /** @use HasFactory<MaterialFactory> */
     use HasFactory;
 
     /**
@@ -49,8 +52,8 @@ class Material extends Model
     protected static function booted(): void
     {
         static::deleting(function (Material $material) {
-            if ($material->file_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($material->file_path)) {
-                \Illuminate\Support\Facades\Storage::disk('local')->delete($material->file_path);
+            if ($material->file_path && Storage::disk('local')->exists($material->file_path)) {
+                Storage::disk('local')->delete($material->file_path);
             }
         });
     }
@@ -82,7 +85,7 @@ class Material extends Model
         }
 
         if (extension_loaded('intl')) {
-            return \Illuminate\Support\Number::fileSize($this->file_size);
+            return Number::fileSize($this->file_size);
         }
 
         $bytes = (float) $this->file_size;

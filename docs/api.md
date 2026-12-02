@@ -260,11 +260,11 @@ Menampilkan daftar materi pada mata kuliah tertentu.
 ---
 
 ### 2.4 GET `/courses/{id}/assignments`
-Menampilkan daftar tugas pada mata kuliah tertentu dengan dukungan filter status dan pagination.
+Menampilkan daftar tugas pada mata kuliah tertentu dengan dukungan filter status dan pagination. Untuk peran mahasiswa, tugas berstatus `draft` selalu disembunyikan sementara `published` dan `closed` tetap dapat diakses.
 
 * **Akses:** Terautentikasi + Scope
 * **Query Parameters:**
-  * `status`: string (opsional: `draft`, `published`, `closed`)
+  * `status`: string (opsional: `draft`, `published`, `closed`; mahasiswa hanya dapat menyaring `published` atau `closed`)
   * `page`: integer (opsional)
 * **Contoh cURL:**
   ```bash
@@ -467,9 +467,9 @@ Mengunggah file pengumpulan tugas oleh mahasiswa terdaftar.
 ## 4. Modul Penilaian Tugas (Grades)
 
 ### 4.1 PUT `/submissions/{id}/grade`
-Memberikan atau memperbarui nilai tugas mahasiswa menggunakan mekanisme *upsert* (`updateOrCreate`).
+Memberikan atau memperbarui nilai tugas mahasiswa menggunakan mekanisme *upsert* (`updateOrCreate`) serta memicu event notifikasi `SubmissionGraded`.
 
-* **Akses:** Dosen Pemilik atau Admin
+* **Akses:** Dosen Pemilik Mata Kuliah (Admin dan dosen pengajar mata kuliah lain ditolak dengan `403 Forbidden`)
 * **Request Body:**
   ```json
   {
@@ -502,13 +502,19 @@ Memberikan atau memperbarui nilai tugas mahasiswa menggunakan mekanisme *upsert*
   }
   ```
 * **Response Sukses Saat Nilai Diperbarui (200 OK):** Mengembalikan data nilai terbaru dengan status HTTP 200.
+* **Response Gagal (403 Forbidden - Non-Dosen Pengampu / Admin):**
+  ```json
+  {
+    "message": "Anda tidak memiliki akses ke sumber daya ini."
+  }
+  ```
 * **Response Gagal (422 Unprocessable Content - Nilai Tidak Valid):**
   ```json
   {
     "message": "Data yang diberikan tidak valid.",
     "errors": {
       "score": [
-        "The score field must be between 0 and 100."
+        "The score field must not be greater than 100."
       ]
     }
   }

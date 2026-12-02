@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Submission>
+ * @extends Factory<Submission>
  */
 class SubmissionFactory extends Factory
 {
@@ -26,8 +26,8 @@ class SubmissionFactory extends Factory
         return [
             'assignment_id' => Assignment::factory(),
             'user_id' => User::factory()->student(),
-            'file_path' => 'submissions/' . fake()->uuid() . '.zip',
-            'original_name' => 'Tugas_' . fake()->lexify('????') . '.zip',
+            'file_path' => 'submissions/'.fake()->uuid().'.zip',
+            'original_name' => 'Tugas_'.fake()->lexify('????').'.zip',
             'file_size' => fake()->numberBetween(102400, 5242880), // 100 KB - 5 MB
             'note' => fake()->optional(0.7)->randomElement([
                 'Mohon izin mengumpulkan tugas praktikum.',

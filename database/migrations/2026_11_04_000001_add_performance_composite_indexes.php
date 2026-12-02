@@ -8,7 +8,7 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     * 
+     *
      * Migrasi performa Materi 11 (BUILD Poin 4):
      * Menambahkan composite index untuk mengoptimasi query berulang paling sering.
      */
@@ -47,4 +47,3 @@ return new class extends Migration
         });
     }
 };
-

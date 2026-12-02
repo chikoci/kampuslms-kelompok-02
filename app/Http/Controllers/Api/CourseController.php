@@ -73,7 +73,10 @@ class CourseController extends Controller
             ->withCount('submissions');
 
         if ($request->user()?->role === 'mahasiswa') {
-            $query->where('status', 'published');
+            $query->where('status', '!=', 'draft');
+            if ($request->filled('status') && in_array($request->status, ['published', 'closed'], true)) {
+                $query->where('status', $request->status);
+            }
         } elseif ($request->filled('status')) {
             $query->where('status', $request->status);
         }

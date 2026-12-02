@@ -117,8 +117,8 @@
                                 {{ $user->email }}
                             </td>
                             <td style="padding: 1rem 1.25rem; text-align: center;">
-                                <span class="badge {{ $user->role === 'admin' ? 'badge-danger' : ($user->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.75rem; text-transform: capitalize; padding: 0.25rem 0.65rem;">
-                                    {{ $user->role }}
+                                <span class="badge {{ $user->role === 'admin' ? 'badge-danger' : ($user->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+                                    {{ match($user->role) { 'admin' => 'Administrator', 'dosen' => 'Dosen', 'mahasiswa' => 'Mahasiswa', default => ucfirst($user->role) } }}
                                 </span>
                             </td>
                             <td style="padding: 1rem 1.25rem; text-align: center; font-family: monospace; font-weight: 600; color: #334155; font-size: 0.85rem;">
@@ -150,7 +150,15 @@
                         <tr>
                             <td colspan="5" class="empty-state-card" style="padding: 3rem 1.5rem;">
                                 <img src="{{ asset('images/illustrations/calendar-empty.png') }}" alt="Pengguna Tidak Ditemukan" class="empty-state-img">
-                                <p class="empty-state-text">Belum ada data pengguna yang sesuai dengan filter pencarian Anda.</p>
+                                @if (request()->hasAny(['q', 'role']))
+                                    <p class="empty-state-text" style="margin-bottom: 0.75rem;">Belum ada data pengguna yang sesuai dengan pencarian atau filter Anda.</p>
+                                    <a href="{{ route('users.index') }}" class="btn btn-secondary btn-sm">Atur Ulang Filter</a>
+                                @else
+                                    <p class="empty-state-text" style="margin-bottom: 0.75rem;">Belum ada data pengguna yang terdaftar saat ini.</p>
+                                    @can('create', App\Models\User::class)
+                                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm">+ Tambah Pengguna</a>
+                                    @endcan
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -184,8 +192,8 @@
                                 </div>
                             </div>
                         </div>
-                        <span class="badge {{ $user->role === 'admin' ? 'badge-danger' : ($user->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.68rem; text-transform: capitalize; padding: 0.15rem 0.45rem; border-radius: 6px; flex-shrink: 0;">
-                            {{ $user->role }}
+                        <span class="badge {{ $user->role === 'admin' ? 'badge-danger' : ($user->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.68rem; padding: 0.15rem 0.45rem; border-radius: 6px; flex-shrink: 0;">
+                            {{ match($user->role) { 'admin' => 'Administrator', 'dosen' => 'Dosen', 'mahasiswa' => 'Mahasiswa', default => ucfirst($user->role) } }}
                         </span>
                     </div>
 
@@ -209,7 +217,15 @@
             @empty
                 <div class="empty-state-card" style="padding: 2.5rem 1.5rem; text-align: center;">
                     <img src="{{ asset('images/illustrations/calendar-empty.png') }}" alt="Pengguna Tidak Ditemukan" class="empty-state-img">
-                    <p class="empty-state-text">Belum ada data pengguna yang sesuai dengan filter pencarian Anda.</p>
+                    @if (request()->hasAny(['q', 'role']))
+                        <p class="empty-state-text" style="margin-bottom: 0.75rem;">Belum ada data pengguna yang sesuai dengan pencarian atau filter Anda.</p>
+                        <a href="{{ route('users.index') }}" class="btn btn-secondary btn-sm">Atur Ulang Filter</a>
+                    @else
+                        <p class="empty-state-text" style="margin-bottom: 0.75rem;">Belum ada data pengguna yang terdaftar saat ini.</p>
+                        @can('create', App\Models\User::class)
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">+ Tambah Pengguna</a>
+                        @endcan
+                    @endif
                 </div>
             @endforelse
         </div>

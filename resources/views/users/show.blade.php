@@ -48,8 +48,8 @@
             <div>
                 <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
                     <h1 style="font-size: 1.65rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.2;">{{ $user->name }}</h1>
-                    <span class="badge {{ $user->role === 'admin' ? 'badge-danger' : ($user->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.75rem; text-transform: capitalize; padding: 0.3rem 0.75rem;">
-                        {{ $user->role }}
+                    <span class="badge {{ $user->role === 'admin' ? 'badge-danger' : ($user->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.75rem; padding: 0.3rem 0.75rem;">
+                        {{ match($user->role) { 'admin' => 'Administrator', 'dosen' => 'Dosen', 'mahasiswa' => 'Mahasiswa', default => ucfirst($user->role) } }}
                     </span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 1rem; color: #64748b; font-size: 0.875rem; flex-wrap: wrap;">
@@ -107,7 +107,7 @@
                                     </a>
                                 </td>
                                 <td class="text-center font-semibold text-body">{{ $course->sks }}</td>
-                                <td><span class="badge badge-{{ $course->status }}">{{ ucfirst($course->status) }}</span></td>
+                                <td><span class="badge badge-{{ $course->status }}">{{ match($course->status) { 'active' => 'Aktif', 'draft' => 'Draf', 'archived' => 'Diarsipkan', default => ucfirst($course->status) } }}</span></td>
                             </tr>
                         @empty
                             <tr>

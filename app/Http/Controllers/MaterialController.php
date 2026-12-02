@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ValidatesUploadedFiles;
 use App\Models\Course;
 use App\Models\Material;
 use Illuminate\Http\Request;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Storage;
 
 class MaterialController extends Controller
 {
+    use ValidatesUploadedFiles;
+
     /**
      * Menampilkan daftar materi perkuliahan dalam satu mata kuliah.
      */
@@ -40,36 +43,28 @@ class MaterialController extends Controller
         Gate::authorize('create', [Material::class, $course]);
 
         if ($request->input('type') === 'file') {
-            $file = $request->file('file');
-            if (! $file || $file->getError() === UPLOAD_ERR_NO_FILE) {
-                return back()->withErrors(['file' => 'Silakan pilih berkas materi yang ingin diunggah.'])->withInput();
-            }
-            if (! $file->isValid()) {
-                \Illuminate\Support\Facades\Log::warning('Material upload invalid', [
-                    'error_code' => $file->getError(),
-                    'error_msg'  => $file->getErrorMessage(),
-                ]);
-                $msg = match ($file->getError()) {
-                    UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Ukuran berkas materi melebihi batas maksimal server.',
-                    UPLOAD_ERR_PARTIAL => 'Pengunggahan berkas terputus atau berkas sedang dibuka di aplikasi lain.',
-                    UPLOAD_ERR_CANT_WRITE => 'Server gagal menulis berkas ke direktori sementara.',
-                    default => 'Terjadi kesalahan saat mengunggah berkas materi: ' . $file->getErrorMessage(),
-                };
-                return back()->withErrors(['file' => $msg])->withInput();
+            if ($errorResponse = $this->validateUploadedFile(
+                $request,
+                'file',
+                'Silakan pilih berkas materi yang ingin diunggah.',
+                true,
+                'Material'
+            )) {
+                return $errorResponse;
             }
         }
 
         $validated = $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
-            'description'  => ['nullable', 'string'],
-            'type'         => ['required', 'in:file,link,text'],
-            'file'         => ['nullable', 'file', 'mimes:pdf,pptx,docx', 'max:20480'], // Maks 20 MB
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'type' => ['required', 'in:file,link,text'],
+            'file' => ['nullable', 'file', 'mimes:pdf,pptx,docx', 'max:20480'], // Maks 20 MB
             'external_url' => ['required_if:type,link', 'nullable', 'url', 'max:255'],
         ], [
-            'file.file'        => 'Berkas yang dipilih tidak valid.',
-            'file.uploaded'    => 'Berkas materi gagal diunggah ke server. Pastikan berkas tidak sedang terkunci dan coba lagi.',
-            'file.mimes'       => 'Format berkas materi harus berupa PDF, PPTX, atau DOCX.',
-            'file.max'         => 'Ukuran berkas materi tidak boleh melebihi 20 MB.',
+            'file.file' => 'Berkas yang dipilih tidak valid.',
+            'file.uploaded' => 'Berkas materi gagal diunggah ke server. Pastikan berkas tidak sedang terkunci dan coba lagi.',
+            'file.mimes' => 'Format berkas materi harus berupa PDF, PPTX, atau DOCX.',
+            'file.max' => 'Ukuran berkas materi tidak boleh melebihi 20 MB.',
             'external_url.required_if' => 'Silakan masukkan tautan eksternal yang valid.',
         ]);
 
@@ -81,22 +76,22 @@ class MaterialController extends Controller
         if ($request->hasFile('file') && $validated['type'] === 'file') {
             $file = $request->file('file');
             // Simpan berkas fisik ke disk privat 'local' (storage/app/private/materials/{course_id})
-            $filePath = $file->store('materials/' . $course->id, 'local');
+            $filePath = $file->store('materials/'.$course->id, 'local');
             $originalName = $file->getClientOriginalName();
             $fileSize = $file->getSize();
             $mimeType = $file->getClientMimeType();
         }
 
         $course->materials()->create([
-            'title'         => $validated['title'],
-            'description'   => $validated['description'] ?? null,
-            'type'          => $validated['type'],
-            'file_path'     => $filePath,
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'type' => $validated['type'],
+            'file_path' => $filePath,
             'original_name' => $originalName,
-            'file_size'     => $fileSize,
-            'mime_type'     => $mimeType,
-            'external_url'  => $validated['external_url'] ?? null,
-            'uploaded_by'   => auth()->id() ?? $course->lecturer_id,
+            'file_size' => $fileSize,
+            'mime_type' => $mimeType,
+            'external_url' => $validated['external_url'] ?? null,
+            'uploaded_by' => auth()->id() ?? $course->lecturer_id,
         ]);
 
         return redirect()->route('courses.show', $course)->with('success', 'Materi perkuliahan berhasil ditambahkan.');
@@ -129,14 +124,24 @@ class MaterialController extends Controller
     {
         Gate::authorize('update', $material);
 
+        if ($errorResponse = $this->validateUploadedFile(
+            $request,
+            'file',
+            'Silakan pilih berkas materi yang ingin diunggah.',
+            false,
+            'Material'
+        )) {
+            return $errorResponse;
+        }
+
         $validated = $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
-            'description'  => ['nullable', 'string'],
-            'file'         => ['nullable', 'file', 'mimes:pdf,pptx,docx', 'max:20480'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'file' => ['nullable', 'file', 'mimes:pdf,pptx,docx', 'max:20480'],
             'external_url' => ['nullable', 'url', 'max:255'],
         ], [
-            'file.mimes'   => 'Format berkas materi harus berupa PDF, PPTX, atau DOCX.',
-            'file.max'     => 'Ukuran berkas materi tidak boleh melebihi 20 MB.',
+            'file.mimes' => 'Format berkas materi harus berupa PDF, PPTX, atau DOCX.',
+            'file.max' => 'Ukuran berkas materi tidak boleh melebihi 20 MB.',
         ]);
 
         if ($request->hasFile('file')) {
@@ -145,7 +150,7 @@ class MaterialController extends Controller
                 Storage::disk('local')->delete($material->file_path);
             }
             $file = $request->file('file');
-            $validated['file_path'] = $file->store('materials/' . $material->course_id, 'local');
+            $validated['file_path'] = $file->store('materials/'.$material->course_id, 'local');
             $validated['original_name'] = $file->getClientOriginalName();
             $validated['file_size'] = $file->getSize();
             $validated['mime_type'] = $file->getClientMimeType();

@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\SubmissionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Number;
 
 class Submission extends Model
 {
-    /** @use HasFactory<\Database\Factories\SubmissionFactory> */
+    /** @use HasFactory<SubmissionFactory> */
     use HasFactory;
 
     /**
@@ -51,8 +54,8 @@ class Submission extends Model
     protected static function booted(): void
     {
         static::deleting(function (Submission $submission) {
-            if ($submission->file_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($submission->file_path)) {
-                \Illuminate\Support\Facades\Storage::disk('local')->delete($submission->file_path);
+            if ($submission->file_path && Storage::disk('local')->exists($submission->file_path)) {
+                Storage::disk('local')->delete($submission->file_path);
             }
         });
     }
@@ -100,7 +103,7 @@ class Submission extends Model
         }
 
         if (extension_loaded('intl')) {
-            return \Illuminate\Support\Number::fileSize($this->file_size);
+            return Number::fileSize($this->file_size);
         }
 
         $bytes = (float) $this->file_size;

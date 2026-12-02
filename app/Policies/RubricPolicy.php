@@ -70,4 +70,3 @@ class RubricPolicy
         return $this->manage($user, $assignment);
     }
 }
-

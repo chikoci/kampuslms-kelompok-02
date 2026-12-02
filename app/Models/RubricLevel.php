@@ -34,4 +34,3 @@ class RubricLevel extends Model
         return $this->belongsTo(RubricCriterion::class, 'rubric_criterion_id');
     }
 }
-

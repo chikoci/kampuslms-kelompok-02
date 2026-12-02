@@ -61,7 +61,18 @@
             </div>
         @empty
             <div class="card-modern empty-state-card" style="padding: 1.5rem 1rem;">
-                <p class="empty-state-text">Belum ada materi perkuliahan untuk mata kuliah ini.</p>
+                <p class="empty-state-text" style="margin-bottom: 0.75rem;">
+                    @can('create', [\App\Models\Material::class, $course])
+                        Belum ada materi perkuliahan untuk mata kuliah ini.
+                    @else
+                        Belum ada materi perkuliahan yang tersedia. Dosen akan menambahkannya nanti.
+                    @endcan
+                </p>
+                @can('create', [\App\Models\Material::class, $course])
+                    <a href="{{ route('courses.materials.create', $course) }}" class="btn btn-primary btn-sm">+ Tambah Materi</a>
+                @else
+                    <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">Kembali ke Mata Kuliah</a>
+                @endcan
             </div>
         @endforelse
     </div>
@@ -86,7 +97,7 @@
                                 {{ $material->title }}
                             </a>
                         </td>
-                        <td><span class="badge badge-code">{{ ucfirst($material->type) }}</span></td>
+                        <td><span class="badge badge-code">{{ match($material->type) { 'file' => 'Berkas', 'link' => 'Tautan', 'text' => 'Teks', default => ucfirst($material->type) } }}</span></td>
                         <td class="text-muted">{{ Str::limit($material->description ?: '-', 40) }}</td>
                         <td>
                             @if($material->original_name || $material->file_path)
@@ -115,7 +126,20 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="empty-cell">Belum ada materi perkuliahan untuk mata kuliah ini.</td>
+                        <td colspan="5" class="empty-cell">
+                            <div style="margin-bottom: 0.65rem;">
+                                @can('create', [\App\Models\Material::class, $course])
+                                    Belum ada materi perkuliahan untuk mata kuliah ini.
+                                @else
+                                    Belum ada materi perkuliahan yang tersedia. Dosen akan menambahkannya nanti.
+                                @endcan
+                            </div>
+                            @can('create', [\App\Models\Material::class, $course])
+                                <a href="{{ route('courses.materials.create', $course) }}" class="btn btn-primary btn-sm">+ Tambah Materi</a>
+                            @else
+                                <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">Kembali ke Mata Kuliah</a>
+                            @endcan
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

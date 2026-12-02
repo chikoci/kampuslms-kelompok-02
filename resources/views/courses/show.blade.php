@@ -264,7 +264,12 @@
                 </div>
             @empty
                 <div class="empty-state-card" style="padding: 1.5rem 1rem;">
-                    <p class="empty-state-text">Belum ada materi perkuliahan untuk mata kuliah ini.</p>
+                    @can('create', [\App\Models\Material::class, $course])
+                        <p class="empty-state-text" style="margin-bottom: 0.65rem;">Belum ada materi perkuliahan untuk mata kuliah ini.</p>
+                        <a href="{{ route('courses.materials.create', $course) }}" class="btn btn-primary btn-sm">+ Tambah Materi</a>
+                    @else
+                        <p class="empty-state-text">Belum ada materi perkuliahan. Dosen pengampu akan mengunggahnya saat perkuliahan dimulai.</p>
+                    @endcan
                 </div>
             @endforelse
         </div>
@@ -351,7 +356,12 @@
                 </div>
             @empty
                 <div class="empty-state-card" style="padding: 1.5rem 1rem;">
-                    <p class="empty-state-text">Belum ada tugas perkuliahan untuk mata kuliah ini.</p>
+                    @can('create', [\App\Models\Assignment::class, $course])
+                        <p class="empty-state-text" style="margin-bottom: 0.65rem;">Belum ada tugas perkuliahan untuk mata kuliah ini.</p>
+                        <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm">+ Buat Tugas</a>
+                    @else
+                        <p class="empty-state-text">Belum ada tugas perkuliahan. Dosen akan menambahkannya nanti.</p>
+                    @endcan
                 </div>
             @endforelse
         </div>

@@ -132,7 +132,19 @@
         @empty
             <div class="card-modern empty-state-card" style="padding: 2rem 1rem;">
                 <img src="{{ asset('images/illustrations/calendar-empty.png') }}" alt="Mata Kuliah Tidak Ditemukan" class="empty-state-img">
-                <p class="empty-state-text">Belum ada mata kuliah yang sesuai dengan pencarian atau filter Anda.</p>
+                @if (request()->hasAny(['q', 'status']))
+                    <p class="empty-state-text" style="margin-bottom: 0.75rem;">Belum ada mata kuliah yang sesuai dengan pencarian atau filter Anda.</p>
+                    <a href="{{ route('courses.index') }}" class="btn btn-secondary btn-sm">Atur Ulang Filter</a>
+                @elseif (auth()->user()->role === 'mahasiswa')
+                    <p class="empty-state-text">Anda belum terdaftar pada mata kuliah apa pun. Hubungi dosen pengampu atau administrator untuk didaftarkan ke kelas.</p>
+                @elseif (auth()->user()->role === 'dosen')
+                    <p class="empty-state-text">Anda belum ditugaskan mengampu mata kuliah apa pun.</p>
+                @else
+                    <p class="empty-state-text" style="margin-bottom: 0.75rem;">Belum ada mata kuliah yang dibuat saat ini.</p>
+                    @can('create', App\Models\Course::class)
+                        <a href="{{ route('courses.create') }}" class="btn btn-primary btn-sm">+ Buat Mata Kuliah</a>
+                    @endcan
+                @endif
             </div>
         @endforelse
     </div>

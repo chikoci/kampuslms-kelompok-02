@@ -31,11 +31,15 @@
 
     @if ($students->isEmpty())
         <div class="card" style="text-align: center; padding: 3rem 1.5rem; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
-            <p class="text-muted" style="margin: 0;">Belum ada mahasiswa yang terdaftar di mata kuliah ini.</p>
+            <p class="text-muted" style="margin: 0 0 0.85rem 0;">Belum ada mahasiswa yang terdaftar di mata kuliah ini.</p>
+            <a href="{{ route('courses.show', $course) }}#peserta-mahasiswa" class="btn btn-primary btn-sm">Kelola Peserta Kelas</a>
         </div>
     @elseif ($assignments->isEmpty())
         <div class="card" style="text-align: center; padding: 3rem 1.5rem; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
-            <p class="text-muted" style="margin: 0;">Belum ada tugas yang dibuat pada mata kuliah ini.</p>
+            <p class="text-muted" style="margin: 0 0 0.85rem 0;">Belum ada tugas yang dibuat pada mata kuliah ini.</p>
+            @can('create', [\App\Models\Assignment::class, $course])
+                <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm">+ Buat Tugas Pertama</a>
+            @endcan
         </div>
     @else
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">

@@ -11,9 +11,8 @@ class EnsureUserHasRole
     /**
      * Menangani request masuk dan memverifikasi peran pengguna.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     * @param  string  ...$roles Peran yang diizinkan (misal: 'admin', 'dosen')
+     * @param  Closure(Request): (Response)  $next
+     * @param  string  ...$roles  Peran yang diizinkan (misal: 'admin', 'dosen')
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
@@ -21,7 +20,7 @@ class EnsureUserHasRole
         if (! $request->user()) {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Unauthenticated: Anda harus login terlebih dahulu.'
+                    'message' => 'Unauthenticated: Anda harus login terlebih dahulu.',
                 ], 401);
             }
 

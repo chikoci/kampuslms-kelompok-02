@@ -8,6 +8,8 @@ use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AuthzTest extends TestCase
@@ -15,14 +17,23 @@ class AuthzTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $dosen1;
+
     protected User $dosen2;
+
     protected User $mhs1;
+
     protected User $mhs2;
+
     protected Course $course1;
+
     protected Course $course2;
+
     protected Assignment $assignment1;
+
     protected Material $material1;
+
     protected Submission $submission1;
 
     protected function setUp(): void
@@ -247,7 +258,7 @@ class AuthzTest extends TestCase
     {
         $response = $this->actingAs($this->dosen1)->get("/courses/{$this->course1->id}/edit");
         $response->assertStatus(200)
-            ->assertSee('Edit Mata Kuliah: ' . $this->course1->name);
+            ->assertSee('Edit Mata Kuliah: '.$this->course1->name);
     }
 
     public function test_dosen_cannot_edit_other_dosen_course(): void
@@ -260,7 +271,7 @@ class AuthzTest extends TestCase
     {
         $response = $this->actingAs($this->dosen1)->put("/courses/{$this->course1->id}", [
             'code' => $this->course1->code,
-            'name' => $this->course1->name . ' Updated',
+            'name' => $this->course1->name.' Updated',
             'sks' => $this->course1->sks,
             'status' => 'active',
             'lecturer_id' => $this->dosen2->id,
@@ -404,8 +415,8 @@ class AuthzTest extends TestCase
 
     public function test_student_cannot_submit_to_draft_assignment(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('local');
-        $file = \Illuminate\Http\UploadedFile::fake()->create('tugas_draft.pdf', 100);
+        Storage::fake('local');
+        $file = UploadedFile::fake()->create('tugas_draft.pdf', 100);
 
         $draftAssignment = Assignment::factory()->create([
             'course_id' => $this->course1->id,
@@ -425,8 +436,8 @@ class AuthzTest extends TestCase
 
     public function test_student_can_upload_submission_file(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('local');
-        $file = \Illuminate\Http\UploadedFile::fake()->create('tugas.pdf', 100);
+        Storage::fake('local');
+        $file = UploadedFile::fake()->create('tugas.pdf', 100);
 
         $assignment = Assignment::factory()->create([
             'course_id' => $this->course1->id,

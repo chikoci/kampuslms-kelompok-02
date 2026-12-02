@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,45 +18,17 @@ class UserController extends Controller
         Gate::authorize('viewAny', User::class);
 
         $users = User::query()
-            ->when($request->filled('q'), fn ($query) =>
-                $query->where(function ($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->q . '%')
-                      ->orWhere('email', 'like', '%' . $request->q . '%')
-                      ->orWhere('nim_nip', 'like', '%' . $request->q . '%');
-                }))
-            ->when($request->filled('role'), fn ($query) =>
-                $query->where('role', $request->role))
+            ->when($request->filled('q'), fn ($query) => $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', '%'.$request->q.'%')
+                    ->orWhere('email', 'like', '%'.$request->q.'%')
+                    ->orWhere('nim_nip', 'like', '%'.$request->q.'%');
+            }))
+            ->when($request->filled('role'), fn ($query) => $query->where('role', $request->role))
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
         return view('users.index', compact('users'));
-    }
-
-    /**
-     * Menampilkan formulir penambahan pengguna baru.
-     */
-    public function create()
-    {
-        Gate::authorize('create', User::class);
-
-        return view('auth.register');
-    }
-
-    /**
-     * Menyimpan data pengguna baru ke database.
-     */
-    public function store(StoreUserRequest $request)
-    {
-        Gate::authorize('create', User::class);
-
-        $validated = $request->validated();
-
-        $user = new User($validated);
-        $user->role = $validated['role'];
-        $user->save();
-
-        return redirect()->route('users.index')->with('success', 'Pengguna baru berhasil ditambahkan.');
     }
 
     /**

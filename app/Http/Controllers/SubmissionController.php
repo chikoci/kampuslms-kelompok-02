@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\SubmissionGraded;
+use App\Http\Controllers\Concerns\ValidatesUploadedFiles;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
 use App\Models\RubricAssessment;
 use App\Models\Submission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class SubmissionController extends Controller
 {
+    use ValidatesUploadedFiles;
+
     /**
      * Menampilkan daftar pengumpulan tugas.
      * Dosen/Admin: melihat seluruh mahasiswa terdaftar (siapa sudah/belum mengumpulkan, ditandai terlambat).
@@ -145,30 +150,17 @@ class SubmissionController extends Controller
             ])->withInput();
         }
 
+        if ($errorResponse = $this->validateUploadedFile(
+            $request,
+            'file',
+            'Silakan pilih berkas tugas yang ingin dikumpulkan terlebih dahulu.',
+            true,
+            'Submission'
+        )) {
+            return $errorResponse;
+        }
+
         $file = $request->file('file');
-
-        if (! $file || $file->getError() === UPLOAD_ERR_NO_FILE) {
-            return back()->withErrors(['file' => 'Silakan pilih berkas tugas yang ingin dikumpulkan terlebih dahulu.'])->withInput();
-        }
-
-        if ($file->getError() === UPLOAD_ERR_INI_SIZE || $file->getError() === UPLOAD_ERR_FORM_SIZE) {
-            return back()->withErrors(['file' => 'Ukuran berkas melebihi batas maksimal server.'])->withInput();
-        }
-
-        if (! $file->isValid()) {
-            \Illuminate\Support\Facades\Log::warning('Submission file upload invalid', [
-                'error_code'    => $file->getError(),
-                'error_msg'     => $file->getErrorMessage(),
-                'client_name'   => $file->getClientOriginalName(),
-            ]);
-            $errorMsg = match ($file->getError()) {
-                UPLOAD_ERR_PARTIAL    => 'Pengunggahan berkas terputus atau berkas sedang dibuka/terkunci oleh aplikasi lain. Silakan tutup aplikasi pembaca berkas dan coba lagi.',
-                UPLOAD_ERR_CANT_WRITE  => 'Server gagal menulis berkas ke direktori sementara.',
-                UPLOAD_ERR_NO_TMP_DIR  => 'Direktori sementara penyimpanan berkas tidak ditemukan di server.',
-                default                => 'Terjadi kesalahan saat mengunggah berkas: ' . $file->getErrorMessage(),
-            };
-            return back()->withErrors(['file' => $errorMsg])->withInput();
-        }
 
         // Validasi: mimes pdf/doc/docx, maksimal 5 MB (5120 KB), wajib ada
         $validated = $request->validate([
@@ -176,9 +168,9 @@ class SubmissionController extends Controller
             'file' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
         ], [
             'file.required' => 'Silakan pilih berkas tugas yang ingin dikumpulkan terlebih dahulu.',
-            'file.mimes'    => 'Format berkas harus berupa PDF, DOC, atau DOCX.',
-            'file.max'      => 'Ukuran berkas tugas tidak boleh melebihi 5 MB.',
-            'file.file'     => 'Berkas yang diunggah harus berupa file yang valid.',
+            'file.mimes' => 'Format berkas harus berupa PDF, DOC, atau DOCX.',
+            'file.max' => 'Ukuran berkas tugas tidak boleh melebihi 5 MB.',
+            'file.file' => 'Berkas yang diunggah harus berupa file yang valid.',
         ]);
 
         $userId = auth()->id();
@@ -191,7 +183,7 @@ class SubmissionController extends Controller
 
         // Berkas disimpan di disk privat 'local' (storage/app/private/submissions/{assignment_id})
         // Nama berkas fisik acak dihasilkan otomatis oleh store() untuk mencegah eksploitasi Path Traversal
-        $filePath = $file->store('submissions/' . $assignment->id, 'local');
+        $filePath = $file->store('submissions/'.$assignment->id, 'local');
         $originalName = $file->getClientOriginalName();
         $fileSize = $file->getSize();
 
@@ -199,12 +191,12 @@ class SubmissionController extends Controller
         $submission = $assignment->submissions()->updateOrCreate(
             ['user_id' => $userId],
             [
-                'file_path'     => $filePath,
+                'file_path' => $filePath,
                 'original_name' => $originalName,
-                'file_size'     => $fileSize,
-                'note'          => $validated['note'] ?? null,
-                'submitted_at'  => now(),
-                'is_late'       => $isLate,
+                'file_size' => $fileSize,
+                'note' => $validated['note'] ?? null,
+                'submitted_at' => now(),
+                'is_late' => $isLate,
             ]
         );
 
@@ -241,7 +233,7 @@ class SubmissionController extends Controller
                 ->get();
 
             $totalSubmissions = $allSubmissions->count();
-            $pos = $allSubmissions->search(fn($item) => $item->id === $submission->id);
+            $pos = $allSubmissions->search(fn ($item) => $item->id === $submission->id);
             if ($pos !== false) {
                 $currentIndex = $pos + 1;
                 $prevSubmission = $allSubmissions->get($pos - 1);
@@ -295,11 +287,11 @@ class SubmissionController extends Controller
         // 1. Jalur Penilaian Otomatis via Rubrik Bertingkat (jika ada rubrik dan data level dikirim)
         if ($rubric && $request->has('rubric_levels')) {
             $validated = $request->validate([
-                'rubric_levels'               => ['required', 'array'],
-                'rubric_levels.*'             => ['required', 'integer'],
-                'rubric_criterion_feedback'   => ['nullable', 'array'],
+                'rubric_levels' => ['required', 'array'],
+                'rubric_levels.*' => ['required', 'integer'],
+                'rubric_criterion_feedback' => ['nullable', 'array'],
                 'rubric_criterion_feedback.*' => ['nullable', 'string', 'max:500'],
-                'feedback'                    => ['nullable', 'string', 'max:1000'],
+                'feedback' => ['nullable', 'string', 'max:1000'],
             ], [
                 'rubric_levels.required' => 'Seluruh kriteria rubrik wajib dinilai.',
             ]);
@@ -323,25 +315,25 @@ class SubmissionController extends Controller
 
                 $assessmentsToSave[] = [
                     'criterion_id' => $criterion->id,
-                    'level_id'     => $level->id,
-                    'score'        => $criterionScore,
-                    'feedback'     => $validated['rubric_criterion_feedback'][$criterion->id] ?? null,
+                    'level_id' => $level->id,
+                    'score' => $criterionScore,
+                    'feedback' => $validated['rubric_criterion_feedback'][$criterion->id] ?? null,
                 ];
             }
 
             $finalScore = min((float) $maxScore, round($totalScore, 2));
 
-            \Illuminate\Support\Facades\DB::transaction(function () use ($submission, $assessmentsToSave, $finalScore, $validated) {
+            DB::transaction(function () use ($submission, $assessmentsToSave, $finalScore, $validated) {
                 $now = now();
                 $upsertData = array_map(function ($item) use ($submission, $now) {
                     return [
-                        'submission_id'       => $submission->id,
+                        'submission_id' => $submission->id,
                         'rubric_criterion_id' => $item['criterion_id'],
-                        'rubric_level_id'     => $item['level_id'],
-                        'score_awarded'       => $item['score'],
-                        'feedback'            => $item['feedback'],
-                        'created_at'          => $now,
-                        'updated_at'          => $now,
+                        'rubric_level_id' => $item['level_id'],
+                        'score_awarded' => $item['score'],
+                        'feedback' => $item['feedback'],
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ];
                 }, $assessmentsToSave);
 
@@ -354,15 +346,15 @@ class SubmissionController extends Controller
                 $submission->grade()->updateOrCreate(
                     ['submission_id' => $submission->id],
                     [
-                        'score'     => $finalScore,
-                        'feedback'  => $validated['feedback'] ?? null,
+                        'score' => $finalScore,
+                        'feedback' => $validated['feedback'] ?? null,
                         'graded_by' => auth()->id(),
                         'graded_at' => now(),
                     ]
                 );
             });
 
-            event(new \App\Events\SubmissionGraded($submission));
+            event(new SubmissionGraded($submission));
 
             return redirect()->route('submissions.show', $submission)
                 ->with('success', "Nilai berhasil dihitung otomatis dari rubrik ({$finalScore}/{$maxScore}) dan disimpan.");
@@ -370,21 +362,21 @@ class SubmissionController extends Controller
 
         // 2. Jalur Penilaian Standar (Kompatibilitas Penuh / Tanpa Rubrik)
         $validated = $request->validate([
-            'score'    => ['required', 'numeric', 'min:0', 'max:' . $maxScore],
+            'score' => ['required', 'numeric', 'min:0', 'max:'.$maxScore],
             'feedback' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $submission->grade()->updateOrCreate(
             ['submission_id' => $submission->id],
             [
-                'score'     => $validated['score'],
-                'feedback'  => $validated['feedback'] ?? null,
+                'score' => $validated['score'],
+                'feedback' => $validated['feedback'] ?? null,
                 'graded_by' => auth()->id(),
                 'graded_at' => now(),
             ]
         );
 
-        event(new \App\Events\SubmissionGraded($submission));
+        event(new SubmissionGraded($submission));
 
         return redirect()->route('submissions.show', $submission)->with('success', 'Nilai berhasil disimpan.');
     }
@@ -402,7 +394,7 @@ class SubmissionController extends Controller
         if ($submission->grade) {
             Gate::authorize('delete', $submission->grade);
 
-            \Illuminate\Support\Facades\DB::transaction(function () use ($submission) {
+            DB::transaction(function () use ($submission) {
                 $submission->rubricAssessments()->delete();
                 $submission->grade->delete();
             });

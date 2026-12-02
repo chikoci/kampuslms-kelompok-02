@@ -64,7 +64,7 @@
             <div style="margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: #eff6ff; border-radius: 18px; border: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                 <div>
                     <h4 style="font-size: 1rem; font-weight: 700; color: #1e40af; margin-bottom: 0.25rem;">Kelola Pengumpulan Mahasiswa</h4>
-                    <p style="font-size: 0.85rem; color: #3b82f6; margin: 0;">Total {{ $assignment->submissions()->count() }} mahasiswa telah mengumpulkan tugas ini.</p>
+                    <p style="font-size: 0.85rem; color: #3b82f6; margin: 0;">Total {{ $assignment->submissions->count() }} mahasiswa telah mengumpulkan tugas ini.</p>
                 </div>
                 <a href="{{ route('assignments.submissions.index', $assignment) }}" class="filter-btn-primary" style="text-decoration: none;">
                     Lihat Semua Pengumpulan &rarr;
@@ -74,7 +74,7 @@
 
         {{-- Khusus Mahasiswa: Form / Status Pengumpulan Tugas --}}
         @php
-            $mySubmission = $assignment->submissions()->where('user_id', auth()->id())->first();
+            $mySubmission = $assignment->submissions->firstWhere('user_id', auth()->id());
         @endphp
 
         @if(auth()->user()->role === 'mahasiswa')
