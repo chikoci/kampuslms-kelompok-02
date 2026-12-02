@@ -14,7 +14,7 @@ Pembagian modul di bawah mencerminkan kontribusi nyata sepanjang pengembangan hi
 | :--- | :---: | :--- | :--- |
 | **Chiko Dhiva Pramana** | 10241017 | `chikoci` | **Project Lead & Arsitektur**: Autentikasi web & lupa kata sandi, proteksi brute force & session fixation, layout utama, REST API v1 Sanctum + Resources, deployment Docker/Railway & guard idempoten seeder, perbaikan N+1 detail pengguna, serta audit & perapian kode Minggu 15. |
 | **Bella Alviana** | 10241015 | `BellaAlviana` *(+ 1 commit awal `lalacantiks`)* | **Mata Kuliah, Materi & UI**: CRUD & Policy mata kuliah (`CoursePolicy`) dan materi privat (`MaterialPolicy`), form request validasi, komponen bell & optimisasi query detail kelas, halaman rekap pengumpulan kelas, serta penyesuaian UI/UX Blade responsif termasuk tampilan Rubrik Bertingkat. |
-| **Dawwas Eryansyah Pratama** | 10241019 | `Dawassss` | **Tugas, Penilaian & Mobile UX**: CRUD & Policy tugas (`AssignmentPolicy`), alur pengumpulan & penilaian (`SubmissionPolicy`, `GradePolicy`), Rekap Nilai Kelas & Transkrip Nilai Mahasiswa, halaman error kustom (`419`/`500`), konfigurasi WITA & locale Indonesia, serta accordion & layout mobile. |
+| **Dawwas Eryansyah Pratama** | 10241019 | `Dawassss` *(+ merge PR `DawwasErry`)* | **Tugas, Penilaian & Mobile UX**: CRUD & Policy tugas (`AssignmentPolicy`), alur pengumpulan & penilaian (`SubmissionPolicy`, `GradePolicy`), Rekap Nilai Kelas & Transkrip Nilai Mahasiswa, halaman error kustom (`419`/`500`), konfigurasi WITA & locale Indonesia, accordion & layout mobile, uji integrasi produksi (`docs/integrasi.md`), serta penyusunan laporan akhir (`docs/LaporanProyek.md`). |
 | **Armansyah** | 10241013 | `Armansyah` *(+ 4 commit `kuahtelor`)* | **Keamanan, Queue, Cache & Fitur Diferensiasi**: `UserPolicy` & anti privilege escalation, skrip uji otorisasi (`scripts/test-authz.sh`), event & listener notifikasi asinkron (`SubmissionGraded`), dashboard metrics caching + auto-invalidation, serta backend & feature test **Rubrik Penilaian Bertingkat**. |
 
 ---
@@ -43,7 +43,7 @@ Pembagian modul di bawah mencerminkan kontribusi nyata sepanjang pengembangan hi
 
 * **Backend:** Laravel 12, PHP 8.4
 * **Database:** MySQL 8.0
-* **Frontend:** Blade Templates + Tailwind CSS v4 (Vite bundler)
+* **Frontend:** Blade Templates + Custom CSS (`public/css/style.css`; dependensi Vite & `@tailwindcss/vite` di `package.json` dipertahankan sebagai *scaffold* bawaan Laravel)
 * **Autentikasi API & Antrean:** Laravel Sanctum, Database Queue Driver
 * **Infrastruktur Produksi & CI:** Docker (`php:8.4-apache`), Railway Cloud Platform (HTTPS edge proxy), GitHub Actions
 
@@ -58,10 +58,11 @@ Disarankan menggunakan **Laravel Herd** (PHP 8.3+ / 8.4) dan **MySQL 8.0**:
    git clone https://github.com/chikoci/kampuslms-kelompok-02.git
    cd kampuslms-kelompok-02
    ```
-2. Install dependensi Composer dan aset frontend:
+2. Install dependensi Composer (dan aset Node/Vite opsional jika menjalankan skrip `dev`):
    ```bash
    composer install
-   npm install && npm run build
+   # Opsional (styling utama sudah dilayani langsung oleh public/css/style.css):
+   # npm install && npm run build
    ```
 3. Salin konfigurasi environment dan buat kunci aplikasi:
    ```bash
@@ -131,4 +132,5 @@ Aplikasi produksi di-deploy secara otomatis dari branch `main` menggunakan **Doc
 * [`docs/performa.md`](docs/performa.md) - Pengukuran sebelum/sesudah optimisasi query, indeks komposit, dan strategi caching
 * [`docs/deployment.md`](docs/deployment.md) - Arsitektur server produksi Railway, skrip deployment, audit keamanan HTTP, kendala produksi, dan uji mobile
 * [`docs/debugging.md`](docs/debugging.md) - Studi kasus bug nyata sepanjang proyek beserta feature test pencegah regresinya
-* `docs/integrasi.md` - Hasil uji alur penuh di server produksi beserta temuan dan perbaikannya
+* [`docs/integrasi.md`](docs/integrasi.md) - Hasil uji alur penuh di server produksi beserta temuan dan perbaikannya
+* [`docs/LaporanProyek.md`](docs/LaporanProyek.md) - Laporan Proyek Akhir lengkap (Bab 1 s.d. Bab 10, ERD, Refleksi, & Lampiran)
