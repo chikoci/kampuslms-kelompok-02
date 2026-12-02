@@ -96,7 +96,7 @@
                     {{-- Menu Pengguna (Khusus Admin) --}}
                     @can('viewAny', \App\Models\User::class)
                         <li>
-                            <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->routeIs('users.*') || request()->routeIs('register*') || request()->routeIs('admin.register*') ? 'active' : '' }}" title="Pengguna">
+                            <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->routeIs('users.*') || request()->routeIs('register*') ? 'active' : '' }}" title="Pengguna">
                                 <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                                     <circle cx="9" cy="7" r="4"/>
@@ -146,8 +146,8 @@
                                 <div class="dropdown-user-info">
                                     <div class="name">{{ auth()->user()->name }}</div>
                                     <div class="role" style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.2rem;">
-                                        <span class="badge {{ auth()->user()->role === 'admin' ? 'badge-danger' : (auth()->user()->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.7rem; padding: 0.12rem 0.48rem; text-transform: capitalize; font-weight: 700;">
-                                            {{ auth()->user()->role === 'admin' ? 'Administrator' : ucfirst(auth()->user()->role) }}
+                                        <span class="badge {{ auth()->user()->role === 'admin' ? 'badge-danger' : (auth()->user()->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.7rem; padding: 0.12rem 0.48rem; font-weight: 700;">
+                                            {{ match(auth()->user()->role) { 'admin' => 'Administrator', 'dosen' => 'Dosen', 'mahasiswa' => 'Mahasiswa', default => ucfirst(auth()->user()->role) } }}
                                         </span>
                                         @if (auth()->user()->nim_nip)
                                             <span style="font-size: 0.75rem; color: #64748b; font-family: monospace; font-weight: 600;">

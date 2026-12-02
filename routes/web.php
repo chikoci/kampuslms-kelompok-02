@@ -54,14 +54,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Registrasi Pengguna Baru (Khusus Admin yang mendaftarkan)
-    Route::get('/admin/register', [AuthController::class, 'showRegisterForm'])->name('admin.register');
-    Route::post('/admin/register', [AuthController::class, 'register'])->name('admin.register.store');
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
-    Route::post('/register/submit', [AuthController::class, 'register'])->name('register.post');
 
-    // CRUD Pengguna (Otorisasi via UserPolicy)
-    Route::resource('users', UserController::class);
+    // CRUD Pengguna (Otorisasi via UserPolicy; pembuatan user terpusat di /register)
+    Route::resource('users', UserController::class)->except(['create', 'store']);
 
     // CRUD Mata Kuliah (Otorisasi via CoursePolicy)
     Route::resource('courses', CourseController::class);
