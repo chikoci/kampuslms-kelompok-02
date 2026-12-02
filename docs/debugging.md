@@ -17,7 +17,7 @@ Dokumen ini mencatat tiga bug nyata yang pernah ditemui selama pengembangan Kamp
   3. Menelusuri method `SubmissionController::grade()` (`app/Http/Controllers/SubmissionController.php`): pada implementasi awal sebelum commit `ee734d1`, controller lupa memanggil `event(new \App\Events\SubmissionGraded($submission))` setelah menyimpan nilai.
   4. Pada audit Minggu 14 (Prompt Pack D), pemeriksaan lanjutan pada `app/Listeners/SendGradeNotification.php` juga menemukan bahwa method `failed(\Throwable $exception)` kekurangan parameter `SubmissionGraded $event`, sehingga saat job gagal diproses worker, `'submission_id'` di `storage/logs/laravel.log` selalu tercatat `null`.
 * **Perbaikan yang Diterapkan:**
-  * Memastikan `event(new \App\Events\SubmissionGraded($submission))` dipanggil di kedua jalur penilaian (jalur rubrik otomatis baris 275 dan jalur standar baris 297).
+  * Memastikan `event(new \App\Events\SubmissionGraded($submission))` dipanggil di kedua jalur penilaian (jalur rubrik otomatis baris 365 dan jalur standar baris 387).
   * Memperbaiki signature method `failed(SubmissionGraded $event, \Throwable $exception): void` pada `app/Listeners/SendGradeNotification.php` agar `submission_id` tercatat akurat di log saat terjadi kegagalan worker.
 * **Test Pencegah Regresi:**
   * `NotificationQueueTest::test_grading_submission_dispatches_event_and_notifies_student_safely`

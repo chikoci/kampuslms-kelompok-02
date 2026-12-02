@@ -262,76 +262,165 @@ Tests:    94 passed (370 assertions)
 Duration: 13.12s
 ```
 
-*(Pembaruan setelah Langkah 4.4-4.6: Bug signature `SendGradeNotification::failed()` sudah diperbaiki, kolom `Test` pada seluruh 15 baris `docs/keamanan.md` sudah dilengkapi, dan `docs/debugging.md` berisi 3 bug nyata sudah dibuat. Total test suite akhir: **95 passed, 371 assertions**).*
+*(Pembaruan setelah pull PR #79 `bella` & PR #80 `dawwas`: Nomor baris pada `SubmissionController.php` dan `NotificationQueueTest.php` telah disesuaikan ulang, `docs/debugging.md` baris 20 ikut diperbarui, dan total test suite terbaru berjumlah **103 passed, 407 assertions**).*
 
 ---
 
 ## Bagian CHECKPOINT: Gerbang Wawancara Materi 14 (14.4)
 
-Panduan jawaban singkat, mudah diingat, dan langkah peragaan langsung untuk wawancara Checkpoint 14 bersama dosen:
+Panduan jawaban singkat, sederhana, dan langkah peragaan langsung (di **Browser**, **VS Code**, dan **Terminal**) sesuai posisi baris kode terbaru setelah merge PR #79 dan PR #80:
+
+> **Persiapan Cepat Sebelum Peragaan di Browser:**
+> 1. Pastikan server lokal berjalan (`php artisan serve`, akses `http://127.0.0.1:8000`) dan database sudah terisi data demo (`php artisan db:seed`).
+> 2. Akun demo siap pakai dari `database/seeders/DemoAccountSeeder.php` (password semua akun: `password`):
+>    - **Admin:** `admin@kampuslms.test` (baris `20`)
+>    - **Dosen:** `dosen@kampuslms.test` (baris `32`)
+>    - **Mahasiswa:** `mahasiswa@kampuslms.test` (baris `44`, terdaftar di `SI201`-`SI204`, sengaja tidak terdaftar di `SI205` / Course ID `5`, serta memiliki Submission ID `1` sementara mahasiswa lain punya Submission ID `2` di `DatabaseSeeder.php` baris `86-89` & `187-194`).
 
 ---
 
 ### 1. Peragakan: hapus satu fitur, tunjukkan test yang menjadi merah karenanya.
-* **Fitur yang Dimatikan Sementara:** Pengecekan otorisasi unduhan berkas tugas di `app/Http/Controllers/SubmissionController.php` baris `179` (`Gate::authorize('download', $submission);`).
-* **Test Penjaganya:** `test_student_cannot_download_or_view_other_student_submission` di `tests/Feature/PrioritySecurityAndFlowTest.php`.
-* **Langkah Peragaan (Step-by-Step):**
-  1. **Jalankan dulu dalam kondisi normal:** Di terminal proyek, ketik:
+* **Fitur yang Dimatikan Sementara:** Pengecekan otorisasi unduhan berkas tugas di `app/Http/Controllers/SubmissionController.php` method `download()` baris `259-268`, tepatnya pada baris `261` (`Gate::authorize('download', $submission);`).
+* **Kebijakan Penjaganya:** `app/Policies/SubmissionPolicy.php` method `download()` (baris `124-127`) yang memanggil `view()` (baris `45-60`, memastikan hanya admin, dosen pengampu, atau mahasiswa pemilik `$submission->user_id` di baris `56`).
+* **Test Penjaganya:** `test_student_cannot_download_or_view_other_student_submission` di `tests/Feature/PrioritySecurityAndFlowTest.php` baris `194-214` (pengecekan unduhan ada di baris `211-213`).
+* **Langkah Peragaan Lengkap:**
+  1. **Jalankan test dalam kondisi normal (pastikan hijau di Terminal):**
      ```bash
      php artisan test --filter=test_student_cannot_download_or_view_other_student_submission
      ```
-     *(Tunjukkan hasilnya **PASS hijau** karena mahasiswa lain ditolak `403`).*
-  2. **Matikan penjaga otorisasi sementara:** Buka `app/Http/Controllers/SubmissionController.php` di VS Code, cari method `download()` baris `179`, lalu beri komentar `//`:
+     *(Hasil awal: **PASS hijau**, karena akses `$this->mhs2` ke route `submissions.download` di baris `212` ditolak `403 Forbidden`).*
+  2. **(Opsional) Tunjukkan kondisi normalnya di Browser:**
+     - Buka `http://127.0.0.1:8000/login`, masuk sebagai **Mahasiswa** (`mahasiswa@kampuslms.test` / `password`).
+     - Akses URL unduhan milik mahasiswa lain lewat address bar: `http://127.0.0.1:8000/submissions/2/download`.
+     - Browser otomatis memblokir permintaan tersebut dengan error **403**.
+  3. **Matikan penjaga otorisasi sementara di VS Code:**  
+     Buka `app/Http/Controllers/SubmissionController.php`, arahkan langsung ke method `download()` baris `259-268`, lalu beri komentar `//` pada baris `261`:
      ```php
-     // Gate::authorize('download', $submission);
+     // app/Http/Controllers/SubmissionController.php baris 259-268
+     public function download(Submission $submission)
+     {
+         // Gate::authorize('download', $submission); // <-- MATIKAN BARIS 261 INI
+
+         if (! $submission->file_path || ! Storage::disk('local')->exists($submission->file_path)) {
+             return back()->with('error', 'Berkas submission tidak ditemukan pada penyimpanan server.');
+         }
+
+         return Storage::disk('local')->download($submission->file_path, $submission->original_name);
+     }
      ```
-     Tekan `Ctrl + S` untuk menyimpan.
-  3. **Jalankan test yang sama lagi di terminal:**
+     Simpan file (`Ctrl + S`).
+  4. **Jalankan ulang test yang sama di Terminal (bukti merah):**
      ```bash
      php artisan test --filter=test_student_cannot_download_or_view_other_student_submission
      ```
-     *(Tunjukkan hasilnya langsung berubah jadi **FAILED merah** dengan pesan: `Expected response status code [403] but received 200.`, bukti mahasiswa lain berhasil menembus dan mengunduh berkas orang lain).*
-  4. **Kembalikan kode semula:** Hapus tanda `//` di baris `179`, simpan, lalu jalankan perintah test tadi sekali lagi agar kembali **PASS hijau**.
+     *(Hasil langsung **FAILED merah** pada baris `213` dengan pesan `Expected response status code [403] but received 200.`, bukti mahasiswa lain berhasil menembus dan mengunduh berkas teman sendiri. Kalau diuji di browser ke `/submissions/2/download`, status penolakan `403` juga ikut hilang).*
+  5. **Kembalikan kode semula dan verifikasi hijau lagi:**  
+     Hapus `//` di `app/Http/Controllers/SubmissionController.php` baris `261` hingga kembali menjadi `Gate::authorize('download', $submission);`, simpan (`Ctrl + S`), lalu jalankan perintah test yang sama sekali lagi hingga kembali **PASS hijau**.
 * **Kalimat ke Dosen:**  
-  *"Ini Pak/Bu, awalnya test unduhan submission hijau. Begitu saya matikan `Gate::authorize` di `SubmissionController` baris 179, test-nya langsung merah karena server malah ngasih status 200 ke mahasiswa lain. Pas saya nyalakan lagi, test-nya langsung hijau. Artinya test ini beneran ngejaga fiturnya, bukan cuma formalitas."*
+  *"Ini Pak/Bu, awalnya test `test_student_cannot_download_or_view_other_student_submission` di `PrioritySecurityAndFlowTest` baris 194-214 hijau. Begitu saya matikan `Gate::authorize` di `SubmissionController` baris 261, test-nya langsung merah di baris 213 karena mahasiswa lain malah dapat status 200 dan bisa mengunduh berkas temannya. Pas saya nyalakan lagi baris 261, test-nya langsung hijau. Artinya test ini beneran mengawal fiturnya."*
 
 ---
 
 ### 2. Kenapa test yang hanya `assertStatus(200)` sering tidak bermakna?
 * **Jawabannya:**  
-  Status `200` cuma membuktikan halaman bisa dibuka tanpa error 500, **tidak mengecek apakah isi halaman dan efek ke databasenya benar**.
-  Contohnya, seandainya isi controller dihapus semua lalu diganti tampilan kosong, atau halaman daftar tugas malah membocorkan tugas draf milik dosen ke mahasiswa, test yang cuma `assertStatus(200)` tetap bakal hijau. Karena itu test harus ikut mengecek isi halaman (`assertSee` / `assertDontSee`) atau perubahan database (`assertDatabaseHas`).
+  Status `200` cuma membuktikan halaman terbuka tanpa crash `500`, **tidak mengecek apakah isi halamannya benar sesuai pemiliknya atau datanya benar-benar tersimpan di database**.  
+  Contoh gampangnya di browser: kalau halaman daftar pengumpulan tugas terbuka normal (status `200`), tapi ternyata di layar mahasiswa ikut tampil nama file tugas milik mahasiswa lain, itu jelas salah. Begitu juga saat Admin simpan mata kuliah baru: kalau halaman cuma redirect sukses tapi data gagal masuk ke tabel `courses`, fiturnya tetap dianggap gagal.
+* **Langkah Peragaan (Browser + Kode + Terminal):**
+  1. **Contoh di Browser (Isi Halaman Harus Benar, Bukan Asal Tampil 200):**
+     - Login di `http://127.0.0.1:8000/login` sebagai **Mahasiswa** (`mahasiswa@kampuslms.test` / `password`).
+     - Buka menu **Mata Kuliah** (`http://127.0.0.1:8000/courses`) -> klik **Pemrograman Web (`SI201`)** -> klik tugas pertama -> buka daftar pengumpulannya (`/assignments/{id}/submissions`).
+     - Jelaskan ke dosen: *"Di layar browser mahasiswa ini, halaman tidak cukup hanya terbuka (status 200), tetapi daftarnya wajib cuma memunculkan pengumpulan miliknya sendiri dan menyembunyikan milik teman."*
+     - Tunjukkan padanannya di kode `tests/Feature/PrioritySecurityAndFlowTest.php` baris `475-495`:
+       - Baris `492`: `$responseMhs1->assertOk();` (cek status 200).
+       - Baris `493`: `$responseMhs1->assertSee('berkas-unik-mhs1.pdf');` (cek file miliknya sendiri tampil).
+       - Baris `494`: `$responseMhs1->assertDontSee('berkas-rahasia-mhs2.pdf');` (cek file mahasiswa lain tidak bocor).
+  2. **Contoh di Browser + Kode (Efek Nyata ke Database):**
+     - Login sebagai **Admin** (`admin@kampuslms.test` / `password`), buka `http://127.0.0.1:8000/courses` lalu tombol `+ Mata Kuliah` (`http://127.0.0.1:8000/courses/create`): kalau form dikirim, bukan cuma redirect-nya yang harus sukses, data mata kuliahnya juga wajib muncul di daftar dan masuk ke database.
+     - Tunjukkan padanannya di `tests/Feature/AuthzTest.php` baris `195-232`:
+       - Baris `210-211`: setelah `POST /courses`, dicek `$this->assertDatabaseHas('courses', ['code' => 'ADMIN202', 'lecturer_id' => $this->dosen1->id]);`.
+       - Baris `222-227`: setelah `PUT /courses/{id}`, dicek perubahan `name` dan `lecturer_id` lewat `assertDatabaseHas`.
+       - Baris `230-231`: setelah `DELETE /courses/{id}`, dicek `$this->assertDatabaseMissing('courses', ['id' => $createdCourse->id]);`.
+  3. **Jalankan di Terminal:**
+     ```bash
+     php artisan test --filter="test_assignment_submissions_index_is_scoped_for_student|test_admin_can_create_course"
+     ```
 
 ---
 
 ### 3. Kenapa test jalur ditolak lebih penting daripada test jalur sukses di aplikasi ini?
 * **Jawabannya:**  
-  Kalau jalur sukses yang rusak (misal tombol simpan error), pengguna pasti langsung tahu dan melapor karena tidak bisa bekerja.
-  Sebaliknya, kalau **jalur ditolak (keamanan) yang bolong** - misalnya mahasiswa bisa melihat atau mengunduh berkas teman lewat URL - aplikasi kelihatan jalan normal tanpa error apa pun, jadi tidak ada yang lapor sementara data bocor diam-diam. Selain itu, kita tidak mungkin mencoba manual seluruh kombinasi 3 peran ke semua URL setiap kali mengubah kode, jadi feature test `403` yang otomatis mengawalnya.
+  Kalau jalur sukses yang rusak (misal tombol simpan tugas error), pengguna langsung tahu dan melapor karena fitur tidak bisa dipakai.  
+  Sebaliknya, kalau **jalur ditolak (keamanan/otorisasi) yang bolong**, aplikasi terlihat berjalan normal di browser tanpa error apa pun sementara mahasiswa bisa membuka kelas yang bukan miliknya atau mengunduh berkas teman lewat URL. Kita juga tidak mungkin mengetes manual semua URL oleh 3 peran (`admin`, `dosen`, `mahasiswa`) setiap kali mengubah kode.
+* **Langkah Peragaan (Browser + Kode + Terminal):**
+  1. **Peragakan Jalur Ditolak Langsung di Browser:**
+     - Login di `http://127.0.0.1:8000/login` sebagai **Mahasiswa** (`mahasiswa@kampuslms.test` / `password`).
+     - Buka menu **Mata Kuliah** (`http://127.0.0.1:8000/courses`): di halaman utama hanya tampil 4 kelas miliknya (`SI201` sampai `SI204`). Semua terlihat normal.
+     - Sekarang ketik manual di address bar URL yang bukan haknya:
+       - Buka kelas yang tidak diikuti (`SI205`): `http://127.0.0.1:8000/courses/5` -> ditolak **403**.
+       - Buka detail tugas mahasiswa lain: `http://127.0.0.1:8000/submissions/2` -> ditolak **403**.
+       - Unduh berkas mahasiswa lain: `http://127.0.0.1:8000/submissions/2/download` -> ditolak **403**.
+     - Jelaskan ke dosen: *"Kalau pengecekan 403 ini lupa dipasang di satu route saja, mahasiswa tidak akan lapor error apa-apa dan tampilan menu tetap normal, padahal dia bisa mengintip URL orang lain."*
+  2. **Tunjukkan pengawalnya di `tests/Feature/PrioritySecurityAndFlowTest.php`:**
+     - Baris `194-214` (`test_student_cannot_download_or_view_other_student_submission`): cek penolakan `403` untuk `submissions.show` (baris `208`) dan `submissions.download` (baris `212`).
+     - Baris `219-240` (`test_unregistered_student_cannot_view_course_download_material_or_submit_assignment`): cek penolakan `403` untuk `courses.show` (baris `222`), `materials.download` (baris `226`), `assignments.submissions.store` (baris `231`), serta `assertDatabaseMissing('submissions', ...)` (baris `236-239`).
+  3. **Jalankan di Terminal:**
+     ```bash
+     php artisan test --filter="test_student_cannot_download_or_view_other_student_submission|test_unregistered_student_cannot_view_course_download_material_or_submit_assignment"
+     ```
 
 ---
 
 ### 4. Apa fungsi `RefreshDatabase`? Kenapa migrasi harus reversible agar ia bekerja?
 * **Jawabannya:**  
-  - **Fungsi `RefreshDatabase`:** Mengosongkan dan membangun ulang kondisi database bersih sebelum test dijalankan, supaya data sisa dari satu test tidak mengotori atau memengaruhi hasil test lainnya.
-  - **Kenapa migrasi harus reversible (`down()`):** Karena untuk mereset database ke kondisi awal dengan bersih, proses test ikut bergantung pada rollback migrasi (menjalankan method `down()` lalu `up()`). Kalau ada satu saja migrasi yang `down()`-nya kosong atau gagal (misal terhalang foreign key), proses reset akan gagal dan seluruh test ikut macet.
-* **Tempat Tunjuk:** Baris `use RefreshDatabase;` di bagian atas berkas test (misalnya `tests/Feature/PrioritySecurityAndFlowTest.php` baris 26).
+  - **Fungsi `RefreshDatabase`:** Membersihkan dan membangun ulang kondisi database sebelum test dijalankan, supaya data uji coba dari satu test tidak tertinggal dan mengotori hasil test berikutnya.  
+  - **Kenapa migrasi harus reversible (`down()`):** Karena untuk mengosongkan database secara rapi dari awal, Laravel bergantung pada rollback migrasi (menjalankan method `down()` lalu `up()`). Jika ada satu file migrasi yang `down()`-nya kosong atau error (misal salah urutan hapus foreign key), proses reset gagal dan seluruh test ikut macet.
+* **Langkah Peragaan (Analogi Browser + Kode + Terminal):**
+  1. **Analogi sederhana dengan Browser:**  
+     Kalau kita uji tambah mata kuliah secara manual di browser (`http://127.0.0.1:8000/courses/create`), datanya akan terus tersimpan di MySQL. Jika kita uji lagi dengan kode kelas yang sama tanpa menghapus data sebelumnya, pasti bentrok. Di automated test, `RefreshDatabase` otomatis membersihkan ulang database itu agar setiap skenario mulai dari nol.
+  2. **Tunjukkan `RefreshDatabase` di file test:**  
+     Buka `tests/Feature/PrioritySecurityAndFlowTest.php` baris `26` (`use RefreshDatabase;`) atau `tests/Feature/AuthzTest.php` baris `15` (`use RefreshDatabase;`).
+  3. **Tunjukkan pasangan `up()` dan `down()` di migrasi:**  
+     Buka `database/migrations/2026_09_14_000005_create_submissions_table.php`:
+     - Baris `12-29`: `up()` membuat tabel `submissions`.
+     - Baris `34-37`: `down()` membalikkan dengan `Schema::dropIfExists('submissions');`.
+  4. **Jalankan di Terminal (bukti reset berjalan mulus antar belasan test):**
+     ```bash
+     php artisan test tests/Feature/PrioritySecurityAndFlowTest.php
+     ```
 
 ---
 
 ### 5. Buka `docs/debugging.md`. Ceritakan satu bug: bagaimana Anda mempersempit penyebabnya?
-* **Tempat Peragaan:** Buka file `docs/debugging.md` di VS Code, arahkan ke **Bug 1: Kegagalan Senyap Notifikasi Penilaian Tidak Terkirim ke Mahasiswa**.
-* **Cara Menjelaskan ke Dosen (Tanpa Membaca Panjang):**  
-  *"Gejalanya waktu dosen simpan nilai, muncul pesan sukses 'Nilai berhasil disimpan', tapi lonceng di akun mahasiswa tetap kosong dan tidak ada pesan error.*
-  *Cara kami mempersempit penyebabnya:*
-  1. *Pertama cek tabel `grades` di database: nilainya ternyata sudah masuk. Berarti proses simpan aman, masalahnya ada di jalur event atau antrean notifikasi.*
-  2. *Kedua cek `.env` (`QUEUE_CONNECTION=database`) dan tabel `jobs` untuk memastikan apakah job nyangkut karena worker mati atau memang belum pernah masuk antrean.*
-  3. *Ketiga cek `SubmissionController::grade()`: ketemu waktu awal dulu lupa memanggil `event(new SubmissionGraded($submission))` setelah simpan nilai (lalu di Minggu 14 kami cek lagi ke listener `SendGradeNotification::failed()`, ketemu juga parameter `$event` lupa dipasang sehingga `submission_id` di log selalu `null`).*
-  *Setelah diperbaiki, sekarang dicegah regresi oleh test `test_grading_submission_dispatches_event_and_notifies_student_safely` dan `test_send_grade_notification_failed_handler_logs_submission_id`."*
+* **Tempat Peragaan:** Buka `docs/debugging.md` baris `7-25` (**Bug 1: Kegagalan Senyap Notifikasi Penilaian Tidak Terkirim ke Mahasiswa**), siapkan browser + `app/Http/Controllers/SubmissionController.php` + `app/Listeners/SendGradeNotification.php`.
+* **Langkah Peragaan (Alur Browser -> Mempersempit Masalah -> Bukti Kode & Test):**
+  1. **Tunjukkan skenario gejalanya di Browser (`docs/debugging.md` baris `10-13`):**
+     - **Sisi Dosen:** Login sebagai `dosen@kampuslms.test` (password `password`), buka detail pengumpulan mahasiswa (misal `http://127.0.0.1:8000/submissions/1`), isi nilai & feedback lalu klik tombol **Simpan Penilaian** / **Perbarui Nilai** (di `resources/views/submissions/show.blade.php` baris `384`). Muncul pesan sukses *"Nilai berhasil disimpan."* tanpa error `500`.
+     - **Sisi Mahasiswa:** Di browser/tab penyamaran, login sebagai `mahasiswa@kampuslms.test` (password `password`), perhatikan ikon **lonceng notifikasi** di pojok atas (`resources/views/components/notification-bell.blade.php` baris `6-12`) atau buka `http://127.0.0.1:8000/notifications`. Pada kondisi bug dulu, angka lonceng tetap `0` dan daftar notifikasi kosong.
+  2. **Ceritakan cara mempersempit penyebabnya langkah demi langkah (`docs/debugging.md` baris `14-18`):**
+     - **Langkah 1 (Cek tabel `grades`):** Data nilai ternyata sudah tersimpan di database. Berarti logika simpan nilai tidak rusak; masalahnya ada di jalur event atau antrean notifikasi.
+     - **Langkah 2 (Cek queue `.env` & tabel `jobs`/`failed_jobs`):** Cek `QUEUE_CONNECTION=database` untuk memisahkan apakah antrean gagal diproses worker atau memang job-nya tidak pernah dikirim sama sekali dari controller.
+     - **Langkah 3 (Telusuri controller & listener):**
+       - Buka `app/Http/Controllers/SubmissionController.php` method `grade()` (mulai baris `288`): ketemu dulu controller lupa memanggil `event(new \App\Events\SubmissionGraded($submission));` setelah menyimpan nilai.
+       - Saat audit Minggu 14, dicek juga `app/Listeners/SendGradeNotification.php` baris `41-49`: method `failed()` dulu kekurangan parameter `SubmissionGraded $event`, sehingga `'submission_id'` di baris `44` selalu tercatat `null` ke log.
+  3. **Tunjukkan perbaikannya di kode sekarang:**
+     - `app/Http/Controllers/SubmissionController.php` baris `365` (jalur rubrik otomatis) dan baris `387` (jalur standar): keduanya memanggil `event(new \App\Events\SubmissionGraded($submission));`.
+     - `app/Listeners/SendGradeNotification.php` baris `41-48`: signature menjadi `public function failed(SubmissionGraded $event, \Throwable $exception): void` dan baris `44` mencatat `'submission_id' => $event->submission->id ?? null`.
+  4. **Jalankan test pencegah regresinya di `tests/Feature/NotificationQueueTest.php` (baris `176-223` & `228-251`):**
+     ```bash
+     php artisan test --filter="test_grading_submission_dispatches_event_and_notifies_student_safely|test_send_grade_notification_failed_handler_logs_submission_id"
+     ```
 
 ---
 
 ### 6. Kenapa `dd()` tidak boleh masuk PR, sementara `Log::info()` boleh?
 * **Jawabannya:**  
-  - **`dd()` (Dump and Die) menghentikan eksekusi program dan mencetak isi variabel langsung ke layar browser pengguna.** Jika lupa dihapus dan terbawa ke PR atau server produksi, web langsung mati/rusak di depan pengguna dan membocorkan data internal sistem. Saat menjalankan `php artisan test`, `dd()` juga merusak jalannya test.
-  - **`Log::info()` hanya menulis catatan secara diam-diam ke berkas privat server (`storage/logs/laravel.log`)**, tidak mengganggu tampilan pengguna maupun menghentikan program, sehingga aman dipakai di server produksi.
+  - **`dd()` (Dump and Die) langsung menghentikan eksekusi halaman (`die`) dan mencetak isi variabel mentah ke layar browser.** Kalau lupa dihapus dan terbawa ke PR atau server produksi, saat pengguna mengklik tombol di browser halaman langsung berhenti dan memunculkan kotak hitam data internal sistem (juga merusak jalannya `php artisan test`).  
+  - **`Log::info()` (atau `Log::error()`) menulis catatan secara diam-diam di balik layar ke file log privat server (`storage/logs/laravel.log`)**, sehingga tampilan di browser pengguna tetap berjalan normal tanpa error ataupun gangguan visual.
+* **Langkah Peragaan (Browser vs Log + Aturan PR):**
+  1. **Jelaskan dampaknya di Browser:**  
+     Bandingkan saat Dosen membuka `http://127.0.0.1:8000/submissions/1` dan menekan **Simpan Penilaian**: jika ada `dd($submission)` tertinggal di `SubmissionController::grade()`, browser langsung macet di layar putih/kotak dump hitam. Sebaliknya dengan `Log::info()` / `Log::error()`, browser tetap redirect normal menampilkan halaman detail nilai.
+  2. **Tunjukkan aturan PR di proyek ini:**  
+     Buka `.github/pull_request_template.md` baris `16`:  
+     `- [ ] Tidak ada kode debugging (\`dd()\`, \`dump()\`, \`console.log\`) yang tertinggal`
+  3. **Tunjukkan contoh logging yang benar di kode + test-nya:**  
+     Buka `app/Listeners/SendGradeNotification.php` baris `41-48`, tepatnya baris `43-45` (`Log::error(...)` mencatat `submission_id` dan pesan error ke `storage/logs/laravel.log` tanpa menghentikan aplikasi), lalu tunjukkan test-nya di `tests/Feature/NotificationQueueTest.php` baris `228-251` (`Log::shouldReceive('error')` pada baris `230`).
