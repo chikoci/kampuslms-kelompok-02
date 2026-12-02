@@ -168,13 +168,16 @@
                     </tbody>
                 </table>
             </div>
+
+            {{-- Pagination Daftar Peserta (10 per halaman, seragam dengan paginasi sistem) --}}
+            <div id="pesertaPagination" style="margin-top: 0.75rem;"></div>
         @endif
         </div>
     @endif
 
     {{-- SECTION 1: MATERI PERKULIAHAN --}}
-    <div class="card-modern" style="margin-bottom: 1rem;">
-        <div class="card-header-row">
+    <div class="card-modern mobile-collapsible-section" style="margin-bottom: 1rem;">
+        <div class="card-header-row mobile-collapsible-header" onclick="toggleMobileSection(this)">
             <h3 class="card-header-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
@@ -187,14 +190,21 @@
                 </span>
             </h3>
 
-            @can('create', [\App\Models\Material::class, $course])
-                <a href="{{ route('courses.materials.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-                    + Materi
-                </a>
-            @endcan
+            <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
+                @can('create', [\App\Models\Material::class, $course])
+                    <a href="{{ route('courses.materials.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;" onclick="event.stopPropagation()">
+                        + Materi
+                    </a>
+                @endcan
+                <span class="mobile-only-chevron" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </span>
+            </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.5rem;">
             @forelse ($course->materials as $material)
                 <div class="course-card-compact" onclick="window.location='{{ route('materials.show', $material) }}'">
                     <div style="flex: 1; min-width: 0; padding-right: 0.5rem;">
@@ -261,8 +271,8 @@
     </div>
 
     {{-- SECTION 2: TUGAS AKADEMIK --}}
-    <div class="card-modern" style="margin-bottom: 1rem;">
-        <div class="card-header-row">
+    <div class="card-modern mobile-collapsible-section" style="margin-bottom: 1rem;">
+        <div class="card-header-row mobile-collapsible-header" onclick="toggleMobileSection(this)">
             <h3 class="card-header-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
@@ -276,14 +286,21 @@
                 </span>
             </h3>
 
-            @can('create', [\App\Models\Assignment::class, $course])
-                <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-                    + Tugas
-                </a>
-            @endcan
+            <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
+                @can('create', [\App\Models\Assignment::class, $course])
+                    <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;" onclick="event.stopPropagation()">
+                        + Tugas
+                    </a>
+                @endcan
+                <span class="mobile-only-chevron" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </span>
+            </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.5rem;">
             @forelse ($course->assignments as $assignment)
                 <div class="course-card-compact" onclick="window.location='{{ route('assignments.show', $assignment) }}'">
                     <div style="flex: 1; min-width: 0; padding-right: 0.5rem;">
@@ -342,8 +359,8 @@
 
     {{-- SECTION 3: PESERTA MAHASISWA TERDAFTAR (HANYA DITAMPILKAN UNTUK DOSEN & ADMIN) --}}
     @if (auth()->user()->role !== 'mahasiswa')
-        <div class="card-modern" id="peserta-mahasiswa">
-            <div class="card-header-row" style="flex-wrap: wrap; gap: 0.75rem;">
+        <div class="card-modern mobile-collapsible-section" id="peserta-mahasiswa">
+            <div class="card-header-row mobile-collapsible-header" style="flex-wrap: wrap; gap: 0.75rem;" onclick="toggleMobileSection(this)">
                 <h3 class="card-header-title">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
@@ -357,23 +374,32 @@
                     </span>
                 </h3>
 
-                @can('enroll', $course)
-                    @if(isset($availableStudents) && $availableStudents->isNotEmpty())
-                        <form action="{{ route('courses.enroll', $course) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0;">
-                            @csrf
-                            <select name="student_id" required class="filter-select-modern" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; max-width: 260px;">
-                                <option value="">-- Pilih Mahasiswa --</option>
-                                @foreach($availableStudents as $mhs)
-                                    <option value="{{ $mhs->id }}">{{ $mhs->name }} ({{ $mhs->nim_nip ?? 'NIM -' }})</option>
-                                @endforeach
-                            </select>
-                            <button type="submit" class="filter-btn-primary" style="padding: 0.45rem 0.85rem; font-size: 0.8rem;" title="Daftarkan Mahasiswa">
-                                + Daftarkan
-                            </button>
-                        </form>
-                    @endif
-                @endcan
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    @can('enroll', $course)
+                        @if(isset($availableStudents) && $availableStudents->isNotEmpty())
+                            <form action="{{ route('courses.enroll', $course) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0;" onclick="event.stopPropagation()">
+                                @csrf
+                                <select name="student_id" required class="filter-select-modern" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; max-width: 260px;">
+                                    <option value="">-- Pilih Mahasiswa --</option>
+                                    @foreach($availableStudents as $mhs)
+                                        <option value="{{ $mhs->id }}">{{ $mhs->name }} ({{ $mhs->nim_nip ?? 'NIM -' }})</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="filter-btn-primary" style="padding: 0.45rem 0.85rem; font-size: 0.8rem;" title="Daftarkan Mahasiswa">
+                                    + Daftarkan
+                                </button>
+                            </form>
+                        @endif
+                    @endcan
+                    <span class="mobile-only-chevron" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </span>
+                </div>
             </div>
+
+            <div class="mobile-collapsible-body" style="display: flex; flex-direction: column;">
 
             @php
                 $studentsList = $enrolledStudents ?? $course->students;
@@ -464,10 +490,21 @@
                     </div>
                 @endif
             @endif
+            </div>
         </div>
     @endif
 
     <script>
+        let pesertaCurrentPage = 1;
+        const pesertaPerPage = 10;
+
+        function toggleMobileSection(headerEl) {
+            if (window.innerWidth > 768) return;
+            const section = headerEl.closest('.mobile-collapsible-section');
+            if (!section) return;
+            section.classList.toggle('is-open');
+        }
+
         function togglePesertaView() {
             const section = document.getElementById('pesertaFullSection');
             const badgeText = document.getElementById('badgeLihatPesertaText');
@@ -478,6 +515,7 @@
                 section.style.display = 'block';
                 if (badgeText) badgeText.textContent = 'Tutup Peserta';
                 if (badgeIcon) badgeIcon.style.transform = 'rotate(180deg)';
+                renderPesertaPage(1);
                 section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } else {
                 section.style.display = 'none';
@@ -487,18 +525,95 @@
         }
 
         function filterPesertaList() {
-            const query = (document.getElementById('searchPesertaInput')?.value || '').toLowerCase();
-            const rows = document.querySelectorAll('.peserta-table-row');
-            rows.forEach(row => {
+            renderPesertaPage(1);
+        }
+
+        function renderPesertaPage(page) {
+            const query = (document.getElementById('searchPesertaInput')?.value || '').toLowerCase().trim();
+            const allRows = Array.from(document.querySelectorAll('.peserta-table-row'));
+            const paginationEl = document.getElementById('pesertaPagination');
+            if (!allRows.length) return;
+
+            const matchingRows = allRows.filter(row => {
                 const name = row.getAttribute('data-name') || '';
                 const nim = row.getAttribute('data-nim') || '';
-                if (name.includes(query) || nim.includes(query)) {
-                    row.style.display = '';
+                return !query || name.includes(query) || nim.includes(query);
+            });
+
+            const total = matchingRows.length;
+            const totalPages = Math.max(1, Math.ceil(total / pesertaPerPage));
+            pesertaCurrentPage = Math.min(Math.max(1, page), totalPages);
+
+            const startIdx = (pesertaCurrentPage - 1) * pesertaPerPage;
+            const endIdx = startIdx + pesertaPerPage;
+
+            allRows.forEach(row => { row.style.display = 'none'; });
+            matchingRows.slice(startIdx, endIdx).forEach(row => { row.style.display = ''; });
+
+            if (!paginationEl) return;
+            if (total === 0) {
+                paginationEl.innerHTML = '<div style="text-align:center;font-size:0.78rem;color:#64748b;padding:0.5rem 0;">Tidak ada mahasiswa yang cocok dengan pencarian.</div>';
+                return;
+            }
+            if (totalPages <= 1) {
+                paginationEl.innerHTML = `<div style="text-align:center;font-size:0.76rem;color:#64748b;">Menampilkan <strong style="color:#1e293b;">1</strong> - <strong style="color:#1e293b;">${total}</strong> dari <strong style="color:#1e293b;">${total}</strong> data</div>`;
+                return;
+            }
+
+            const btnBase = 'display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 0.45rem;border-radius:8px;font-size:0.78rem;cursor:pointer;';
+            let buttonsHtml = '';
+
+            // Prev
+            if (pesertaCurrentPage === 1) {
+                buttonsHtml += `<span style="${btnBase}border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;cursor:not-allowed;">&lsaquo;</span>`;
+            } else {
+                buttonsHtml += `<button type="button" onclick="renderPesertaPage(${pesertaCurrentPage - 1})" style="${btnBase}border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;">&lsaquo;</button>`;
+            }
+
+            // Page numbers with compact window
+            const pages = [];
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || Math.abs(p - pesertaCurrentPage) <= 1) {
+                    pages.push(p);
+                } else if (pages[pages.length - 1] !== '...') {
+                    pages.push('...');
+                }
+            }
+
+            pages.forEach(p => {
+                if (p === '...') {
+                    buttonsHtml += `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:30px;color:#94a3b8;font-size:0.78rem;">&hellip;</span>`;
+                } else if (p === pesertaCurrentPage) {
+                    buttonsHtml += `<span style="${btnBase}background:#2563eb;color:#ffffff;font-weight:700;border:1px solid #2563eb;cursor:default;">${p}</span>`;
                 } else {
-                    row.style.display = 'none';
+                    buttonsHtml += `<button type="button" onclick="renderPesertaPage(${p})" style="${btnBase}border:1px solid #e2e8f0;background:#ffffff;color:#334155;font-weight:500;">${p}</button>`;
                 }
             });
+
+            // Next
+            if (pesertaCurrentPage === totalPages) {
+                buttonsHtml += `<span style="${btnBase}border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;cursor:not-allowed;">&rsaquo;</span>`;
+            } else {
+                buttonsHtml += `<button type="button" onclick="renderPesertaPage(${pesertaCurrentPage + 1})" style="${btnBase}border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;">&rsaquo;</button>`;
+            }
+
+            const firstItem = startIdx + 1;
+            const lastItem = Math.min(endIdx, total);
+            paginationEl.innerHTML = `
+                <nav aria-label="Navigasi Halaman Peserta" style="display:flex;flex-direction:column;align-items:center;gap:0.45rem;">
+                    <div style="display:flex;align-items:center;justify-content:center;gap:0.3rem;flex-wrap:wrap;">${buttonsHtml}</div>
+                    <div style="font-size:0.75rem;color:#64748b;">Menampilkan <strong style="color:#1e293b;">${firstItem}</strong> - <strong style="color:#1e293b;">${lastItem}</strong> dari <strong style="color:#1e293b;">${total}</strong> data</div>
+                </nav>
+            `;
         }
+
+        // Buka otomatis section peserta dosen jika ada hash #peserta-mahasiswa di URL (misal setelah pindah halaman paginasi)
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.location.hash === '#peserta-mahasiswa') {
+                const sec = document.getElementById('peserta-mahasiswa');
+                if (sec) sec.classList.add('is-open');
+            }
+        });
     </script>
 
 </x-layout>
