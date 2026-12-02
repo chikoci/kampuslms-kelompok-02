@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\AssignmentPublished;
 use App\Models\Assignment;
 use App\Models\Course;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class AssignmentController extends Controller
             ->latest();
 
         if (auth()->user()?->role === 'mahasiswa') {
-            $query->where('status', 'published');
+            $query->where('status', '!=', 'draft');
         }
 
         $assignments = $query->paginate(10);
@@ -48,12 +49,12 @@ class AssignmentController extends Controller
         Gate::authorize('create', [Assignment::class, $course]);
 
         $validated = $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string'],
-            'due_at'       => ['required', 'date'],
-            'max_score'    => ['required', 'integer', 'between:1,100'],
-            'allow_late'   => ['boolean'],
-            'status'       => ['required', 'in:draft,published,closed'],
+            'due_at' => ['required', 'date'],
+            'max_score' => ['required', 'integer', 'between:1,100'],
+            'allow_late' => ['boolean'],
+            'status' => ['required', 'in:draft,published,closed'],
         ]);
 
         $validated['created_by'] = auth()->id() ?? $course->lecturer_id;
@@ -61,7 +62,7 @@ class AssignmentController extends Controller
         $assignment = $course->assignments()->create($validated);
 
         if ($assignment->status === 'published') {
-            \App\Events\AssignmentPublished::dispatch($assignment);
+            AssignmentPublished::dispatch($assignment);
         }
 
         return redirect()->route('courses.show', $course)->with('success', 'Tugas perkuliahan berhasil dibuat.');
@@ -97,12 +98,12 @@ class AssignmentController extends Controller
         Gate::authorize('update', $assignment);
 
         $validated = $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string'],
-            'due_at'       => ['required', 'date'],
-            'max_score'    => ['required', 'integer', 'between:1,100'],
-            'allow_late'   => ['boolean'],
-            'status'       => ['required', 'in:draft,published,closed'],
+            'due_at' => ['required', 'date'],
+            'max_score' => ['required', 'integer', 'between:1,100'],
+            'allow_late' => ['boolean'],
+            'status' => ['required', 'in:draft,published,closed'],
         ]);
 
         $validated['instructions'] = $validated['instructions'] ?? '';
@@ -110,7 +111,7 @@ class AssignmentController extends Controller
         $assignment->update($validated);
 
         if ($assignment->status === 'published' && $wasDraft) {
-            \App\Events\AssignmentPublished::dispatch($assignment);
+            AssignmentPublished::dispatch($assignment);
         }
 
         return redirect()->route('assignments.show', $assignment)->with('success', 'Data tugas berhasil diperbarui.');

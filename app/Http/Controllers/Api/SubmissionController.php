@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\SubmissionGraded;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GradeResource;
 use App\Http\Resources\SubmissionResource;
@@ -41,18 +42,21 @@ class SubmissionController extends Controller
     public function grade(Request $request, Submission $submission): JsonResponse
     {
         $user = $request->user();
+        $submission->loadMissing('assignment.course');
 
+        // Sesuai spesifikasi proyek & aturan kelompok: hanya dosen pengampu yang berhak menilai (admin tidak dapat menilai).
         $isCourseLecturer = $user->role === 'dosen' && $submission->assignment->course->lecturer_id === $user->id;
-        $isAdmin = $user->role === 'admin';
 
-        if (! ($isCourseLecturer || $isAdmin)) {
+        if (! $isCourseLecturer) {
             abort(response()->json([
                 'message' => 'Anda tidak memiliki akses ke sumber daya ini.',
             ], 403));
         }
 
+        $maxScore = $submission->assignment->max_score ?? 100;
+
         $request->validate([
-            'score' => ['required', 'numeric', 'between:0,100'],
+            'score' => ['required', 'numeric', 'min:0', 'max:'.$maxScore],
             'feedback' => ['nullable', 'string'],
         ]);
 
@@ -67,6 +71,8 @@ class SubmissionController extends Controller
                 'graded_by' => $user->id,
             ]
         );
+
+        event(new SubmissionGraded($submission));
 
         $grade->load('grader');
         $statusCode = $isNew ? 201 : 200;

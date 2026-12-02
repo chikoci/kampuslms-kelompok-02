@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Events\SubmissionGraded;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 class ApiTest extends TestCase
@@ -201,5 +203,67 @@ class ApiTest extends TestCase
         $response->assertStatus(200);
         $titles = collect($response->json('data'))->pluck('title');
         $this->assertFalse($titles->contains('Tugas Konsep Draft API Rahasia'));
+    }
+
+    /**
+     * Memastikan hanya dosen pengampu yang bisa menilai lewat API (admin 403) dan event SubmissionGraded terpicu.
+     */
+    public function test_api_grading_only_allows_course_lecturer_and_dispatches_event(): void
+    {
+        Event::fake([SubmissionGraded::class]);
+
+        $admin = User::where('role', 'admin')->first();
+        $dosen = User::where('role', 'dosen')->first();
+        $mahasiswa = User::where('role', 'mahasiswa')->first();
+        $assignment = Assignment::whereHas('course', fn ($q) => $q->where('lecturer_id', $dosen->id))->first();
+        $submission = Submission::where('assignment_id', $assignment->id)->first();
+        $this->assertNotNull($submission);
+
+        // Admin & Mahasiswa ditolak menilai (403)
+        $this->actingAs($admin, 'sanctum')
+            ->putJson("/api/v1/submissions/{$submission->id}/grade", ['score' => 85])
+            ->assertStatus(403);
+
+        $this->actingAs($mahasiswa, 'sanctum')
+            ->putJson("/api/v1/submissions/{$submission->id}/grade", ['score' => 85])
+            ->assertStatus(403);
+
+        // Dosen pengampu berhasil menilai dan memicu notifikasi
+        $this->actingAs($dosen, 'sanctum')
+            ->putJson("/api/v1/submissions/{$submission->id}/grade", ['score' => 91, 'feedback' => 'Mantap'])
+            ->assertSuccessful();
+
+        Event::assertDispatched(SubmissionGraded::class, fn ($event) => $event->submission->id === $submission->id);
+    }
+
+    /**
+     * Memastikan tugas berstatus closed tetap tampil untuk mahasiswa di web dan API, sementara draft tetap tersembunyi.
+     */
+    public function test_student_can_see_closed_assignments_but_not_drafts(): void
+    {
+        $mahasiswa = User::where('role', 'mahasiswa')->first();
+        $course = $mahasiswa->courses()->first();
+
+        Assignment::create([
+            'course_id' => $course->id,
+            'created_by' => $course->lecturer_id,
+            'title' => 'Tugas Ditutup Evaluasi',
+            'instructions' => 'Sudah ditutup.',
+            'due_at' => now()->subDay(),
+            'max_score' => 100,
+            'status' => 'closed',
+            'allow_late' => false,
+        ]);
+
+        $webCourse = $this->actingAs($mahasiswa)->get(route('courses.show', $course));
+        $webCourse->assertOk()->assertSee('Tugas Ditutup Evaluasi');
+
+        $webList = $this->actingAs($mahasiswa)->get(route('courses.assignments.index', $course));
+        $webList->assertOk()->assertSee('Tugas Ditutup Evaluasi');
+
+        $apiList = $this->actingAs($mahasiswa, 'sanctum')->getJson("/api/v1/courses/{$course->id}/assignments");
+        $apiList->assertOk();
+        $titles = collect($apiList->json('data'))->pluck('title');
+        $this->assertTrue($titles->contains('Tugas Ditutup Evaluasi'));
     }
 }

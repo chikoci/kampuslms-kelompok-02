@@ -22,21 +22,18 @@ class CourseController extends Controller
         $user = auth()->user();
 
         $query = match ($user?->role) {
-            'admin'     => Course::query(),
-            'dosen'     => $user->taughtCourses(),
+            'admin' => Course::query(),
+            'dosen' => $user->taughtCourses(),
             'mahasiswa' => $user->courses(),
-            default     => Course::where('status', 'active'),
+            default => Course::where('status', 'active'),
         };
 
         $courses = $query
             ->with('lecturer')
-            ->when($request->filled('q'), fn ($q) =>
-                $q->where(fn ($sub) =>
-                    $sub->where('name', 'like', '%' . $request->q . '%')
-                        ->orWhere('code', 'like', '%' . $request->q . '%')
-                ))
-            ->when($request->filled('status'), fn ($q) =>
-                $q->where('status', $request->status))
+            ->when($request->filled('q'), fn ($q) => $q->where(fn ($sub) => $sub->where('name', 'like', '%'.$request->q.'%')
+                ->orWhere('code', 'like', '%'.$request->q.'%')
+            ))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -82,7 +79,7 @@ class CourseController extends Controller
             'materials.course',
             'assignments' => function ($query) use ($user) {
                 if ($user?->role === 'mahasiswa') {
-                    $query->where('status', 'published')
+                    $query->where('status', '!=', 'draft')
                         ->with(['submissions' => fn ($subQ) => $subQ->where('user_id', $user->id)]);
                 }
                 $query->withCount('submissions')->latest();
@@ -90,9 +87,14 @@ class CourseController extends Controller
             'assignments.course',
         ])->loadCount('students');
 
+        $pesertaStudents = $course->students()
+            ->select(['users.id', 'users.name', 'users.nim_nip'])
+            ->orderBy('name')
+            ->get();
+
         $availableStudents = collect();
         if ($user && $user->can('enroll', $course)) {
-            $enrolledIds = $course->students()->pluck('users.id');
+            $enrolledIds = $pesertaStudents->pluck('id');
             $availableStudents = User::where('role', 'mahasiswa')
                 ->select(['id', 'name', 'nim_nip'])
                 ->whereNotIn('id', $enrolledIds)
@@ -100,11 +102,6 @@ class CourseController extends Controller
                 ->limit(100)
                 ->get();
         }
-
-        $pesertaStudents = $course->students()
-            ->select(['users.id', 'users.name', 'users.nim_nip'])
-            ->orderBy('name')
-            ->get();
 
         $enrolledStudents = $course->students()->orderBy('name')->paginate(10, ['*'], 'students_page')->withQueryString();
 
@@ -163,7 +160,7 @@ class CourseController extends Controller
             'student_id' => ['required', 'exists:users,id'],
         ], [
             'student_id.required' => 'Silakan pilih mahasiswa yang ingin didaftarkan.',
-            'student_id.exists'   => 'Mahasiswa yang dipilih tidak valid.',
+            'student_id.exists' => 'Mahasiswa yang dipilih tidak valid.',
         ]);
 
         $student = User::where('id', $validated['student_id'])->where('role', 'mahasiswa')->firstOrFail();
