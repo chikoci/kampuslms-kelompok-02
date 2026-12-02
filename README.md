@@ -1,111 +1,134 @@
 # KampusLMS - Kelompok 02
 
-> **Tautan Live Deployment Produksi (Milestone M4 - Materi 12):**  
-> **URL Produksi:** [https://kampuslms-kelompok-02.up.railway.app](https://kampuslms-kelompok-02.up.railway.app)  
-> *Infrastruktur: Railway Cloud Platform (PaaS) | Containerized Docker PHP 8.4 Apache | MySQL 8.0 Managed Database*
+**URL Produksi (Live):** [https://kampuslms-kelompok-02.up.railway.app](https://kampuslms-kelompok-02.up.railway.app)
 
-## Anggota Kelompok
-1. Armansyah (10241013)
-2. Chiko Dhiva Pramana (10241017)
-3. Dawwas Eryansyah Pratama (10241019)
-4. Bella Alviana (10241015)
+KampusLMS adalah Learning Management System akademik berbasis web untuk perguruan tinggi dengan tiga peran pengguna (**Administrator**, **Dosen Pengampu**, dan **Mahasiswa**), dilengkapi isolasi data anti-IDOR, penyimpanan berkas privat, antrean notifikasi asinkron, REST API v1, serta fitur diferensiasi **Rubrik Penilaian Bertingkat**.
 
-## Cara Menjalankan Proyek
-Ikuti langkah-langkah berikut untuk menjalankan proyek ini di komputer lokal:
+---
 
-1. Clone repositori ini: 
+## Anggota
+
+Pembagian modul di bawah mencerminkan kontribusi nyata sepanjang pengembangan hingga Minggu 15 dan selaras dengan riwayat `git shortlog`:
+
+| Nama | NIM | Akun Git (`git shortlog`) | Bagian yang Dikerjakan |
+| :--- | :---: | :--- | :--- |
+| **Chiko Dhiva Pramana** | 10241017 | `chikoci` | **Project Lead & Arsitektur**: Autentikasi web & lupa kata sandi, proteksi brute force & session fixation, layout utama, REST API v1 Sanctum + Resources, deployment Docker/Railway & guard idempoten seeder, perbaikan N+1 detail pengguna, serta audit & perapian kode Minggu 15. |
+| **Bella Alviana** | 10241015 | `BellaAlviana` *(+ 1 commit awal `lalacantiks`)* | **Mata Kuliah, Materi & UI**: CRUD & Policy mata kuliah (`CoursePolicy`) dan materi privat (`MaterialPolicy`), form request validasi, komponen bell & optimisasi query detail kelas, halaman rekap pengumpulan kelas, serta penyesuaian UI/UX Blade responsif termasuk tampilan Rubrik Bertingkat. |
+| **Dawwas Eryansyah Pratama** | 10241019 | `Dawassss` | **Tugas, Penilaian & Mobile UX**: CRUD & Policy tugas (`AssignmentPolicy`), alur pengumpulan & penilaian (`SubmissionPolicy`, `GradePolicy`), Rekap Nilai Kelas & Transkrip Nilai Mahasiswa, halaman error kustom (`419`/`500`), konfigurasi WITA & locale Indonesia, serta accordion & layout mobile. |
+| **Armansyah** | 10241013 | `Armansyah` *(+ 4 commit `kuahtelor`)* | **Keamanan, Queue, Cache & Fitur Diferensiasi**: `UserPolicy` & anti privilege escalation, skrip uji otorisasi (`scripts/test-authz.sh`), event & listener notifikasi asinkron (`SubmissionGraded`), dashboard metrics caching + auto-invalidation, serta backend & feature test **Rubrik Penilaian Bertingkat**. |
+
+---
+
+## Fitur
+
+### Wajib
+* **Autentikasi & Kontrol Sesi:** Login berbasis sesi, pembatasan percobaan login (`RateLimiter` 5 kali/menit), regenerasi ID sesi, lupa/reset kata sandi, dan registrasi akun terpusat oleh Administrator.
+* **Otorisasi Multi-Peran & Anti-IDOR:** Pemisahan ketat peran `admin`, `dosen`, dan `mahasiswa` dengan Laravel Policies (`Gate::authorize`), query scoping di controller, serta pencegahan *privilege escalation* kolom `role`.
+* **Manajemen Mata Kuliah & Peserta:** CRUD mata kuliah, penugasan dosen pengampu, serta pendaftaran/pengeluaran mahasiswa (`course_user` unique composite).
+* **Materi Perkuliahan Privat:** Mendukung tipe berkas (`pdf`, `pptx`, `docx`), tautan eksternal (`link`), dan catatan teks (`text`); berkas disimpan di disk `local` (`storage/app/private`) dan diunduh via endpoint terotorisasi.
+* **Penugasan & Pengumpulan Tugas:** Validasi ukuran dan tipe berkas pengumpulan di server, deteksi keterlambatan (`allow_late`, `is_late`), `updateOrCreate` per mahasiswa-tugas, dan pembersihan berkas lama otomatis.
+* **Penilaian & Rekap Nilai:** Pemberian nilai & umpan balik khusus oleh dosen pengampu mata kuliah (`admin` hanya melihat), matriks nilai kelas terpaginasi, dan transkrip **Nilai Saya** mahasiswa dengan perhitungan persentase berbobot nilai maksimal.
+* **Notifikasi Asinkron:** Event `AssignmentPublished` dan `SubmissionGraded` yang dikirim lewat database queue worker (`ShouldQueue`) dengan payload aman tanpa membocorkan nilai.
+* **REST API v1 (Sanctum):** Endpoint `/api/v1/*` dengan Bearer token authentication, API Resource, rate limiting, dan kontrak error seragam.
+
+### Diferensiasi: Rubrik Penilaian Bertingkat
+* Dosen pengampu dapat menyusun rubrik penilaian per tugas yang terdiri atas beberapa **kriteria berbobot** (total bobot seluruh kriteria divalidasi tepat **100%**) dan **tingkatan performa** (`score_percentage` 0-100%).
+* Saat dosen menilai submission memakai rubrik, skor tiap kriteria dihitung otomatis di model `RubricCriterion::calculateScore()` dan disimpan secara atomik ke `rubric_assessments` serta `grades` dalam satu `DB::transaction`.
+* Mahasiswa dapat melihat rincian evaluasi rubrik pada submission miliknya sendiri (terlindungi anti-IDOR).
+* Jika rubrik sudah pernah dipakai menilai (`Rubric::isAssessed()`), rubrik otomatis dikunci dari pengubahan atau penghapusan demi menjaga integritas riwayat nilai.
+
+---
+
+## Teknologi
+
+* **Backend:** Laravel 12, PHP 8.4
+* **Database:** MySQL 8.0
+* **Frontend:** Blade Templates + Tailwind CSS v4 (Vite bundler)
+* **Autentikasi API & Antrean:** Laravel Sanctum, Database Queue Driver
+* **Infrastruktur Produksi & CI:** Docker (`php:8.4-apache`), Railway Cloud Platform (HTTPS edge proxy), GitHub Actions
+
+---
+
+## Instalasi lokal
+
+Disarankan menggunakan **Laravel Herd** (PHP 8.3+ / 8.4) dan **MySQL 8.0**:
+
+1. Clone repositori dan masuk ke direktori proyek:
    ```bash
-   git clone <url-repo-github>
-   ```
-2. Masuk ke folder proyek:
-   ```bash
+   git clone https://github.com/chikoci/kampuslms-kelompok-02.git
    cd kampuslms-kelompok-02
    ```
-3. Install semua dependensi PHP menggunakan Composer:
+2. Install dependensi Composer dan aset frontend:
    ```bash
    composer install
+   npm install && npm run build
    ```
-4. Salin file konfigurasi *environment*:
+3. Salin konfigurasi environment dan buat kunci aplikasi:
    ```bash
    cp .env.example .env
-   ```
-5. Buka file `.env` dan atur konfigurasi database (sesuaikan nama database, username, dan password).
-6. Hasilkan *Application Key* yang baru:
-   ```bash
    php artisan key:generate
    ```
-7. Jalankan migrasi dan seeder untuk menyiapkan struktur tabel serta data demo:
+4. Sesuaikan kredensial database MySQL di berkas `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+5. Jalankan migrasi dan seeder data awal:
    ```bash
    php artisan migrate --seed
    ```
-8. Jalankan worker antrean (*Queue Worker*) di terminal terpisah untuk memproses pengiriman notifikasi latar belakang:
+6. Jalankan queue worker di terminal terpisah dan nyalakan server lokal:
    ```bash
    php artisan queue:work
-   ```
-9. Nyalakan server lokal:
-   ```bash
    php artisan serve
    ```
-10. Buka browser dan akses web di `http://127.0.0.1:8000`
+7. Akses aplikasi di `http://127.0.0.1:8000`.
 
-## Akun Demo Standar (Hasil Seeder)
+---
 
-Untuk mempermudah pengujian seluruh alur aplikasi dan otorisasi tiga peran civitas kampus, sistem menyediakan 3 akun demo bawaan:
+## Akun demo
 
-| Peran (Role) | Nama Pengguna | Alamat Email | Kata Sandi (Password) | Hak Akses Utama |
-| :--- | :--- | :--- | :--- | :--- |
-| **Administrator** | Administrator Demo | `admin@kampuslms.test` | `password` | Mengelola seluruh pengguna (`/users`), membuat mata kuliah (`/courses/create`), mendaftarkan mahasiswa, dan mengaudit sistem. |
-| **Dosen Pengampu** | Dosen Demo | `dosen@kampuslms.test` | `password` | Mengelola materi dan tugas pada kelas yang diampu (`/courses/1`), serta memeriksa dan menilai pengumpulan mahasiswa (`/submissions`). |
-| **Mahasiswa** | Mahasiswa Demo | `mahasiswa@kampuslms.test` | `password` | Mengakses materi kelas yang diikuti (Course 1-4), mengumpulkan tugas, dan melihat riwayat nilai pribadi. Ditolak dari Course 5 (IDOR check). |
+Untuk pengujian di **lingkungan lokal / CI**, seeder menyediakan tiga akun demo standar:
 
-## Pembagian Peran dan Modul Tim
+| Peran | Email | Kata Sandi Lokal | Hak Akses Utama |
+| :--- | :--- | :---: | :--- |
+| **Administrator** | `admin@kampuslms.test` | `password` | Mengelola pengguna, mata kuliah, pendaftaran peserta, dan audit ringkasan sistem. |
+| **Dosen Pengampu** | `dosen@kampuslms.test` | `password` | Mengelola materi, tugas, rubrik penilaian bertingkat, serta menilai submission pada kelas yang diampu. |
+| **Mahasiswa** | `mahasiswa@kampuslms.test` | `password` | Mengakses materi & tugas kelas yang diikuti (Course 1-4), mengumpulkan tugas, melihat rincian rubrik/nilai, dan memeriksa notifikasi (ditolak dari Course 5). |
 
-| Nama Lengkap | NIM | Fitur Utama & Tanggung Jawab Modul |
-| :--- | :---: | :--- |
-| **Chiko Dhiva Pramana** | 10241017 | **Project Lead & Fitur 1**: Autentikasi Web Resmi, Sesi & Dashboard Multi-Peran, Proteksi Brute Force & Session Fixation, Komponen Layout, API Sanctum Auth. |
-| **Bella Alviana** | 10241015 | **Fitur 2**: Otorisasi Mata Kuliah & CRUD Materi Perkuliahan, `CoursePolicy`, `MaterialPolicy`, Form Request Validasi (`StoreCourseRequest`, `UpdateCourseRequest`), Views Courses & Materials. |
-| **Dawwas Eryansyah Pratama** | 10241019 | **Fitur 3**: Otorisasi Tugas, Pengumpulan Tugas (Anti-IDOR) & Penilaian (Grade), `AssignmentPolicy`, `SubmissionPolicy`, `GradePolicy`, Private File Storage Pipeline. |
-| **Armansyah** | 10241013 | **Fitur 4**: Otorisasi Pengguna, Anti Privilege Escalation (`UserPolicy`), Tabel IDOR (`docs/keamanan.md`), Skrip Pengujian Otomatis (`scripts/test-authz.sh`), `AuthzTest`, CI GitHub Actions. |
+> **Catatan Keamanan Produksi:** Kata sandi demo untuk server produksi publik tidak ditulis di `README.md` ini sesuai ketentuan keamanan proyek; informasi verifikasi dan pengelolaan lingkungan produksi mengacu pada [`docs/deployment.md`](docs/deployment.md).
 
-## Alur Kolaborasi Tim (Git Workflow & Conventional Commits)
+---
 
-Branch `main` dilindungi oleh *Branch Protection*. Seluruh kontribusi fitur wajib masuk melalui Pull Request dengan alur berikut:
+## Menjalankan test
 
-1. **Sinkronisasi Kode Utama:**
-   ```bash
-   git switch main
-   git pull origin main
-   ```
+Pastikan seluruh unit & feature test serta pemeriksaan gaya kode berjalan hijau sebelum melakukan merge ke `main`:
 
-2. **Buat Branch Fitur Baru (Gunakan Prefiks yang Sesuai):**
-   ```bash
-   git switch -c feat/nama-fitur
-   ```
-   *Format penamaan branch:* `feat/*` (fitur), `fix/*` (perbaikan bug), `docs/*` (dokumentasi), `test/*` (pengujian).
+```bash
+# 1. Jalankan seluruh suite pengujian PHPUnit (MySQL)
+php artisan test
 
-3. **Tinjau Perubahan & Commit (Conventional Commits):**
-   Hindari `git add .` secara buta untuk mencegah kebocoran `.env` atau `dd()`. Gunakan staging terpilih:
-   ```bash
-   git add -p
-   git commit -m "feat: deskripsi perubahan singkat dan jelas"
-   ```
-   *Contoh prefix commit:*
-   - `feat:` penambahan fitur baru
-   - `fix:` perbaikan bug atau celah keamanan
-   - `refactor:` perubahan struktur kode tanpa mengubah fungsi
-   - `docs:` pembaruan dokumentasi
-   - `test:` penambahan atau pembaruan test
+# 2. Cek kesesuaian gaya kode PHP dengan Laravel Pint
+./vendor/bin/pint --test
 
-4. **Kirim Branch ke Remote Repository:**
-   ```bash
-   git push -u origin feat/nama-fitur
-   ```
+# 3. Jalankan skrip verifikasi otorisasi & anti-IDOR end-to-end (dengan server lokal menyala)
+bash scripts/test-authz.sh http://127.0.0.1:8000
+```
 
-5. **Buka Pull Request (PR) di GitHub:**
-   - Masuk ke GitHub, klik **Compare & pull request** menuju branch `main`.
-   - Isi deskripsi PR mengikuti template otomatis yang telah disediakan (`.github/pull_request_template.md`).
+Pengujian otomatis ini juga berjalan pada setiap Pull Request ke `main` melalui workflow GitHub Actions (`.github/workflows/ci.yml`).
 
-6. **Peer Review & Merge:**
-   - Minimal satu rekan tim wajib meninjau perubahan di tab **Files changed**.
-   - Reviewer memeriksa aspek keamanan, performa (N+1), dan keterbacaan kode sebelum memberikan **Approve**.
-   - Setelah status CI (GitHub Actions) hijau dan review disetujui, branch dapat di-merge ke `main`.
+---
+
+## Deployment
+
+Aplikasi produksi di-deploy secara otomatis dari branch `main` menggunakan **Docker** (`Dockerfile` & `docker/entrypoint.sh`) ke **Railway Cloud Platform**:
+* Startup kontainer menjalankan `php artisan migrate --force`, meng-cache konfigurasi/rute/view (`optimize`), merestart queue worker (`queue:restart`), serta menjalankan `DatabaseSeeder` secara idempoten hanya ketika tabel `users` masih kosong (mencegah duplikasi data demo saat redeploy).
+* `DocumentRoot` diarahkan langsung ke `/var/www/html/public` sehingga `.env`, `storage/logs/laravel.log`, dan berkas unggahan privat di `storage/app/private` tertutup dari akses publik.
+* Langkah teknis lengkap, skrip `deploy.sh`, hasil audit `curl -I`, serta catatan *post-mortem* produksi tersedia di [`docs/deployment.md`](docs/deployment.md).
+
+---
+
+## Struktur dokumentasi
+
+* [`docs/api.md`](docs/api.md) - Kontrak lengkap endpoint REST API v1, autentikasi Sanctum, contoh request/response, dan kode status HTTP
+* [`docs/keamanan.md`](docs/keamanan.md) - Titik rawan IDOR, eskalasi hak akses, dan mekanisme mitigasinya (*Defense in Depth*)
+* [`docs/performa.md`](docs/performa.md) - Pengukuran sebelum/sesudah optimisasi query, indeks komposit, dan strategi caching
+* [`docs/deployment.md`](docs/deployment.md) - Arsitektur server produksi Railway, skrip deployment, audit keamanan HTTP, kendala produksi, dan uji mobile
+* [`docs/debugging.md`](docs/debugging.md) - Studi kasus bug nyata sepanjang proyek beserta feature test pencegah regresinya
+* `docs/integrasi.md` - Hasil uji alur penuh di server produksi beserta temuan dan perbaikannya

@@ -65,3 +65,22 @@ Dokumen ini mencatat tiga bug nyata yang pernah ditemui selama pengembangan Kamp
 * **Test Pencegah Regresi:**
   * `AuthzTest::test_course_index_is_scoped_by_role` (berjalan dengan `preventLazyLoading` aktif)
   * `NotificationQueueTest::test_student_can_view_own_grades_transcript` (berjalan dengan `preventLazyLoading` aktif)
+
+---
+
+## Bug 4: Error MySQL `Data truncated for column 'status'` Saat Menyimpan Tugas Berstatus `closed`
+
+* **Konteks Waktu & Referensi:** Integrasi Akhir Minggu 15 (`2026_12_02_000001_add_closed_status_to_assignments_table.php`).
+* **Gejala:**
+  1. Formulir buat/edit tugas dan API `POST /api/v1/assignments` menerima status `closed` (`Ditutup`) dalam aturan validasi (`in:draft,published,closed`), dan antarmuka Blade sudah memetakan label `'closed' => 'Ditutup'`.
+  2. Namun ketika mencoba menyimpan atau mengubah tugas ke status `closed` pada MySQL 8.0, aplikasi memicu `QueryException`:
+     `SQLSTATE[01000]: Warning: 1265 Data truncated for column 'status' at row 1`.
+* **Cara Menemukan Penyebabnya:**
+  1. Menulis feature test baru pada tahap FIX Minggu 15 (`ApiTest::test_student_can_see_closed_assignments_but_not_drafts` dan `NotificationQueueTest::test_course_grades_average_matches_weighted_max_score_percentage`) yang membuat tugas berstatus `closed` langsung terhadap database MySQL 8.0.
+  2. Memeriksa definisi kolom di migrasi awal `database/migrations/2026_09_14_000004_create_assignments_table.php`: kolom `status` didefinisikan sebagai `$table->enum('status', ['draft', 'published'])` tanpa nilai `'closed'`.
+* **Perbaikan yang Diterapkan:**
+  * Menambahkan migrasi baru yang reversible (`database/migrations/2026_12_02_000001_add_closed_status_to_assignments_table.php`) untuk memperluas `ENUM('draft', 'published', 'closed')` di MySQL (tanpa mengubah file migrasi lama agar kompatibel di server produksi Railway).
+  * Menyesuaikan query daftar tugas mahasiswa (`AssignmentController::index`, `CourseController::show`, `Api\CourseController::assignments`) menjadi `where('status', '!=', 'draft')` agar tugas `closed` tetap terbaca oleh mahasiswa.
+* **Test Pencegah Regresi:**
+  * `ApiTest::test_student_can_see_closed_assignments_but_not_drafts`
+  * `NotificationQueueTest::test_course_grades_average_matches_weighted_max_score_percentage`
