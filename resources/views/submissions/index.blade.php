@@ -73,8 +73,9 @@
                     </div>
                 </div>
             @empty
-                <div class="card-modern" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
-                    Anda belum mengumpulkan tugas ini.
+                <div class="card-modern empty-state-card" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
+                    <p style="margin: 0 0 0.75rem 0;">Anda belum mengumpulkan tugas ini.</p>
+                    <a href="{{ route('assignments.show', $assignment) }}" class="btn btn-primary btn-sm">Lihat Detail &amp; Kumpulkan Tugas</a>
                 </div>
             @endforelse
         </div>
@@ -131,7 +132,8 @@
                         @empty
                             <tr>
                                 <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: #64748b; font-size: 0.85rem;">
-                                    Anda belum mengumpulkan tugas ini.
+                                    <div style="margin-bottom: 0.65rem;">Anda belum mengumpulkan tugas ini.</div>
+                                    <a href="{{ route('assignments.show', $assignment) }}" class="btn btn-primary btn-sm">Lihat Detail &amp; Kumpulkan Tugas</a>
                                 </td>
                             </tr>
                         @endforelse
@@ -200,8 +202,9 @@
                     </div>
                 </div>
             @empty
-                <div class="card-modern" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
-                    Belum ada mahasiswa yang terdaftar di kelas ini.
+                <div class="card-modern empty-state-card" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
+                    <p style="margin: 0 0 0.75rem 0;">Belum ada mahasiswa yang terdaftar di kelas ini.</p>
+                    <a href="{{ route('courses.show', $assignment->course) }}#peserta-mahasiswa" class="btn btn-primary btn-sm">Kelola Peserta Kelas</a>
                 </div>
             @endforelse
         </div>
@@ -289,7 +292,8 @@
                         @empty
                             <tr>
                                 <td colspan="6" style="text-align: center; padding: 2.5rem 1rem; color: #64748b; font-size: 0.85rem;">
-                                    Belum ada mahasiswa yang terdaftar di kelas ini.
+                                    <div style="margin-bottom: 0.65rem;">Belum ada mahasiswa yang terdaftar di kelas ini.</div>
+                                    <a href="{{ route('courses.show', $assignment->course) }}#peserta-mahasiswa" class="btn btn-primary btn-sm">Kelola Peserta Kelas</a>
                                 </td>
                             </tr>
                         @endforelse

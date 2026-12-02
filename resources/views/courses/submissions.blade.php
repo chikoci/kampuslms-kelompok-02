@@ -94,8 +94,14 @@
                 </div>
             </div>
         @empty
-            <div class="card-modern" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
-                Tidak ada data pengumpulan tugas.
+            <div class="card-modern empty-state-card" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
+                @if (request()->hasAny(['assignment_id', 'status']))
+                    <p class="empty-state-text" style="margin-bottom: 0.75rem;">Tidak ada pengumpulan yang sesuai dengan filter.</p>
+                    <a href="{{ route('courses.submissions', $course) }}" class="btn btn-secondary btn-sm">Atur Ulang Filter</a>
+                @else
+                    <p class="empty-state-text" style="margin-bottom: 0.75rem;">Belum ada pengumpulan tugas dari mahasiswa di mata kuliah ini.</p>
+                    <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">Kembali ke Detail Mata Kuliah</a>
+                @endif
             </div>
         @endforelse
     </div>
@@ -194,7 +200,13 @@
                     @empty
                         <tr>
                             <td colspan="6" style="text-align: center; padding: 2.5rem 1rem; color: #64748b; font-size: 0.875rem;">
-                                Tidak ada pengumpulan yang sesuai dengan filter.
+                                @if (request()->hasAny(['assignment_id', 'status']))
+                                    <div style="margin-bottom: 0.65rem;">Tidak ada pengumpulan yang sesuai dengan filter.</div>
+                                    <a href="{{ route('courses.submissions', $course) }}" class="btn btn-secondary btn-sm">Atur Ulang Filter</a>
+                                @else
+                                    <div style="margin-bottom: 0.65rem;">Belum ada pengumpulan tugas dari mahasiswa di mata kuliah ini.</div>
+                                    <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">Kembali ke Detail Mata Kuliah</a>
+                                @endif
                             </td>
                         </tr>
                     @endforelse

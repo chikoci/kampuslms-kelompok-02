@@ -31,7 +31,7 @@
                         @endif
                         <span class="badge-status-dot {{ $assignment->status }}" style="font-size: 0.65rem; padding: 0.1rem 0.4rem;">
                             <span class="dot"></span>
-                            {{ ucfirst($assignment->status) }}
+                            {{ match($assignment->status) { 'published' => 'Diterbitkan', 'draft' => 'Draf', 'closed' => 'Ditutup', default => ucfirst($assignment->status) } }}
                         </span>
                         <span style="font-size: 0.72rem; color: #64748b;">
                             {{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
@@ -64,7 +64,18 @@
             </div>
         @empty
             <div class="card-modern empty-state-card" style="padding: 1.5rem 1rem;">
-                <p class="empty-state-text">Belum ada tugas untuk mata kuliah ini.</p>
+                <p class="empty-state-text" style="margin-bottom: 0.75rem;">
+                    @can('create', [\App\Models\Assignment::class, $course])
+                        Belum ada tugas untuk mata kuliah ini.
+                    @else
+                        Belum ada tugas untuk mata kuliah ini. Dosen akan menambahkannya nanti.
+                    @endcan
+                </p>
+                @can('create', [\App\Models\Assignment::class, $course])
+                    <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm">+ Buat Tugas Pertama</a>
+                @else
+                    <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">Kembali ke Mata Kuliah</a>
+                @endcan
             </div>
         @endforelse
     </div>
@@ -101,7 +112,7 @@
                         <td class="font-semibold text-center">{{ $assignment->max_score }}</td>
                         <td>
                             <span class="badge badge-{{ $assignment->status }}">
-                                {{ ucfirst($assignment->status) }}
+                                {{ match($assignment->status) { 'published' => 'Diterbitkan', 'draft' => 'Draf', 'closed' => 'Ditutup', default => ucfirst($assignment->status) } }}
                             </span>
                         </td>
                         <td>
@@ -146,7 +157,20 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="empty-cell">Belum ada tugas untuk mata kuliah ini.</td>
+                        <td colspan="6" class="empty-cell">
+                            <div style="margin-bottom: 0.65rem;">
+                                @can('create', [\App\Models\Assignment::class, $course])
+                                    Belum ada tugas untuk mata kuliah ini.
+                                @else
+                                    Belum ada tugas untuk mata kuliah ini. Dosen akan menambahkannya nanti.
+                                @endcan
+                            </div>
+                            @can('create', [\App\Models\Assignment::class, $course])
+                                <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm">+ Buat Tugas Pertama</a>
+                            @else
+                                <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">Kembali ke Mata Kuliah</a>
+                            @endcan
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

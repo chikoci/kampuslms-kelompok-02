@@ -106,13 +106,13 @@
                     </div>
                 </div>
                 <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
-                    @foreach ($recentUsers as $usr)
+                    @forelse ($recentUsers as $usr)
                         <div class="course-card-compact" onclick="window.location='{{ route('users.show', $usr) }}'" style="margin-bottom: 0; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
                             <div style="flex: 1; min-width: 0; overflow: hidden;">
                                 <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
                                     <h4 class="course-compact-title" style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $usr->name }}</h4>
-                                    <span class="badge {{ $usr->role === 'admin' ? 'badge-danger' : ($usr->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.65rem; padding: 0.1rem 0.4rem; text-transform: capitalize; flex-shrink: 0;">
-                                        {{ $usr->role }}
+                                    <span class="badge {{ $usr->role === 'admin' ? 'badge-danger' : ($usr->role === 'dosen' ? 'badge-primary' : 'badge-secondary') }}" style="font-size: 0.65rem; padding: 0.1rem 0.4rem; flex-shrink: 0;">
+                                        {{ match($usr->role) { 'admin' => 'Administrator', 'dosen' => 'Dosen', 'mahasiswa' => 'Mahasiswa', default => ucfirst($usr->role) } }}
                                     </span>
                                 </div>
                                 <div class="course-compact-meta" style="margin-top: 0.2rem; min-width: 0; overflow: hidden;">
@@ -120,7 +120,12 @@
                                 </div>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="empty-state-card" style="padding: 1.5rem 1rem;">
+                            <p class="empty-state-text" style="margin-bottom: 0.65rem;">Belum ada pengguna yang terdaftar di sistem.</p>
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">+ Tambah Pengguna</a>
+                        </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -143,7 +148,7 @@
                     </div>
                 </div>
                 <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
-                    @foreach ($recentCourses as $c)
+                    @forelse ($recentCourses as $c)
                         <div class="course-card-compact" onclick="window.location='{{ route('courses.show', $c) }}'" style="margin-bottom: 0; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
                             <div style="flex: 1; min-width: 0; overflow: hidden;">
                                 <h4 class="course-compact-title" style="margin: 0 0 0.2rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $c->name }}</h4>
@@ -153,7 +158,12 @@
                                 </div>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="empty-state-card" style="padding: 1.5rem 1rem;">
+                            <p class="empty-state-text" style="margin-bottom: 0.65rem;">Belum ada mata kuliah yang dibuat.</p>
+                            <a href="{{ route('courses.create') }}" class="btn btn-primary btn-sm">+ Buat Mata Kuliah</a>
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -490,7 +500,7 @@
                         </div>
                     @empty
                         <div class="empty-state-card" style="padding: 1.5rem 1rem;">
-                            <p class="empty-state-text">Anda belum terdaftar pada mata kuliah apapun.</p>
+                            <p class="empty-state-text">Anda belum terdaftar pada mata kuliah apa pun.</p>
                         </div>
                     @endforelse
                 </div>
