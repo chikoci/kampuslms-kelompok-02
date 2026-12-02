@@ -17,11 +17,17 @@ class FileStorageTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $dosen;
+
     private User $otherDosen;
+
     private User $mhs1;
+
     private User $mhs2;
+
     private Course $course;
+
     private Assignment $assignment;
 
     protected function setUp(): void
@@ -225,7 +231,6 @@ class FileStorageTest extends TestCase
         Storage::disk('local')->assertMissing($filePath);
     }
 
-
     public function test_material_file_upload_download_and_deletion(): void
     {
         $file = UploadedFile::fake()->create('slide_kuliah.pptx', 1024, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
@@ -251,5 +256,32 @@ class FileStorageTest extends TestCase
         $this->actingAs($this->dosen)->delete("/materials/{$material->id}");
         $this->assertDatabaseMissing('materials', ['id' => $material->id]);
         Storage::disk('local')->assertMissing($material->file_path);
+    }
+
+    public function test_material_update_rejects_php_upload_error(): void
+    {
+        $material = Material::factory()->create([
+            'course_id' => $this->course->id,
+            'uploaded_by' => $this->dosen->id,
+            'title' => 'Materi Awal',
+            'type' => 'file',
+            'file_path' => 'materials/'.$this->course->id.'/awal.pdf',
+            'original_name' => 'awal.pdf',
+        ]);
+
+        // Simulasikan UPLOAD_ERR_INI_SIZE saat update materi
+        $tmpFile = tempnam(sys_get_temp_dir(), 'mat');
+        file_put_contents($tmpFile, 'dummy');
+        $oversizedUpload = new UploadedFile($tmpFile, 'besar.pdf', 'application/pdf', UPLOAD_ERR_INI_SIZE, true);
+
+        $response = $this->actingAs($this->dosen)->put(route('materials.update', $material), [
+            'title' => 'Materi Update Gagal',
+            'file' => $oversizedUpload,
+        ]);
+
+        @unlink($tmpFile);
+
+        $response->assertSessionHasErrors('file');
+        $this->assertEquals('Materi Awal', $material->fresh()->title);
     }
 }
