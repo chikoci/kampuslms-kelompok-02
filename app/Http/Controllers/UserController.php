@@ -67,7 +67,7 @@ class UserController extends Controller
     {
         Gate::authorize('view', $user);
 
-        $user->load(['taughtCourses', 'courses']);
+        $user->load(['taughtCourses', 'courses.lecturer']);
 
         return view('users.show', compact('user'));
     }
