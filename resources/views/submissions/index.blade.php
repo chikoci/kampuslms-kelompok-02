@@ -151,13 +151,13 @@
         {{-- TAMPILAN KHUSUS DOSEN / ADMIN --}}
 
         @if ($enrolledStudents->isNotEmpty())
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.65rem;">
-                <div style="font-size: 0.82rem; color: #64748b;">
+            <div class="submissions-toolbar-row">
+                <div class="submissions-toolbar-count">
                     Menampilkan <strong>{{ $enrolledStudents->firstItem() }}–{{ $enrolledStudents->lastItem() }}</strong> dari <strong>{{ $enrolledStudents->total() }}</strong> mahasiswa
                 </div>
-                <form method="GET" action="{{ route('assignments.submissions.index', $assignment) }}" style="display: flex; align-items: center; gap: 0.45rem; margin: 0;">
-                    <label for="per_page" style="font-size: 0.8rem; color: #475569; font-weight: 600; margin: 0;">Tampilkan:</label>
-                    <select id="per_page" name="per_page" onchange="this.form.submit()" class="form-control" style="width: auto; padding: 0.25rem 0.6rem; font-size: 0.8rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff;">
+                <form method="GET" action="{{ route('assignments.submissions.index', $assignment) }}" class="submissions-toolbar-form">
+                    <label for="per_page">Tampilkan:</label>
+                    <select id="per_page" name="per_page" onchange="this.form.submit()" class="per-page-select">
                         @foreach ($allowedPerPage as $option)
                             <option value="{{ $option }}" @selected($perPage === $option)>{{ $option }} / halaman</option>
                         @endforeach
@@ -166,48 +166,114 @@
             </div>
         @endif
 
-        {{-- Mobile Cards Dosen (<= 767px): Sangat Ringkas Mirip Gambar 6 --}}
-        <div class="submission-mobile-cards" style="display: none; flex-direction: column; gap: 0.5rem;">
-            @forelse ($enrolledStudents as $student)
-                @php
-                    $sub = $submissions->get($student->id);
-                    $hasGrade = $sub && $sub->grade !== null;
-                @endphp
-                <div class="course-card-compact"
-                     @if($sub) onclick="window.location='{{ route('submissions.show', $sub) }}'" style="cursor: pointer; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.75rem 0.95rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;"
-                     @else style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.75rem 0.95rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; opacity: 0.75;"
-                     @endif>
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.15rem;">
-                            <h4 style="margin: 0; font-size: 0.925rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                {{ $student->name }}
-                            </h4>
-                            @if($sub && $sub->is_late)
-                                <span class="badge" style="background: #fef2f2; color: #dc2626; font-size: 0.65rem; padding: 0.08rem 0.35rem; border-radius: 4px; font-weight: 700; flex-shrink: 0;">Terlambat</span>
-                            @endif
-                        </div>
-                        <div style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-                            <span>{{ $student->nim_nip ?? 'Belum Ada NIM' }}</span>
-                            <span>&bull;</span>
-                            @if($sub)
-                                @if($hasGrade)
-                                    <span style="color: #15803d; font-weight: 700;">Nilai: {{ $sub->grade->score }}</span>
-                                @else
-                                    <span class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.68rem; font-weight: 700; padding: 0.08rem 0.35rem; border-radius: 4px;">Belum Dinilai</span>
-                                @endif
-                            @else
-                                <span style="color: #94a3b8; font-weight: 500;">Belum Mengumpulkan</span>
-                            @endif
-                        </div>
-                    </div>
+        {{-- Mobile Interactive Table Dosen (<= 767px): Nama, NIM, Nilai, Status -> Klik untuk Detail --}}
+        <div class="submission-mobile-cards mobile-table-wrapper">
+            @if ($enrolledStudents->isNotEmpty())
+                <div class="card mobile-sub-table-card">
+                    <table class="table mobile-sub-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Mahasiswa</th>
+                                <th class="col-msub-nim">NIM</th>
+                                <th class="col-msub-score">Nilai</th>
+                                <th class="col-msub-status">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($enrolledStudents as $student)
+                                @php
+                                    $sub = $submissions->get($student->id);
+                                    $hasGrade = $sub && $sub->grade !== null;
+                                @endphp
+                                <tr class="msub-summary-row {{ $sub ? '' : 'is-unsubmitted' }}" id="msub-row-{{ $student->id }}" onclick="toggleSubmissionMobileRow('{{ $student->id }}')">
+                                    <td class="col-msub-name">{{ $student->name }}</td>
+                                    <td class="col-msub-nim">{{ $student->nim_nip ?? '-' }}</td>
+                                    <td class="col-msub-score">
+                                        @if ($hasGrade)
+                                            <span class="msub-score-val">{{ number_format($sub->grade->score, 2) }}</span>
+                                        @else
+                                            <span class="msub-score-empty">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="col-msub-status">
+                                        <div class="msub-status-stack">
+                                            @if ($sub)
+                                                @if ($hasGrade)
+                                                    <span class="badge msub-badge-graded">Dinilai</span>
+                                                @elseif ($sub->is_late)
+                                                    <span class="badge msub-badge-late">Terlambat</span>
+                                                @else
+                                                    <span class="badge msub-badge-pending">Belum Dinilai</span>
+                                                @endif
+                                            @else
+                                                <span class="badge msub-badge-none">Belum</span>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="msub-detail-row" id="msub-detail-{{ $student->id }}" style="display: none;">
+                                    <td colspan="4" class="msub-detail-cell">
+                                        @if ($sub)
+                                            <div class="msub-detail-grid">
+                                                <div>
+                                                    <div class="msub-detail-meta">
+                                                        Dikumpulkan: <strong>{{ $sub->submitted_at ? $sub->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}</strong>
+                                                        @if ($sub->is_late)
+                                                            <span style="color: #dc2626; font-weight: 700;">(Terlambat)</span>
+                                                        @endif
+                                                    </div>
+                                                    @if ($hasGrade)
+                                                        <div class="msub-detail-meta">
+                                                            Nilai: <strong style="color: #15803d;">{{ number_format($sub->grade->score, 2) }} / {{ $assignment->max_score }}</strong>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                                <div class="msub-detail-actions">
+                                                    @if ($sub->file_path)
+                                                        <a href="{{ route('submissions.download', $sub) }}" class="btn-open-class msub-action-btn">Unduh</a>
+                                                    @endif
+                                                    <a href="{{ route('submissions.show', $sub) }}" class="btn {{ auth()->user()?->role === 'admin' || $hasGrade ? 'btn-secondary' : 'btn-primary' }} btn-sm msub-action-btn">
+                                                        {{ auth()->user()?->role === 'admin' ? 'Detail' : ($hasGrade ? 'Detail / Edit' : 'Beri Nilai') }}
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <div class="msub-detail-empty">Mahasiswa ini belum mengumpulkan tugas.</div>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-            @empty
+            @else
                 <div class="card-modern empty-state-card" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
                     <p style="margin: 0 0 0.75rem 0;">Belum ada mahasiswa yang terdaftar di kelas ini.</p>
                     <a href="{{ route('courses.show', $assignment->course) }}#peserta-mahasiswa" class="btn btn-primary btn-sm">Kelola Peserta Kelas</a>
                 </div>
-            @endforelse
+            @endif
         </div>
+
+        <script>
+            function toggleSubmissionMobileRow(studentId) {
+                const detailRow = document.getElementById('msub-detail-' + studentId);
+                if (!detailRow) return;
+                const isOpen = detailRow.style.display === 'table-row';
+
+                document.querySelectorAll('.msub-detail-row').forEach(function (el) {
+                    el.style.display = 'none';
+                });
+                document.querySelectorAll('.msub-summary-row').forEach(function (row) {
+                    row.classList.remove('is-open');
+                });
+
+                if (!isOpen) {
+                    detailRow.style.display = 'table-row';
+                    const summaryRow = document.getElementById('msub-row-' + studentId);
+                    if (summaryRow) summaryRow.classList.add('is-open');
+                }
+            }
+        </script>
 
         {{-- Desktop Table Dosen (> 767px) --}}
         <div class="submission-desktop-table card-modern" style="padding: 0; overflow: hidden;">

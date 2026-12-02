@@ -8,10 +8,10 @@
     ]">
 
     {{-- Header Banner Mata Kuliah --}}
-    <div class="card-modern" style="margin-bottom: 1.5rem;">
+    <div class="card-modern" style="margin-bottom: 0.75rem;">
         @can('update', $course)
             {{-- Toolbar Aksi Dosen/Admin --}}
-            <div class="course-show-toolbar" style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.85rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 0.5rem;">
+            <div class="course-show-toolbar" style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.9rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 0.5rem;">
                 <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
                     <a href="{{ route('courses.submissions', $course) }}" class="btn-open-class" style="background: #eff6ff; color: #2563eb; border-color: #bfdbfe; font-weight: 600;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -70,7 +70,7 @@
         </div>
 
         {{-- 3 Metrik Utama Kelas --}}
-        <div class="detail-meta-grid" style="margin-top: 1.5rem; margin-bottom: 0;">
+        <div class="detail-meta-grid" style="margin-top: 0.9rem; margin-bottom: 0;">
             <div class="detail-meta-box">
                 <div class="lbl">Dosen Pengampu</div>
                 <div class="val">{{ $course->lecturer?->name ?? 'Belum Ditugaskan' }}</div>
@@ -80,7 +80,6 @@
             <div class="detail-meta-box">
                 <div class="lbl">Beban SKS</div>
                 <div class="val">{{ $course->sks }} <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">SKS</span></div>
-                <div class="sub">Bobot Akademik Semester</div>
             </div>
 
             @if (auth()->user()?->role === 'mahasiswa')
@@ -93,13 +92,11 @@
                         </span>
                     </div>
                     <div class="val">{{ $course->students_count ?? $course->students()->count() }} <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">Orang</span></div>
-                    <div class="sub">Peserta Kelas Aktif</div>
                 </div>
             @else
                 <div class="detail-meta-box">
                     <div class="lbl">Mahasiswa Terdaftar</div>
                     <div class="val">{{ $course->students_count ?? $course->students()->count() }} <span style="font-size: 0.85rem; font-weight: 600; color: #64748b;">Orang</span></div>
-                    <div class="sub">Peserta Kelas Aktif</div>
                 </div>
             @endif
         </div>
@@ -176,23 +173,23 @@
     @endif
 
     {{-- SECTION 1: MATERI PERKULIAHAN --}}
-    <div class="card-modern mobile-collapsible-section" style="margin-bottom: 1rem;">
-        <div class="card-header-row mobile-collapsible-header" onclick="toggleMobileSection(this)">
-            <h3 class="card-header-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="card-modern mobile-collapsible-section" style="margin-bottom: 0.75rem;">
+        <div class="card-header-row mobile-collapsible-header" style="flex-wrap: nowrap; gap: 0.5rem;" onclick="toggleMobileSection(this)">
+            <h3 class="card-header-title" style="flex: 1; min-width: 0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
                     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
                     <path d="M6 6h10"/>
                     <path d="M6 10h10"/>
                 </svg>
                 Materi Perkuliahan
-                <span style="font-size: 0.72rem; font-weight: 700; background: #eff6ff; color: #2563eb; padding: 0.15rem 0.5rem; border-radius: 9999px;">
+                <span style="font-size: 0.72rem; font-weight: 700; background: #eff6ff; color: #2563eb; padding: 0.15rem 0.5rem; border-radius: 9999px; white-space: nowrap; flex-shrink: 0;">
                     {{ $course->materials->count() }} Berkas
                 </span>
             </h3>
 
             <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
                 @can('create', [\App\Models\Material::class, $course])
-                    <a href="{{ route('courses.materials.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;" onclick="event.stopPropagation()">
+                    <a href="{{ route('courses.materials.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; white-space: nowrap;" onclick="event.stopPropagation()">
                         + Materi
                     </a>
                 @endcan
@@ -276,24 +273,24 @@
     </div>
 
     {{-- SECTION 2: TUGAS AKADEMIK --}}
-    <div class="card-modern mobile-collapsible-section" style="margin-bottom: 1rem;">
-        <div class="card-header-row mobile-collapsible-header" onclick="toggleMobileSection(this)">
-            <h3 class="card-header-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="card-modern mobile-collapsible-section" style="margin-bottom: 0.75rem;">
+        <div class="card-header-row mobile-collapsible-header" style="flex-wrap: nowrap; gap: 0.5rem;" onclick="toggleMobileSection(this)">
+            <h3 class="card-header-title" style="flex: 1; min-width: 0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
                     <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
                     <line x1="16" y1="2" x2="16" y2="6"/>
                     <line x1="8" y1="2" x2="8" y2="6"/>
                     <line x1="3" y1="10" x2="21" y2="10"/>
                 </svg>
                 Tugas Akademik
-                <span style="font-size: 0.72rem; font-weight: 700; background: #eff6ff; color: #2563eb; padding: 0.15rem 0.5rem; border-radius: 9999px;">
+                <span style="font-size: 0.72rem; font-weight: 700; background: #eff6ff; color: #2563eb; padding: 0.15rem 0.5rem; border-radius: 9999px; white-space: nowrap; flex-shrink: 0;">
                     {{ $course->assignments->count() }} Tugas
                 </span>
             </h3>
 
             <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
                 @can('create', [\App\Models\Assignment::class, $course])
-                    <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;" onclick="event.stopPropagation()">
+                    <a href="{{ route('courses.assignments.create', $course) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; white-space: nowrap;" onclick="event.stopPropagation()">
                         + Tugas
                     </a>
                 @endcan
@@ -370,37 +367,21 @@
     {{-- SECTION 3: PESERTA MAHASISWA TERDAFTAR (HANYA DITAMPILKAN UNTUK DOSEN & ADMIN) --}}
     @if (auth()->user()->role !== 'mahasiswa')
         <div class="card-modern mobile-collapsible-section" id="peserta-mahasiswa">
-            <div class="card-header-row mobile-collapsible-header" style="flex-wrap: wrap; gap: 0.75rem;" onclick="toggleMobileSection(this)">
-                <h3 class="card-header-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="card-header-row mobile-collapsible-header" style="flex-wrap: nowrap; gap: 0.5rem;" onclick="toggleMobileSection(this)">
+                <h3 class="card-header-title" style="flex: 1; min-width: 0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                         <circle cx="9" cy="7" r="4"/>
                         <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                     </svg>
                     Peserta Mahasiswa Terdaftar
-                    <span style="font-size: 0.75rem; font-weight: 600; background: #eff6ff; color: #2563eb; padding: 0.2rem 0.55rem; border-radius: 9999px;">
+                    <span style="font-size: 0.75rem; font-weight: 600; background: #eff6ff; color: #2563eb; padding: 0.2rem 0.55rem; border-radius: 9999px; white-space: nowrap; flex-shrink: 0;">
                         {{ $course->students_count ?? $course->students()->count() }} Orang
                     </span>
                 </h3>
 
-                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                    @can('enroll', $course)
-                        @if(isset($availableStudents) && $availableStudents->isNotEmpty())
-                            <form action="{{ route('courses.enroll', $course) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0;" onclick="event.stopPropagation()">
-                                @csrf
-                                <select name="student_id" required class="filter-select-modern" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; max-width: 260px;">
-                                    <option value="">-- Pilih Mahasiswa --</option>
-                                    @foreach($availableStudents as $mhs)
-                                        <option value="{{ $mhs->id }}">{{ $mhs->name }} ({{ $mhs->nim_nip ?? 'NIM -' }})</option>
-                                    @endforeach
-                                </select>
-                                <button type="submit" class="filter-btn-primary" style="padding: 0.45rem 0.85rem; font-size: 0.8rem;" title="Daftarkan Mahasiswa">
-                                    + Daftarkan
-                                </button>
-                            </form>
-                        @endif
-                    @endcan
+                <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
                     <span class="mobile-only-chevron" aria-hidden="true">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;">
                             <polyline points="6 9 12 15 18 9"/>
@@ -410,6 +391,22 @@
             </div>
 
             <div class="mobile-collapsible-body" style="display: flex; flex-direction: column;">
+            @can('enroll', $course)
+                @if(isset($availableStudents) && $availableStudents->isNotEmpty())
+                    <form action="{{ route('courses.enroll', $course) }}" method="POST" class="course-enroll-inline-form">
+                        @csrf
+                        <select name="student_id" required class="filter-select-modern course-enroll-select">
+                            <option value="">-- Pilih Mahasiswa --</option>
+                            @foreach($availableStudents as $mhs)
+                                <option value="{{ $mhs->id }}">{{ $mhs->name }} ({{ $mhs->nim_nip ?? 'NIM -' }})</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="filter-btn-primary course-enroll-btn" title="Daftarkan Mahasiswa">
+                            + Daftarkan
+                        </button>
+                    </form>
+                @endif
+            @endcan
 
             @php
                 $studentsList = $enrolledStudents ?? $course->students;

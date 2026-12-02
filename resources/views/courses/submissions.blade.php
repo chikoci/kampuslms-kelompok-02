@@ -37,9 +37,9 @@
     </div>
 
     {{-- 2. Filter Bar Ramping --}}
-    <div class="card-modern" style="margin-bottom: 0.85rem; padding: 0.75rem 1rem;">
-        <form action="{{ route('courses.submissions', $course) }}" method="GET" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <select name="assignment_id" class="form-control" style="font-size: 0.825rem; padding: 0.4rem 0.65rem; border-radius: 8px; border: 1px solid #cbd5e1; flex: 1; min-width: 140px;">
+    <div class="card-modern" style="margin-bottom: 0.75rem; padding: 0.7rem 0.9rem;">
+        <form action="{{ route('courses.submissions', $course) }}" method="GET" class="course-submissions-filter-form">
+            <select name="assignment_id" class="per-page-select course-sub-select-assignment">
                 <option value="">Semua Tugas ({{ $assignments->count() }})</option>
                 @foreach ($assignments as $asg)
                     <option value="{{ $asg->id }}" {{ request('assignment_id') == $asg->id ? 'selected' : '' }}>
@@ -48,52 +48,64 @@
                 @endforeach
             </select>
 
-            <select name="status" class="form-control" style="font-size: 0.825rem; padding: 0.4rem 0.65rem; border-radius: 8px; border: 1px solid #cbd5e1; min-width: 120px;">
+            <select name="status" class="per-page-select course-sub-select-status">
                 <option value="">Semua Status</option>
                 <option value="ungraded" {{ request('status') === 'ungraded' ? 'selected' : '' }}>Belum Dinilai</option>
                 <option value="graded" {{ request('status') === 'graded' ? 'selected' : '' }}>Sudah Dinilai</option>
             </select>
 
-            <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.4rem 0.85rem; font-size: 0.825rem; font-weight: 600;">
+            <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 600;">
                 Filter
             </button>
             @if (request()->hasAny(['assignment_id', 'status']))
-                <a href="{{ route('courses.submissions', $course) }}" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.65rem; font-size: 0.825rem;" title="Reset filter">
+                <a href="{{ route('courses.submissions', $course) }}" class="btn btn-secondary btn-sm" title="Reset filter">
                     ✕
                 </a>
             @endif
         </form>
     </div>
 
-    {{-- 3A. Mobile View (<= 767px): Kartu Ringkas 1 Baris Mirip Gambar 6 --}}
-    <div class="submission-mobile-cards" style="display: none; flex-direction: column; gap: 0.5rem;">
-        @forelse ($submissions as $submission)
-            @php
-                $hasGrade = $submission->grade !== null;
-                $score = $submission->grade?->score;
-            @endphp
-            <div class="course-card-compact" onclick="window.location='{{ route('submissions.show', $submission) }}'" style="cursor: pointer; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.75rem 0.95rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-                <div style="flex: 1; min-width: 0;">
-                    <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.15rem;">
-                        <h4 style="margin: 0; font-size: 0.925rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            {{ $submission->student?->name ?? 'Mahasiswa' }}
-                        </h4>
-                        @if ($submission->is_late)
-                            <span class="badge" style="background: #fef2f2; color: #dc2626; font-size: 0.65rem; padding: 0.08rem 0.35rem; border-radius: 4px; font-weight: 700; flex-shrink: 0;">Terlambat</span>
-                        @endif
-                    </div>
-                    <div style="font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-                        <span style="font-weight: 500; color: #334155;">{{ $submission->assignment?->title ?? '-' }}</span>
-                        <span>&bull;</span>
-                        @if ($hasGrade)
-                            <span style="color: #15803d; font-weight: 700;">Nilai: {{ $score }}</span>
-                        @else
-                            <span class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.68rem; font-weight: 700; padding: 0.08rem 0.35rem; border-radius: 4px;">Belum Dinilai</span>
-                        @endif
-                    </div>
-                </div>
+    {{-- 3A. Mobile View (<= 767px): Tabel Ringkas (Nama, NIM, Status -> Klik langsung ke halaman beri nilai) --}}
+    <div class="submission-mobile-cards mobile-table-wrapper">
+        @if ($submissions->isNotEmpty())
+            <div class="card mobile-sub-table-card">
+                <table class="table mobile-sub-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Mahasiswa</th>
+                            <th class="col-msub-nim">NIM</th>
+                            <th class="col-msub-status">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($submissions as $submission)
+                            @php
+                                $hasGrade = $submission->grade !== null;
+                                $score = $submission->grade?->score;
+                            @endphp
+                            <tr class="msub-summary-row" onclick="window.location='{{ route('submissions.show', $submission) }}'">
+                                <td class="col-msub-name">
+                                    <div>{{ $submission->student?->name ?? 'Mahasiswa' }}</div>
+                                    <div class="msub-sub-assignment" title="{{ $submission->assignment?->title ?? '-' }}">{{ $submission->assignment?->short_title ?? '-' }}</div>
+                                </td>
+                                <td class="col-msub-nim">{{ $submission->student?->nim_nip ?? '-' }}</td>
+                                <td class="col-msub-status">
+                                    <div class="msub-status-stack">
+                                        @if ($hasGrade)
+                                            <span class="badge msub-badge-graded">Nilai: {{ $score }}</span>
+                                        @elseif ($submission->is_late)
+                                            <span class="badge msub-badge-late">Terlambat</span>
+                                        @else
+                                            <span class="badge msub-badge-pending">Belum Dinilai</span>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-        @empty
+        @else
             <div class="card-modern empty-state-card" style="text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.85rem;">
                 @if (request()->hasAny(['assignment_id', 'status']))
                     <p class="empty-state-text" style="margin-bottom: 0.75rem;">Tidak ada pengumpulan yang sesuai dengan filter.</p>
@@ -103,7 +115,7 @@
                     <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">Kembali ke Detail Mata Kuliah</a>
                 @endif
             </div>
-        @endforelse
+        @endif
     </div>
 
     {{-- 3B. Desktop View (> 767px): Tabel Rapi dan Bersih --}}
@@ -140,8 +152,8 @@
 
                             {{-- Tugas --}}
                             <td style="padding: 0.75rem 1rem;">
-                                <div style="font-weight: 600; color: #1e293b; font-size: 0.85rem;">
-                                    {{ $submission->assignment?->title ?? '-' }}
+                                <div style="font-weight: 600; color: #1e293b; font-size: 0.85rem;" title="{{ $submission->assignment?->title ?? '-' }}">
+                                    {{ $submission->assignment?->short_title ?? '-' }}
                                 </div>
                             </td>
 
@@ -166,6 +178,10 @@
                                 @if ($hasGrade)
                                     <span class="badge" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 700;">
                                         Dinilai
+                                    </span>
+                                @elseif ($submission->is_late)
+                                    <span class="badge" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 700;">
+                                        Terlambat
                                     </span>
                                 @else
                                     <span class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 700;">

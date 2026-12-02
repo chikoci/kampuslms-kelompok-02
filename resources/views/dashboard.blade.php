@@ -1,4 +1,4 @@
-<x-layout title="Dashboard Akademik - KampusLMS">
+<x-layout :title="$role === 'mahasiswa' ? 'Dashboard Mahasiswa - KampusLMS' : 'Dashboard Akademik - KampusLMS'">
 
     @if ($role === 'admin')
         {{-- ======================================================== --}}
@@ -87,8 +87,8 @@
         {{-- 3. BARIS BAWAH: PENGGUNA TERBARU & MATA KULIAH TERBARU (2 KOLOM SEIMBANG) --}}
         <div class="admin-dashboard-grid">
             {{-- Kartu 1: Pengguna Terbaru --}}
-            <div class="card-modern mobile-collapsible-section">
-                <div class="card-header-row mobile-collapsible-header" onclick="toggleDashboardMobileSection(this)">
+            <div class="card-modern">
+                <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
@@ -98,15 +98,13 @@
                         </svg>
                         Pengguna Terbaru
                     </h3>
-                    <div style="display: flex; align-items: center; gap: 0.45rem;">
-                        <a href="{{ route('users.index') }}" class="card-header-link" onclick="event.stopPropagation()">Lihat Semua &rarr;</a>
-                        <span class="mobile-only-chevron" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
-                        </span>
-                    </div>
+                    <a href="{{ route('users.index') }}" class="card-header-link">Lihat Semua</a>
                 </div>
-                <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
+                <div class="dashboard-card-list">
                     @forelse ($recentUsers as $usr)
+                        @if ($loop->index === 5)
+                            <div class="dashboard-more-items" style="display: none;">
+                        @endif
                         <div class="course-card-compact" onclick="window.location='{{ route('users.show', $usr) }}'" style="margin-bottom: 0; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
                             <div style="flex: 1; min-width: 0; overflow: hidden;">
                                 <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
@@ -120,6 +118,13 @@
                                 </div>
                             </div>
                         </div>
+                        @if ($loop->last && $loop->count > 5)
+                            </div>
+                            <button type="button" class="dashboard-more-toggle" onclick="toggleDashboardMore(this)">
+                                <span data-label data-more-text="Lihat {{ $loop->count - 5 }} Lainnya">Lihat {{ $loop->count - 5 }} Lainnya</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                        @endif
                     @empty
                         <div class="empty-state-card" style="padding: 1.5rem 1rem;">
                             <p class="empty-state-text" style="margin-bottom: 0.65rem;">Belum ada pengguna yang terdaftar di sistem.</p>
@@ -130,8 +135,8 @@
             </div>
 
             {{-- Kartu 2: Mata Kuliah Terbaru --}}
-            <div class="card-modern mobile-collapsible-section">
-                <div class="card-header-row mobile-collapsible-header" onclick="toggleDashboardMobileSection(this)">
+            <div class="card-modern">
+                <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
@@ -140,15 +145,13 @@
                         </svg>
                         Mata Kuliah Terbaru
                     </h3>
-                    <div style="display: flex; align-items: center; gap: 0.45rem;">
-                        <a href="{{ route('courses.index') }}" class="card-header-link" onclick="event.stopPropagation()">Lihat Semua &rarr;</a>
-                        <span class="mobile-only-chevron" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
-                        </span>
-                    </div>
+                    <a href="{{ route('courses.index') }}" class="card-header-link">Lihat Semua</a>
                 </div>
-                <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
+                <div class="dashboard-card-list">
                     @forelse ($recentCourses as $c)
+                        @if ($loop->index === 5)
+                            <div class="dashboard-more-items" style="display: none;">
+                        @endif
                         <div class="course-card-compact" onclick="window.location='{{ route('courses.show', $c) }}'" style="margin-bottom: 0; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
                             <div style="flex: 1; min-width: 0; overflow: hidden;">
                                 <h4 class="course-compact-title" style="margin: 0 0 0.2rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $c->name }}</h4>
@@ -158,6 +161,13 @@
                                 </div>
                             </div>
                         </div>
+                        @if ($loop->last && $loop->count > 5)
+                            </div>
+                            <button type="button" class="dashboard-more-toggle" onclick="toggleDashboardMore(this)">
+                                <span data-label data-more-text="Lihat {{ $loop->count - 5 }} Lainnya">Lihat {{ $loop->count - 5 }} Lainnya</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                        @endif
                     @empty
                         <div class="empty-state-card" style="padding: 1.5rem 1rem;">
                             <p class="empty-state-text" style="margin-bottom: 0.65rem;">Belum ada mata kuliah yang dibuat.</p>
@@ -231,7 +241,7 @@
                             </svg>
                             Notifikasi
                         </h3>
-                        <a href="{{ route('notifications.index') }}" class="card-header-link">Lihat Semua &rarr;</a>
+                        <a href="{{ route('notifications.index') }}" class="card-header-link">Lihat Semua</a>
                     </div>
 
                     @php
@@ -273,8 +283,8 @@
 
         {{-- BAGIAN BAWAH DOSEN: MATA KULIAH ANDA & PENGUMPULAN BELUM DINILAI --}}
         <div class="dashboard-bottom-grid">
-            <div class="card-modern mobile-collapsible-section">
-                <div class="card-header-row mobile-collapsible-header" onclick="toggleDashboardMobileSection(this)">
+            <div class="card-modern">
+                <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
@@ -283,29 +293,34 @@
                         </svg>
                         Mata Kuliah Anda
                     </h3>
-                    <div style="display: flex; align-items: center; gap: 0.45rem;">
-                        <a href="{{ route('courses.index') }}" class="card-header-link" onclick="event.stopPropagation()">Lihat Semua &rarr;</a>
-                        <span class="mobile-only-chevron" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
-                        </span>
-                    </div>
+                    <a href="{{ route('courses.index') }}" class="card-header-link">Lihat Semua</a>
                 </div>
-                <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
+                <div class="dashboard-card-list">
                     @forelse ($myCourses as $course)
+                        @if ($loop->index === 5)
+                            <div class="dashboard-more-items" style="display: none;">
+                        @endif
                         <div class="course-card-compact" onclick="window.location='{{ route('courses.show', $course) }}'" style="margin-bottom: 0; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
                             <div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; overflow: hidden;">
                                 <h4 class="course-compact-title" style="margin: 0; font-size: 0.875rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $course->name }}</h4>
                                 <span class="badge-code-modern" style="font-size: 0.7rem; padding: 0.12rem 0.45rem; flex-shrink: 0;">[{{ $course->code }}]</span>
                             </div>
                         </div>
+                        @if ($loop->last && $loop->count > 5)
+                            </div>
+                            <button type="button" class="dashboard-more-toggle" onclick="toggleDashboardMore(this)">
+                                <span data-label data-more-text="Lihat {{ $loop->count - 5 }} Lainnya">Lihat {{ $loop->count - 5 }} Lainnya</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                        @endif
                     @empty
                         <p class="text-muted" style="text-align: center; padding: 1.5rem 0; margin: 0; font-size: 0.85rem;">Anda belum ditugaskan untuk mengampu mata kuliah.</p>
                     @endforelse
                 </div>
             </div>
 
-            <div class="card-modern mobile-collapsible-section" id="pengumpulan-belum-dinilai" style="scroll-margin-top: 110px;">
-                <div class="card-header-row mobile-collapsible-header" onclick="toggleDashboardMobileSection(this)">
+            <div class="card-modern" id="pengumpulan-belum-dinilai" style="scroll-margin-top: 110px;">
+                <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
@@ -315,33 +330,40 @@
                         </svg>
                         Pengumpulan Belum Dinilai
                     </h3>
-                    <span class="mobile-only-chevron" aria-hidden="true">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
-                    </span>
                 </div>
 
                 @php
-                    $pendingByCourse = $pendingSubmissions->groupBy(fn ($item) => $item->assignment?->course_id);
+                    $pendingByCourse = $pendingSubmissions
+                        ->groupBy(fn ($item) => $item->assignment?->course_id)
+                        ->filter(fn ($items) => (bool) $items->first()?->assignment?->course);
                 @endphp
 
-                <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
+                <div class="dashboard-card-list">
                     @forelse ($pendingByCourse as $cId => $courseSubmissions)
                         @php
                             $targetCourse = $courseSubmissions->first()?->assignment?->course;
                             $countPending = $courseSubmissions->count();
                         @endphp
-                        @if ($targetCourse)
-                            <div class="course-card-compact" onclick="window.location='{{ route('courses.submissions', $targetCourse) }}'" title="Lihat pengumpulan {{ $targetCourse->name }}" style="margin-bottom: 0; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
-                                <div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; overflow: hidden;">
-                                    <h4 class="course-compact-title" style="margin: 0; font-size: 0.875rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $targetCourse->name }}</h4>
-                                    <span class="badge-code-modern" style="font-size: 0.7rem; padding: 0.12rem 0.45rem; flex-shrink: 0;">({{ $targetCourse->code }})</span>
-                                </div>
-                                <div style="flex-shrink: 0;">
-                                    <span class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 6px; white-space: nowrap;">
-                                        {{ $countPending }} Mahasiswa
-                                    </span>
-                                </div>
+                        @if ($loop->index === 5)
+                            <div class="dashboard-more-items" style="display: none;">
+                        @endif
+                        <div class="course-card-compact" onclick="window.location='{{ route('courses.submissions', ['course' => $targetCourse, 'status' => 'ungraded']) }}'" title="Lihat pengumpulan belum dinilai {{ $targetCourse->name }}" style="margin-bottom: 0; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
+                            <div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; overflow: hidden;">
+                                <h4 class="course-compact-title" style="margin: 0; font-size: 0.875rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $targetCourse->name }}</h4>
+                                <span class="badge-code-modern" style="font-size: 0.7rem; padding: 0.12rem 0.45rem; flex-shrink: 0;">({{ $targetCourse->code }})</span>
                             </div>
+                            <div style="flex-shrink: 0;">
+                                <span class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 6px; white-space: nowrap;">
+                                    {{ $countPending }} Mahasiswa
+                                </span>
+                            </div>
+                        </div>
+                        @if ($loop->last && $loop->count > 5)
+                            </div>
+                            <button type="button" class="dashboard-more-toggle" onclick="toggleDashboardMore(this)">
+                                <span data-label data-more-text="Lihat {{ $loop->count - 5 }} Lainnya">Lihat {{ $loop->count - 5 }} Lainnya</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
                         @endif
                     @empty
                         <div style="text-align: center; padding: 1.5rem 1rem; border: 1px dashed #e2e8f0; border-radius: 10px; background: #f8fafc;">
@@ -365,17 +387,16 @@
             <div class="hero-welcome-card">
                 <div class="hero-welcome-left">
                     <div class="hero-welcome-text">
-                        <span class="badge badge-primary" style="margin-bottom: 0.5rem; display: inline-block; font-size: 0.75rem; font-weight: 700;">Dashboard Mahasiswa</span>
                         <h1 class="hero-welcome-title">Halo, {{ auth()->user()->name }}!</h1>
                         <p class="hero-welcome-subtitle">Selamat datang di Kampus LMS!</p>
                     </div>
 
                     {{-- 3 Kartu Metrik Ringkas Mahasiswa (Simple: Teks Label + Angka Total) --}}
                     <div class="hero-metric-row">
-                        {{-- Mata Kuliah yang Diikuti --}}
+                        {{-- Mata Kuliah Diikuti --}}
                         <a href="{{ route('courses.index') }}" class="hero-metric-item">
                             <div class="hero-metric-text">
-                                <span class="label">Mata Kuliah yang Diikuti</span>
+                                <span class="label">Mata Kuliah Diikuti</span>
                                 <span class="value">{{ $metrics['courses_count'] }}</span>
                             </div>
                         </a>
@@ -417,7 +438,7 @@
                             </svg>
                             Notifikasi
                         </h3>
-                        <a href="{{ route('notifications.index') }}" class="card-header-link">Lihat Semua &rarr;</a>
+                        <a href="{{ route('notifications.index') }}" class="card-header-link">Lihat Semua</a>
                     </div>
 
                     @php
@@ -472,8 +493,8 @@
         <div class="dashboard-bottom-grid">
             
             {{-- 1. MATAKULIAH ANDA --}}
-            <div class="card-modern mobile-collapsible-section">
-                <div class="card-header-row mobile-collapsible-header" onclick="toggleDashboardMobileSection(this)">
+            <div class="card-modern">
+                <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
@@ -482,22 +503,27 @@
                         </svg>
                         Mata Kuliah Anda
                     </h3>
-                    <div style="display: flex; align-items: center; gap: 0.45rem;">
-                        <a href="{{ route('courses.index') }}" class="card-header-link" onclick="event.stopPropagation()">Lihat Semua &rarr;</a>
-                        <span class="mobile-only-chevron" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
-                        </span>
-                    </div>
+                    <a href="{{ route('courses.index') }}" class="card-header-link">Lihat Semua</a>
                 </div>
 
-                <div class="mobile-collapsible-body" style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
+                <div class="dashboard-card-list">
                     @forelse ($enrolledCourses as $course)
+                        @if ($loop->index === 5)
+                            <div class="dashboard-more-items" style="display: none;">
+                        @endif
                         <div class="course-card-compact" onclick="window.location='{{ route('courses.show', $course) }}'" style="margin-bottom: 0; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
                             <div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; overflow: hidden;">
                                 <h4 class="course-compact-title" style="margin: 0; font-size: 0.875rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $course->name }}</h4>
                                 <span class="badge-code-modern" style="font-size: 0.7rem; padding: 0.12rem 0.45rem; flex-shrink: 0;">[{{ $course->code }}]</span>
                             </div>
                         </div>
+                        @if ($loop->last && $loop->count > 5)
+                            </div>
+                            <button type="button" class="dashboard-more-toggle" onclick="toggleDashboardMore(this)">
+                                <span data-label data-more-text="Lihat {{ $loop->count - 5 }} Lainnya">Lihat {{ $loop->count - 5 }} Lainnya</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                        @endif
                     @empty
                         <div class="empty-state-card" style="padding: 1.5rem 1rem;">
                             <p class="empty-state-text">Anda belum terdaftar pada mata kuliah apa pun.</p>
@@ -507,8 +533,8 @@
             </div>
 
             {{-- 2. TUGAS MENDATANG (LIST RINGKAS: JUDUL TUGAS UTAMA, KURSUS & KODE DI BAWAHNYA) --}}
-            <div class="card-modern mobile-collapsible-section" id="tugas-mendatang" style="scroll-margin-top: 110px;">
-                <div class="card-header-row mobile-collapsible-header" onclick="toggleDashboardMobileSection(this)">
+            <div class="card-modern" id="tugas-mendatang" style="scroll-margin-top: 110px;">
+                <div class="card-header-row">
                     <h3 class="card-header-title">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
@@ -518,18 +544,15 @@
                         </svg>
                         Tugas Mendatang
                     </h3>
-                    <div style="display: flex; align-items: center; gap: 0.45rem;">
-                        <a href="{{ route('courses.index') }}" class="card-header-link" onclick="event.stopPropagation()">Lihat Semua &rarr;</a>
-                        <span class="mobile-only-chevron" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"/></svg>
-                        </span>
-                    </div>
+                    <a href="{{ route('courses.index') }}" class="card-header-link">Lihat Semua</a>
                 </div>
 
-                <div class="mobile-collapsible-body" style="display: flex; flex-direction: column;">
                 @if ($upcomingAssignments->isNotEmpty())
-                    <div style="display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
+                    <div class="dashboard-card-list">
                         @foreach ($upcomingAssignments as $assignment)
+                            @if ($loop->index === 5)
+                                <div class="dashboard-more-items" style="display: none;">
+                            @endif
                             <div class="course-card-compact" onclick="window.location='{{ route('assignments.show', $assignment) }}'" style="margin-bottom: 0; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.75rem; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;">
                                 <div style="flex: 1; min-width: 0; overflow: hidden;">
                                     {{-- Nama Tugas Utama --}}
@@ -548,6 +571,13 @@
                                     {{ $assignment->due_at->translatedFormat('d M Y, H:i') }} WITA
                                 </span>
                             </div>
+                            @if ($loop->last && $loop->count > 5)
+                                </div>
+                                <button type="button" class="dashboard-more-toggle" onclick="toggleDashboardMore(this)">
+                                    <span data-label data-more-text="Lihat {{ $loop->count - 5 }} Lainnya">Lihat {{ $loop->count - 5 }} Lainnya</span>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </button>
+                            @endif
                         @endforeach
                     </div>
                 @else
@@ -557,7 +587,6 @@
                         <p class="empty-state-text" style="font-size: 0.825rem;">Tidak ada tugas mendatang saat ini. Kerja bagus!</p>
                     </div>
                 @endif
-                </div>
             </div>
 
         </div>
@@ -565,23 +594,17 @@
     @endif
 
     <script>
-        function toggleDashboardMobileSection(headerEl) {
-            if (window.innerWidth > 768) return;
-            const section = headerEl.closest('.mobile-collapsible-section');
-            if (!section) return;
-            section.classList.toggle('is-open');
+        function toggleDashboardMore(btn) {
+            const extraBox = btn.previousElementSibling;
+            if (!extraBox) return;
+            const isHidden = extraBox.style.display === 'none' || !extraBox.style.display;
+            extraBox.style.display = isHidden ? 'flex' : 'none';
+            btn.classList.toggle('is-open', isHidden);
+            const labelEl = btn.querySelector('[data-label]');
+            if (labelEl) {
+                labelEl.textContent = isHidden ? 'Sembunyikan' : (labelEl.dataset.moreText || 'Lihat Lainnya');
+            }
         }
-
-        // Jika pengguna di mobile klik kartu metrik yang menuju anchor (#tugas-mendatang / #pengumpulan-belum-dinilai), otomatis buka dropdown-nya
-        document.querySelectorAll('a.hero-metric-item[href^="#"]').forEach(function (link) {
-            link.addEventListener('click', function () {
-                const targetId = this.getAttribute('href').slice(1);
-                const target = document.getElementById(targetId);
-                if (target && target.classList.contains('mobile-collapsible-section')) {
-                    target.classList.add('is-open');
-                }
-            });
-        });
     </script>
 
 </x-layout>

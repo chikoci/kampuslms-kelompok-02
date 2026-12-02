@@ -102,4 +102,20 @@ class Assignment extends Model
     {
         return $this->hasOne(Rubric::class);
     }
+
+    /**
+     * Judul ringkas tugas untuk daftar padat (contoh: "Tugas 1: ... " -> "Tugas 1").
+     */
+    public function getShortTitleAttribute(): string
+    {
+        $title = trim((string) $this->title);
+        if (str_contains($title, ':')) {
+            return trim(explode(':', $title, 2)[0]);
+        }
+        if (str_contains($title, ' - ')) {
+            return trim(explode(' - ', $title, 2)[0]);
+        }
+
+        return $title;
+    }
 }

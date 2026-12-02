@@ -54,13 +54,13 @@
 
         {{-- Berkas Lampiran atau Tautan Eksternal --}}
         @if($material->original_name || $material->file_path)
-            <div style="padding: 1.5rem; background: #eff6ff; border-radius: 18px; border: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <strong style="color: #1e40af; font-size: 1rem; display: block; margin-bottom: 0.25rem;">Berkas Materi Unduhan</strong>
-                    <p style="color: #3b82f6; font-size: 0.85rem; margin: 0;">{{ $material->original_name ?? 'Berkas Perkuliahan' }}</p>
+            <div class="material-attachment-card">
+                <div class="material-attachment-info">
+                    <strong class="material-attachment-title">Berkas Materi Unduhan</strong>
+                    <p class="material-attachment-meta">{{ $material->original_name ?? 'Berkas Perkuliahan' }}</p>
                 </div>
-                <a href="{{ route('materials.download', $material) }}" class="filter-btn-primary" style="text-decoration: none;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <a href="{{ route('materials.download', $material) }}" class="filter-btn-primary material-attachment-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                         <polyline points="7 10 12 15 17 10"/>
                         <line x1="12" y1="15" x2="12" y2="3"/>
@@ -69,17 +69,17 @@
                 </a>
             </div>
         @elseif($material->type === 'link' && $material->external_url)
-            <div style="padding: 1.5rem; background: #eff6ff; border-radius: 18px; border: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <strong style="color: #1e40af; font-size: 1rem; display: block; margin-bottom: 0.25rem;">Tautan Eksternal Perkuliahan</strong>
-                    <p style="color: #3b82f6; font-size: 0.85rem; margin: 0;">{{ $material->external_url }}</p>
+            <div class="material-attachment-card">
+                <div class="material-attachment-info">
+                    <strong class="material-attachment-title">Tautan Eksternal Perkuliahan</strong>
+                    <p class="material-attachment-meta">{{ $material->external_url }}</p>
                 </div>
-                <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" class="filter-btn-primary" style="text-decoration: none;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" class="filter-btn-primary material-attachment-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                     </svg>
-                    Buka Tautan &rarr;
+                    Buka Tautan
                 </a>
             </div>
         @endif
