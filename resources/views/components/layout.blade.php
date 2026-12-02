@@ -24,6 +24,36 @@
 </head>
 <body class="lms-modern">
 
+@php
+    $flashToasts = [];
+    foreach ([
+        'success' => ['type' => 'success', 'icon' => '&#10003;'],
+        'info' => ['type' => 'info', 'icon' => '&#8505;'],
+        'warning' => ['type' => 'warning', 'icon' => '&#9888;'],
+        'error' => ['type' => 'danger', 'icon' => '&#9888;'],
+    ] as $flashKey => $flashMeta) {
+        if (session($flashKey)) {
+            $flashToasts[] = [
+                'type' => $flashMeta['type'],
+                'icon' => $flashMeta['icon'],
+                'message' => session($flashKey),
+            ];
+        }
+    }
+@endphp
+
+@if (!empty($flashToasts))
+    <div class="flash-toast-stack" id="flashToastStack" role="status" aria-live="polite">
+        @foreach ($flashToasts as $toast)
+            <div class="flash-toast flash-toast-{{ $toast['type'] }}" data-flash-toast>
+                <span class="flash-toast-icon" aria-hidden="true">{!! $toast['icon'] !!}</span>
+                <span class="flash-toast-msg">{{ $toast['message'] }}</span>
+                <button type="button" class="flash-toast-close" aria-label="Tutup notifikasi" onclick="dismissFlashToast(this.closest('[data-flash-toast]'))">&times;</button>
+            </div>
+        @endforeach
+    </div>
+@endif
+
 @auth
     <div class="app-shell">
         {{-- BACKDROP OVERLAY UNTUK MOBILE DRAWER --}}
@@ -211,43 +241,17 @@
                 @endif
             </div>
 
-            {{-- Flash Messages Seragam (Sukses, Info, Peringatan, Galat) --}}
-            @if (session('success'))
-                <div class="alert alert-success" style="border-radius: 14px; margin-bottom: 1.25rem; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
-                    <span style="font-weight: 700; font-size: 1.05rem;">&#10003;</span>
-                    <div>{{ session('success') }}</div>
-                </div>
-            @endif
-
-            @if (session('info'))
-                <div class="alert alert-info" style="border-radius: 14px; margin-bottom: 1.25rem; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
-                    <span style="font-weight: 700; font-size: 1.05rem;">&#8505;</span>
-                    <div>{{ session('info') }}</div>
-                </div>
-            @endif
-
-            @if (session('warning'))
-                <div class="alert alert-warning" style="border-radius: 14px; margin-bottom: 1.25rem; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
-                    <span style="font-weight: 700; font-size: 1.05rem;">&#9888;</span>
-                    <div>{{ session('warning') }}</div>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-danger" style="border-radius: 14px; margin-bottom: 1.25rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
-                    <span style="font-weight: 700; font-size: 1.05rem;">&#9888;</span>
-                    <div>{{ session('error') }}</div>
-                </div>
-            @endif
-
             @if (isset($errors) && $errors->any())
-                <div class="alert alert-danger" style="border-radius: 16px; margin-bottom: 1.5rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 1rem 1.25rem;">
-                    <p style="font-weight: 700; margin-bottom: 0.35rem;">Terjadi kesalahan pengisian formulir:</p>
-                    <ul style="padding-left: 1.25rem; margin: 0;">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="alert alert-danger flash-form-errors">
+                    <div class="flash-form-errors-body">
+                        <p class="flash-form-errors-title">Terjadi kesalahan pengisian formulir:</p>
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <button type="button" class="flash-toast-close" aria-label="Tutup pesan kesalahan" onclick="this.parentElement.remove()">&times;</button>
                 </div>
             @endif
 
@@ -261,27 +265,6 @@
     {{-- Tampilan Tamu (Login, Register, Forgot Password, dll) --}}
     <div class="guest-layout-wrapper">
         <div style="width: 100%; max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
-            @if (session('success'))
-                <div class="alert alert-success" style="border-radius: 14px; margin-bottom: 1.25rem; width: 100%; max-width: 980px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
-                    <span style="font-weight: 700; font-size: 1.05rem;">&#10003;</span>
-                    <div>{{ session('success') }}</div>
-                </div>
-            @endif
-
-            @if (session('info'))
-                <div class="alert alert-info" style="border-radius: 14px; margin-bottom: 1.25rem; width: 100%; max-width: 980px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
-                    <span style="font-weight: 700; font-size: 1.05rem;">&#8505;</span>
-                    <div>{{ session('info') }}</div>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-danger" style="border-radius: 14px; margin-bottom: 1.25rem; width: 100%; max-width: 980px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem;">
-                    <span style="font-weight: 700; font-size: 1.05rem;">&#9888;</span>
-                    <div>{{ session('error') }}</div>
-                </div>
-            @endif
-
             {{ $slot }}
         </div>
     </div>
@@ -372,6 +355,38 @@
     });
 </script>
 @endauth
+
+<script>
+    function dismissFlashToast(el) {
+        if (!el || el.classList.contains('is-hiding')) return;
+        el.classList.add('is-hiding');
+        setTimeout(function () {
+            if (el.parentElement) el.remove();
+            const stack = document.getElementById('flashToastStack');
+            if (stack && stack.children.length === 0) {
+                stack.remove();
+            }
+        }, 220);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-flash-toast]').forEach(function (toast, index) {
+            let timer = setTimeout(function () {
+                dismissFlashToast(toast);
+            }, 3800 + index * 450);
+
+            toast.addEventListener('mouseenter', function () {
+                clearTimeout(timer);
+            });
+
+            toast.addEventListener('mouseleave', function () {
+                timer = setTimeout(function () {
+                    dismissFlashToast(toast);
+                }, 2000);
+            });
+        });
+    });
+</script>
 
 </body>
 </html>
