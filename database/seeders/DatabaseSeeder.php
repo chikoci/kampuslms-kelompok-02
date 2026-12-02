@@ -17,6 +17,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Cegah duplikasi data apabila seeder dijalankan ulang pada database yang sudah terisi data akademik
+        if (Course::exists() || Material::exists() || Assignment::exists() || Submission::exists()) {
+            $this->command?->info('Data akademik KampusLMS sudah tersedia; DatabaseSeeder dilewati untuk mencegah duplikasi.');
+
+            return;
+        }
+
         // 1. Jalankan seeder akun demo wajib
         $this->call(DemoAccountSeeder::class);
 
@@ -24,13 +31,25 @@ class DatabaseSeeder extends Seeder
         $demoLecturer = User::where('email', 'dosen@kampuslms.test')->first();
         $demoStudent = User::where('email', 'mahasiswa@kampuslms.test')->first();
 
-        // 2. Buat dosen tambahan (total 3 dosen)
-        $otherLecturers = User::factory(2)->lecturer()->create();
-        $lecturers = collect([$demoLecturer])->merge($otherLecturers);
+        // 2. Pastikan total 3 dosen tersedia tanpa menggandakan akun yang sudah ada
+        $existingLecturers = User::where('role', 'dosen')
+            ->where('id', '!=', $demoLecturer->id)
+            ->get();
+        $missingLecturersCount = max(0, 2 - $existingLecturers->count());
+        $otherLecturers = $missingLecturersCount > 0
+            ? $existingLecturers->merge(User::factory($missingLecturersCount)->lecturer()->create())
+            : $existingLecturers;
+        $lecturers = collect([$demoLecturer])->merge($otherLecturers)->values();
 
-        // 3. Buat mahasiswa tambahan (total 30 mahasiswa)
-        $otherStudents = User::factory(29)->student()->create();
-        $students = collect([$demoStudent])->merge($otherStudents);
+        // 3. Pastikan total 30 mahasiswa tersedia tanpa menggandakan akun yang sudah ada
+        $existingStudents = User::where('role', 'mahasiswa')
+            ->where('id', '!=', $demoStudent->id)
+            ->get();
+        $missingStudentsCount = max(0, 29 - $existingStudents->count());
+        $otherStudents = $missingStudentsCount > 0
+            ? $existingStudents->merge(User::factory($missingStudentsCount)->student()->create())
+            : $existingStudents;
+        $students = collect([$demoStudent])->merge($otherStudents)->values();
 
         // 4. Buat 5 mata kuliah aktif
         $coursesData = [
