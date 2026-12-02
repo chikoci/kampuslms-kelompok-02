@@ -13,10 +13,11 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Notifications\NewAssignmentNotification;
 use App\Notifications\SubmissionGradedNotification;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class NotificationQueueTest extends TestCase
@@ -24,9 +25,13 @@ class NotificationQueueTest extends TestCase
     use RefreshDatabase;
 
     private User $dosen;
+
     private User $student1;
+
     private User $student2;
+
     private User $unregisteredStudent;
+
     private Course $course;
 
     protected function setUp(): void
@@ -51,7 +56,7 @@ class NotificationQueueTest extends TestCase
 
         $this->course = Course::factory()->create([
             'lecturer_id' => $this->dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         // Daftarkan student 1 dan 2 ke kelas
@@ -66,12 +71,12 @@ class NotificationQueueTest extends TestCase
         Event::fake([AssignmentPublished::class]);
 
         $this->actingAs($this->dosen)->post(route('courses.assignments.store', $this->course), [
-            'title'        => 'Tugas Queue Asinkron',
+            'title' => 'Tugas Queue Asinkron',
             'instructions' => 'Kerjakan modul queue',
-            'due_at'       => now()->addDays(7)->toDateTimeString(),
-            'max_score'    => 100,
-            'allow_late'   => false,
-            'status'       => 'published',
+            'due_at' => now()->addDays(7)->toDateTimeString(),
+            'max_score' => 100,
+            'allow_late' => false,
+            'status' => 'published',
         ]);
 
         Event::assertDispatched(AssignmentPublished::class, function ($event) {
@@ -87,14 +92,14 @@ class NotificationQueueTest extends TestCase
         Notification::fake();
 
         $assignment = Assignment::factory()->create([
-            'course_id'   => $this->course->id,
-            'created_by'  => $this->dosen->id,
-            'title'       => 'Tugas Queue 1',
-            'status'      => 'published',
+            'course_id' => $this->course->id,
+            'created_by' => $this->dosen->id,
+            'title' => 'Tugas Queue 1',
+            'status' => 'published',
         ]);
 
-        $listener = new SendAssignmentNotification();
-        $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class, $listener);
+        $listener = new SendAssignmentNotification;
+        $this->assertInstanceOf(ShouldQueue::class, $listener);
         $this->assertEquals(3, $listener->tries);
         $this->assertEquals(10, $listener->backoff);
 
@@ -125,10 +130,10 @@ class NotificationQueueTest extends TestCase
         Notification::fake();
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'title'      => 'Tugas Dibatalkan',
-            'status'     => 'published',
+            'title' => 'Tugas Dibatalkan',
+            'status' => 'published',
         ]);
 
         $event = new AssignmentPublished($assignment);
@@ -136,14 +141,14 @@ class NotificationQueueTest extends TestCase
         // Simulasikan dosen mengubah status tugas kembali menjadi draft sebelum worker memproses antrean
         $assignment->update(['status' => 'draft']);
 
-        (new SendAssignmentNotification())->handle($event);
+        (new SendAssignmentNotification)->handle($event);
 
         Notification::assertNothingSent();
 
         // Simulasikan tugas dihapus sebelum worker memproses antrean
         $assignment->delete();
 
-        (new SendAssignmentNotification())->handle($event);
+        (new SendAssignmentNotification)->handle($event);
 
         Notification::assertNothingSent();
     }
@@ -154,9 +159,9 @@ class NotificationQueueTest extends TestCase
     public function test_new_assignment_notification_payload_is_safe(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'title'      => 'Tugas Keamanan Payload',
+            'title' => 'Tugas Keamanan Payload',
         ]);
 
         $notification = new NewAssignmentNotification($assignment);
@@ -178,30 +183,30 @@ class NotificationQueueTest extends TestCase
         Notification::fake();
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
         ]);
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
         ]);
 
         // Dosen memberi nilai
         $this->actingAs($this->dosen)->post(route('submissions.grades.store', $submission), [
-            'score'    => 92.5,
+            'score' => 92.5,
             'feedback' => 'Penjelasan alur queue sangat baik.',
         ]);
 
         $this->assertDatabaseHas('grades', [
             'submission_id' => $submission->id,
-            'score'         => 92.5,
-            'graded_by'     => $this->dosen->id,
+            'score' => 92.5,
+            'graded_by' => $this->dosen->id,
         ]);
 
         // Jalankan listener secara eksplisit
-        $listener = new SendGradeNotification();
-        $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class, $listener);
+        $listener = new SendGradeNotification;
+        $this->assertInstanceOf(ShouldQueue::class, $listener);
         $this->assertEquals(3, $listener->tries);
         $this->assertEquals(10, $listener->backoff);
 
@@ -227,7 +232,7 @@ class NotificationQueueTest extends TestCase
      */
     public function test_send_grade_notification_failed_handler_logs_submission_id(): void
     {
-        \Illuminate\Support\Facades\Log::shouldReceive('error')
+        Log::shouldReceive('error')
             ->once()
             ->withArgs(function (string $message, array $context) {
                 return str_contains($message, 'SendGradeNotification')
@@ -237,16 +242,16 @@ class NotificationQueueTest extends TestCase
             });
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
         ]);
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
         ]);
 
-        $listener = new SendGradeNotification();
+        $listener = new SendGradeNotification;
         $listener->failed(new SubmissionGraded($submission), new \RuntimeException('Simulasi kegagalan worker'));
     }
 
@@ -256,7 +261,7 @@ class NotificationQueueTest extends TestCase
     public function test_unread_count_json_endpoint_for_navbar_polling(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
         ]);
 
@@ -276,7 +281,7 @@ class NotificationQueueTest extends TestCase
     public function test_student_can_view_and_mark_own_notification_as_read(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
         ]);
 
@@ -304,7 +309,7 @@ class NotificationQueueTest extends TestCase
     public function test_anti_idor_student_cannot_mark_other_student_notification(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
         ]);
 
@@ -326,7 +331,7 @@ class NotificationQueueTest extends TestCase
     public function test_course_grades_matrix_access_authorization(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
         ]);
 
@@ -347,21 +352,21 @@ class NotificationQueueTest extends TestCase
     public function test_student_can_view_own_grades_transcript(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'status'     => 'published',
+            'status' => 'published',
         ]);
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
         ]);
 
         Grade::factory()->create([
             'submission_id' => $submission->id,
-            'score'         => 88.0,
-            'feedback'      => 'Sangat memuaskan.',
-            'graded_by'     => $this->dosen->id,
+            'score' => 88.0,
+            'feedback' => 'Sangat memuaskan.',
+            'graded_by' => $this->dosen->id,
         ]);
 
         $response = $this->actingAs($this->student1)->get(route('grades.student'));
@@ -383,20 +388,20 @@ class NotificationQueueTest extends TestCase
     public function test_course_grades_supports_pagination_and_zero_score(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'status'     => 'published',
+            'status' => 'published',
         ]);
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
         ]);
 
         Grade::factory()->create([
             'submission_id' => $submission->id,
-            'score'         => 0.0,
-            'graded_by'     => $this->dosen->id,
+            'score' => 0.0,
+            'graded_by' => $this->dosen->id,
         ]);
 
         $response = $this->actingAs($this->dosen)->get(route('courses.grades', ['course' => $this->course, 'per_page' => 25]));
@@ -405,5 +410,41 @@ class NotificationQueueTest extends TestCase
             ->assertSee('0.0')
             ->assertViewHas('matrix')
             ->assertViewHas('perPage', 25);
+    }
+
+    /**
+     * Uji 11: Rumus rata-rata matriks dosen selaras dengan nilai akhir berbobot max_score di transkrip mahasiswa.
+     */
+    public function test_course_grades_average_matches_weighted_max_score_percentage(): void
+    {
+        $a1 = Assignment::factory()->create([
+            'course_id' => $this->course->id,
+            'created_by' => $this->dosen->id,
+            'max_score' => 50,
+            'status' => 'published',
+        ]);
+        $a2 = Assignment::factory()->create([
+            'course_id' => $this->course->id,
+            'created_by' => $this->dosen->id,
+            'max_score' => 100,
+            'status' => 'closed',
+        ]);
+
+        $sub1 = Submission::factory()->create(['assignment_id' => $a1->id, 'user_id' => $this->student1->id]);
+        $sub2 = Submission::factory()->create(['assignment_id' => $a2->id, 'user_id' => $this->student1->id]);
+
+        // Nilai 45/50 (90%) + 90/100 (90%) -> nilai akhir berbobot harus 90.0 (bukan (45+90)/2 = 67.5)
+        Grade::factory()->create(['submission_id' => $sub1->id, 'score' => 45.0, 'graded_by' => $this->dosen->id]);
+        Grade::factory()->create(['submission_id' => $sub2->id, 'score' => 90.0, 'graded_by' => $this->dosen->id]);
+
+        $dosenRes = $this->actingAs($this->dosen)->get(route('courses.grades', $this->course));
+        $dosenRes->assertStatus(200);
+        $matrix = $dosenRes->viewData('matrix');
+        $row = $matrix->firstWhere('student.id', $this->student1->id);
+        $this->assertEquals('90.0', $row->average);
+
+        // Mahasiswa juga harus dapat melihat tugas berstatus closed sekaligus Nilai Akhir 90.0 di transkrip
+        $mhsRes = $this->actingAs($this->student1)->get(route('grades.student'));
+        $mhsRes->assertStatus(200)->assertSee('90.0');
     }
 }

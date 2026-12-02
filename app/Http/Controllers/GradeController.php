@@ -37,16 +37,17 @@ class GradeController extends Controller
             ->whereIn('user_id', $students->pluck('id'))
             ->with('grade')
             ->get()
-            ->groupBy(fn ($submission) => $submission->user_id . '_' . $submission->assignment_id);
+            ->groupBy(fn ($submission) => $submission->user_id.'_'.$submission->assignment_id);
 
-        // Siapkan matriks nilai & rata-rata di controller agar View tetap bersih (MVC)
+        // Siapkan matriks nilai & nilai akhir persentase berbobot nilai maksimal (selaras dengan transkrip mahasiswa)
         $matrix = $students->getCollection()->map(function ($student) use ($assignments, $submissions) {
             $cells = [];
-            $totalScore = 0.0;
+            $totalAchievedScore = 0.0;
+            $totalMaxPossibleScore = 0.0;
             $gradedCount = 0;
 
             foreach ($assignments as $assignment) {
-                $sub = $submissions->get($student->id . '_' . $assignment->id)?->first();
+                $sub = $submissions->get($student->id.'_'.$assignment->id)?->first();
                 $grade = $sub?->grade;
                 $hasGrade = $grade !== null;
 
@@ -55,13 +56,17 @@ class GradeController extends Controller
 
                 if ($hasGrade) {
                     $score = (float) $grade->score;
-                    $totalScore += $score;
+                    $maxScore = (float) ($assignment->max_score ?? 100);
+                    $percentage = $maxScore > 0 ? ($score / $maxScore) * 100 : 0.0;
+
+                    $totalAchievedScore += $score;
+                    $totalMaxPossibleScore += $maxScore;
                     $gradedCount++;
 
-                    if ($score >= 80) {
+                    if ($percentage >= 80) {
                         $badgeBg = '#dcfce7';
                         $badgeColor = '#166534';
-                    } elseif ($score >= 60) {
+                    } elseif ($percentage >= 60) {
                         $badgeBg = '#fef9c3';
                         $badgeColor = '#854d0e';
                     } else {
@@ -71,18 +76,20 @@ class GradeController extends Controller
                 }
 
                 $cells[$assignment->id] = (object) [
-                    'submission'      => $sub,
-                    'has_grade'       => $hasGrade,
+                    'submission' => $sub,
+                    'has_grade' => $hasGrade,
                     'formatted_score' => $hasGrade ? number_format((float) $grade->score, 1) : null,
-                    'badge_bg'        => $badgeBg,
-                    'badge_color'     => $badgeColor,
+                    'badge_bg' => $badgeBg,
+                    'badge_color' => $badgeColor,
                 ];
             }
 
             return (object) [
                 'student' => $student,
-                'cells'   => $cells,
-                'average' => $gradedCount > 0 ? number_format($totalScore / $gradedCount, 1) : null,
+                'cells' => $cells,
+                'average' => ($gradedCount > 0 && $totalMaxPossibleScore > 0)
+                    ? number_format(($totalAchievedScore / $totalMaxPossibleScore) * 100, 1)
+                    : null,
             ];
         });
 
