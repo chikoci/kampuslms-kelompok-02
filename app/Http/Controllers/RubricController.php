@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Assignment;
 use App\Models\Rubric;
-use App\Models\RubricAssessment;
 use App\Models\RubricCriterion;
 use App\Models\RubricLevel;
 use Illuminate\Http\RedirectResponse;
@@ -31,15 +30,15 @@ class RubricController extends Controller
         if ($rubric) {
             $initialCriteria = $rubric->criteria->map(function ($c) {
                 return [
-                    'id'          => $c->id,
-                    'title'       => $c->title,
+                    'id' => $c->id,
+                    'title' => $c->title,
                     'description' => $c->description,
-                    'weight'      => (float) $c->weight,
-                    'levels'      => $c->levels->map(function ($l) {
+                    'weight' => (float) $c->weight,
+                    'levels' => $c->levels->map(function ($l) {
                         return [
-                            'id'               => $l->id,
-                            'title'            => $l->title,
-                            'description'      => $l->description,
+                            'id' => $l->id,
+                            'title' => $l->title,
+                            'description' => $l->description,
                             'score_percentage' => (float) $l->score_percentage,
                         ];
                     })->values()->all(),
@@ -50,10 +49,10 @@ class RubricController extends Controller
         if (! $initialCriteria) {
             $initialCriteria = [
                 [
-                    'title'       => 'Kualitas & Kebenaran Fungsional',
+                    'title' => 'Kualitas & Kebenaran Fungsional',
                     'description' => 'Aplikasi bekerja sesuai instruksi, bebas error, validasi lengkap.',
-                    'weight'      => 50,
-                    'levels'      => [
+                    'weight' => 50,
+                    'levels' => [
                         ['title' => 'Sangat Baik', 'description' => 'Seluruh fitur bekerja sempurna dan bebas celah', 'score_percentage' => 100],
                         ['title' => 'Baik', 'description' => 'Fitur utama bekerja, terdapat kendala kecil', 'score_percentage' => 80],
                         ['title' => 'Cukup', 'description' => 'Fitur sebagian jalan, ada bug mendasar', 'score_percentage' => 60],
@@ -61,10 +60,10 @@ class RubricController extends Controller
                     ],
                 ],
                 [
-                    'title'       => 'Struktur Kode & Dokumentasi',
+                    'title' => 'Struktur Kode & Dokumentasi',
                     'description' => 'Kerapian arsitektur, pemisahan MVC, penulisan catatan penjelasan.',
-                    'weight'      => 50,
-                    'levels'      => [
+                    'weight' => 50,
+                    'levels' => [
                         ['title' => 'Sangat Baik', 'description' => 'Struktur MVC bersih, dokumentasi lengkap', 'score_percentage' => 100],
                         ['title' => 'Baik', 'description' => 'Struktur rapi, dokumentasi memadai', 'score_percentage' => 80],
                         ['title' => 'Cukup', 'description' => 'Struktur kurang rapi, dokumentasi minim', 'score_percentage' => 60],
@@ -91,18 +90,18 @@ class RubricController extends Controller
         }
 
         $validated = $request->validate([
-            'title'                               => ['required', 'string', 'max:255'],
-            'description'                         => ['nullable', 'string', 'max:1000'],
-            'criteria'                            => ['required', 'array', 'min:1'],
-            'criteria.*.id'                       => ['nullable', 'integer'],
-            'criteria.*.title'                    => ['required', 'string', 'max:255'],
-            'criteria.*.description'              => ['nullable', 'string', 'max:500'],
-            'criteria.*.weight'                   => ['required', 'numeric', 'min:0.01', 'max:100'],
-            'criteria.*.levels'                   => ['required', 'array', 'min:1'],
-            'criteria.*.levels.*.id'              => ['nullable', 'integer'],
-            'criteria.*.levels.*.title'           => ['required', 'string', 'max:255'],
-            'criteria.*.levels.*.description'     => ['nullable', 'string', 'max:500'],
-            'criteria.*.levels.*.score_percentage'=> ['required', 'numeric', 'min:0', 'max:100'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'criteria' => ['required', 'array', 'min:1'],
+            'criteria.*.id' => ['nullable', 'integer'],
+            'criteria.*.title' => ['required', 'string', 'max:255'],
+            'criteria.*.description' => ['nullable', 'string', 'max:500'],
+            'criteria.*.weight' => ['required', 'numeric', 'min:0.01', 'max:100'],
+            'criteria.*.levels' => ['required', 'array', 'min:1'],
+            'criteria.*.levels.*.id' => ['nullable', 'integer'],
+            'criteria.*.levels.*.title' => ['required', 'string', 'max:255'],
+            'criteria.*.levels.*.description' => ['nullable', 'string', 'max:500'],
+            'criteria.*.levels.*.score_percentage' => ['required', 'numeric', 'min:0', 'max:100'],
         ], [
             'criteria.required' => 'Rubrik harus memiliki minimal 1 kriteria penilaian.',
             'criteria.*.title.required' => 'Judul kriteria wajib diisi.',
@@ -125,7 +124,7 @@ class RubricController extends Controller
             $rubric = $assignment->rubric()->updateOrCreate(
                 ['assignment_id' => $assignment->id],
                 [
-                    'title'       => $validated['title'],
+                    'title' => $validated['title'],
                     'description' => $validated['description'] ?? null,
                 ]
             );
@@ -134,18 +133,22 @@ class RubricController extends Controller
             $updatedCriteriaIds = [];
 
             foreach ($validated['criteria'] as $cIndex => $cData) {
-                $criterionId = $cData['id'] ?? null;
+                $rawCriterionId = $cData['id'] ?? null;
+                $safeCriterionId = ($rawCriterionId !== null && in_array((int) $rawCriterionId, $existingCriteriaIds, true))
+                    ? (int) $rawCriterionId
+                    : null;
+
+                $criterionValues = [
+                    'title' => $cData['title'],
+                    'description' => $cData['description'] ?? null,
+                    'weight' => $cData['weight'],
+                    'order' => $cIndex,
+                ];
 
                 /** @var RubricCriterion $criterion */
-                $criterion = $rubric->criteria()->updateOrCreate(
-                    ['id' => $criterionId],
-                    [
-                        'title'       => $cData['title'],
-                        'description' => $cData['description'] ?? null,
-                        'weight'      => $cData['weight'],
-                        'order'       => $cIndex,
-                    ]
-                );
+                $criterion = $safeCriterionId
+                    ? $rubric->criteria()->updateOrCreate(['id' => $safeCriterionId], $criterionValues)
+                    : $rubric->criteria()->create($criterionValues);
 
                 $updatedCriteriaIds[] = $criterion->id;
 
@@ -154,18 +157,22 @@ class RubricController extends Controller
                 $updatedLevelIds = [];
 
                 foreach ($cData['levels'] as $lIndex => $lData) {
-                    $levelId = $lData['id'] ?? null;
+                    $rawLevelId = $lData['id'] ?? null;
+                    $safeLevelId = ($rawLevelId !== null && in_array((int) $rawLevelId, $existingLevelIds, true))
+                        ? (int) $rawLevelId
+                        : null;
+
+                    $levelValues = [
+                        'title' => $lData['title'],
+                        'description' => $lData['description'] ?? null,
+                        'score_percentage' => $lData['score_percentage'],
+                        'order' => $lIndex,
+                    ];
 
                     /** @var RubricLevel $level */
-                    $level = $criterion->levels()->updateOrCreate(
-                        ['id' => $levelId],
-                        [
-                            'title'            => $lData['title'],
-                            'description'      => $lData['description'] ?? null,
-                            'score_percentage' => $lData['score_percentage'],
-                            'order'            => $lIndex,
-                        ]
-                    );
+                    $level = $safeLevelId
+                        ? $criterion->levels()->updateOrCreate(['id' => $safeLevelId], $levelValues)
+                        : $criterion->levels()->create($levelValues);
 
                     $updatedLevelIds[] = $level->id;
                 }
@@ -211,4 +218,3 @@ class RubricController extends Controller
             ->with('success', 'Rubrik penilaian berhasil dihapus.');
     }
 }
-
