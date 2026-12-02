@@ -11,13 +11,13 @@
 
     <div class="card-modern rubric-manage-card">
         {{-- Header Halaman --}}
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; gap: 1rem;">
+        <div class="rubric-manage-header">
             <div>
-                <h1 style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin: 0 0 0.35rem 0; letter-spacing: -0.02em;">
+                <h1 class="rubric-manage-title">
                     Rubrik Penilaian Bertingkat
                 </h1>
-                <p style="color: #64748b; font-size: 0.875rem; margin: 0;">
-                    Tugas: <strong>{{ $assignment->title }}</strong> &bull; Nilai Maksimal: <strong style="color: #2563eb;">{{ $assignment->max_score }}</strong> poin
+                <p class="rubric-manage-subtitle">
+                    Tugas: <strong>{{ $assignment->title }}</strong> &bull; Nilai Maks: <strong style="color: #2563eb;">{{ $assignment->max_score }}</strong>
                 </p>
             </div>
 
@@ -25,8 +25,8 @@
                 <form action="{{ route('assignments.rubric.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus rubrik ini?');" style="margin: 0;">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-icon-action delete" title="Hapus Rubrik" style="width: 36px; height: 36px; border-radius: 10px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="submit" class="btn-icon-action delete" title="Hapus Rubrik">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 6h18"/>
                             <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                             <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
@@ -37,20 +37,20 @@
         </div>
 
         @if($isAssessed)
-            <div style="padding: 1rem 1.25rem; background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; margin-bottom: 1.5rem; font-size: 0.875rem; color: #b45309; display: flex; align-items: center; gap: 0.65rem;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+            <div class="rubric-warning-alert">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
                     <line x1="12" y1="9" x2="12" y2="13"/>
                     <line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
-                <div><strong>Perhatian:</strong> Rubrik ini sudah digunakan untuk menilai satu atau lebih pengumpulan mahasiswa. Mengubah kriteria atau bobot dapat memengaruhi konsistensi nilai.</div>
+                <div><strong>Perhatian:</strong> Rubrik ini sudah dipakai menilai pengumpulan mahasiswa.</div>
             </div>
         @endif
 
         @if($errors->any())
-            <div style="padding: 1rem 1.25rem; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 12px; margin-bottom: 1.5rem;">
-                <p style="color: #dc2626; font-weight: 700; margin: 0 0 0.5rem 0; font-size: 0.9rem;">Terdapat kendala pada form rubrik:</p>
-                <ul style="margin: 0; padding-left: 1.25rem; color: #b91c1c; font-size: 0.85rem;">
+            <div class="rubric-error-alert">
+                <p style="color: #dc2626; font-weight: 700; margin: 0 0 0.35rem 0; font-size: 0.85rem;">Terdapat kendala pada form rubrik:</p>
+                <ul style="margin: 0; padding-left: 1.15rem; color: #b91c1c; font-size: 0.8rem;">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -62,30 +62,30 @@
             @csrf
 
             {{-- 1. Informasi Umum Rubrik --}}
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem;">
-                <div style="margin-bottom: 1rem;">
-                    <label for="rubric_title" style="display: block; font-weight: 700; color: #1e293b; font-size: 0.875rem; margin-bottom: 0.35rem;">
+            <div class="rubric-general-box">
+                <div style="margin-bottom: 0.75rem;">
+                    <label for="rubric_title" class="rubric-field-label">
                         Judul Rubrik <span style="color: #dc2626;">*</span>
                     </label>
                     <input type="text" id="rubric_title" name="title" value="{{ old('title', $rubric->title ?? 'Rubrik Penilaian - ' . $assignment->title) }}" required
-                           class="filter-search-input" style="width: 100%; height: 42px; border-radius: 10px; padding: 0 0.85rem;" placeholder="Contoh: Rubrik Penilaian Proyek Web">
+                           class="rubric-input" placeholder="Contoh: Rubrik Penilaian Proyek Web">
                 </div>
 
                 <div>
-                    <label for="rubric_description" style="display: block; font-weight: 700; color: #1e293b; font-size: 0.875rem; margin-bottom: 0.35rem;">
-                        Deskripsi / Panduan Umum (Opsional)
+                    <label for="rubric_description" class="rubric-field-label">
+                        Deskripsi
                     </label>
                     <textarea id="rubric_description" name="description" rows="2"
-                              class="filter-search-input" style="width: 100%; height: auto; border-radius: 10px; padding: 0.65rem 0.85rem; line-height: 1.5;"
-                              placeholder="Panduan umum bagi mahasiswa dan dosen terkait kriteria rubrik ini...">{{ old('description', $rubric->description ?? '') }}</textarea>
+                              class="rubric-input rubric-textarea"
+                              placeholder="Deskripsi singkat atau panduan penilaian (opsional)...">{{ old('description', $rubric->description ?? '') }}</textarea>
                 </div>
             </div>
 
             {{-- 2. Ringkasan Status Total Bobot --}}
             <div class="rubric-weight-banner">
-                <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
-                    <span style="font-size: 0.85rem; color: #1e40af; font-weight: 600;">Status Total Bobot Kriteria:</span>
-                    <span id="weightSummary" style="font-size: 1.2rem; font-weight: 800; color: #1d4ed8;">0% / 100%</span>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span class="rubric-weight-title">Status Total Bobot Kriteria:</span>
+                    <span id="weightSummary" class="rubric-weight-value">0% / 100%</span>
                 </div>
                 <div id="weightBadge" class="rubric-weight-badge" style="background: #fee2e2; color: #dc2626;">
                     Wajib Tepat 100%
@@ -98,28 +98,28 @@
             </div>
 
             {{-- Tombol Tambah Kriteria --}}
-            <div style="margin-bottom: 2rem;">
+            <div style="margin-bottom: 1.15rem;">
                 <button type="button" id="btnAddCriterion" class="btn-add-criterion-dashed">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"/>
                         <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    <span>Tambah Kriteria Penilaian Baru</span>
+                    <span>Tambah Kriteria</span>
                 </button>
             </div>
 
             {{-- Action Submit --}}
-            <div style="border-top: 1px solid #e2e8f0; padding-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap;">
-                <a href="{{ route('assignments.show', $assignment) }}" class="btn btn-secondary" style="padding: 0.65rem 1.25rem; border-radius: 10px; font-weight: 600; text-decoration: none;">
+            <div class="form-actions-row" style="border-top: 1px solid #e2e8f0; padding-top: 1rem;">
+                <a href="{{ route('assignments.show', $assignment) }}" class="btn btn-secondary">
                     Batal
                 </a>
-                <button type="submit" id="btnSubmitRubric" class="btn btn-primary" style="padding: 0.65rem 1.75rem; border-radius: 10px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="submit" id="btnSubmitRubric" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
                         <polyline points="17 21 17 13 7 13 7 21"/>
                         <polyline points="7 3 7 8 15 8"/>
                     </svg>
-                    <span>Simpan Rubrik Penilaian</span>
+                    <span>Simpan Rubrik</span>
                 </button>
             </div>
         </form>
@@ -170,22 +170,22 @@
                 <input type="hidden" name="criteria[${cIdx}][levels][${lIdx}][id]" value="${level.id || ''}">
                 <div class="level-title-col">
                     <input type="text" name="criteria[${cIdx}][levels][${lIdx}][title]" value="${level.title || ''}" required
-                           placeholder="Nama Tingkat (e.g. Sangat Baik)" class="filter-search-input" style="width: 100%; height: 38px; font-size: 0.85rem; font-weight: 600; padding: 0 0.65rem; border-radius: 8px;">
+                           placeholder="Tingkatan (e.g. Sangat Baik)" class="rubric-input rubric-input-sm" style="font-weight: 600;">
                 </div>
                 <div class="level-desc-col">
                     <input type="text" name="criteria[${cIdx}][levels][${lIdx}][description]" value="${level.description || ''}"
-                           placeholder="Indikator capaian mahasiswa..." class="filter-search-input" style="width: 100%; height: 38px; font-size: 0.825rem; padding: 0 0.65rem; border-radius: 8px;">
+                           placeholder="Indikator capaian..." class="rubric-input rubric-input-sm">
                 </div>
                 <div class="level-score-col">
-                    <div style="display: flex; align-items: center; gap: 0.25rem; justify-content: flex-end;">
+                    <div class="level-score-wrap">
                         <input type="number" step="0.01" min="0" max="100" name="criteria[${cIdx}][levels][${lIdx}][score_percentage]" value="${level.score_percentage !== undefined ? level.score_percentage : 100}" required
-                               class="filter-search-input" style="width: 65px; height: 38px; font-size: 0.85rem; font-weight: 800; text-align: right; padding: 0 0.4rem; border-radius: 8px;">
-                        <span style="font-size: 0.8rem; font-weight: 800; color: #64748b;">%</span>
+                               class="rubric-input rubric-input-sm rubric-score-input">
+                        <span style="font-size: 0.78rem; font-weight: 800; color: #64748b;">%</span>
                     </div>
                 </div>
-                <div class="level-action-col" style="text-align: right;">
-                    <button type="button" class="btn-icon-action delete btn-remove-level" title="Hapus Tingkat" style="width: 30px; height: 30px; border-radius: 8px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="level-action-col">
+                    <button type="button" class="btn-icon-action delete btn-remove-level" title="Hapus Tingkat">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 6h18"/>
                             <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                             <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
@@ -213,12 +213,12 @@
 
             card.innerHTML = `
                 <input type="hidden" name="criteria[${cIdx}][id]" value="${data.id || ''}">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem; gap: 0.5rem;">
-                    <span class="badge criterion-badge-label" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 0.25rem 0.65rem; border-radius: 6px; font-weight: 800; font-size: 0.8rem;">
+                <div class="criterion-card-topbar">
+                    <span class="badge criterion-badge-label" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 800; font-size: 0.76rem;">
                         Kriteria #${currentPosition}
                     </span>
-                    <button type="button" class="btn-icon-action delete btn-remove-criterion" title="Hapus Kriteria" style="width: 32px; height: 32px; border-radius: 8px;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" class="btn-icon-action delete btn-remove-criterion" title="Hapus Kriteria">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 6h18"/>
                             <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                             <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
@@ -228,43 +228,43 @@
 
                 <div class="criterion-header-grid">
                     <div>
-                        <label style="display: block; font-weight: 700; color: #334155; font-size: 0.825rem; margin-bottom: 0.35rem;">
+                        <label class="rubric-field-label">
                             Judul Kriteria <span style="color: #dc2626;">*</span>
                         </label>
                         <input type="text" name="criteria[${cIdx}][title]" value="${data.title || ''}" required
-                               class="filter-search-input" style="width: 100%; height: 40px; border-radius: 8px; padding: 0 0.75rem;" placeholder="Contoh: Kualitas Kode & Arsitektur">
+                               class="rubric-input" placeholder="Contoh: Kualitas Kode & Arsitektur">
                     </div>
                     <div>
-                        <label style="display: block; font-weight: 700; color: #334155; font-size: 0.825rem; margin-bottom: 0.35rem;">
-                            Bobot Kriteria (%) <span style="color: #dc2626;">*</span>
+                        <label class="rubric-field-label">
+                            Bobot (%) <span style="color: #dc2626;">*</span>
                         </label>
                         <div style="display: flex; align-items: center; gap: 0.35rem;">
                             <input type="number" step="0.01" min="1" max="100" name="criteria[${cIdx}][weight]" value="${data.weight !== undefined ? data.weight : 50}" required
-                                   class="filter-search-input criterion-weight-input" style="width: 100%; height: 40px; border-radius: 8px; padding: 0 0.5rem; font-weight: 800; text-align: right; color: #2563eb;">
-                            <span style="font-weight: 800; color: #64748b;">%</span>
+                                   class="rubric-input criterion-weight-input" style="font-weight: 800; text-align: right; color: #2563eb;">
+                            <span style="font-weight: 800; color: #64748b; font-size: 0.85rem;">%</span>
                         </div>
                     </div>
                 </div>
 
-                <div style="margin-bottom: 1.25rem;">
-                    <label style="display: block; font-weight: 700; color: #334155; font-size: 0.825rem; margin-bottom: 0.35rem;">
-                        Deskripsi Penilaian (Opsional)
+                <div style="margin-bottom: 0.85rem;">
+                    <label class="rubric-field-label">
+                        Deskripsi Kriteria
                     </label>
                     <input type="text" name="criteria[${cIdx}][description]" value="${data.description || ''}"
-                           class="filter-search-input" style="width: 100%; height: 38px; border-radius: 8px; padding: 0 0.75rem;" placeholder="Penjelasan apa yang dinilai pada kriteria ini...">
+                           class="rubric-input" placeholder="Penjelasan singkat aspek yang dinilai...">
                 </div>
 
                 {{-- Bagian Tingkatan / Levels --}}
                 <div class="levels-container-box">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-                        <h5 style="margin: 0; font-size: 0.825rem; font-weight: 800; color: #1e293b; text-transform: uppercase; letter-spacing: 0.03em; display: flex; align-items: center; gap: 0.4rem;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="levels-topbar">
+                        <h5 class="levels-topbar-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M12 20v-6M6 20V10M18 20V4"/>
                             </svg>
-                            <span>Tingkatan Capaian (Levels / Tiers)</span>
+                            <span>Tingkatan Nilai</span>
                         </h5>
                         <button type="button" class="btn-add-level-pill">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="12" y1="5" x2="12" y2="19"/>
                                 <line x1="5" y1="12" x2="19" y2="12"/>
                             </svg>
@@ -273,9 +273,9 @@
                     </div>
 
                     <div class="levels-header-grid">
-                        <span>Nama Tingkatan</span>
-                        <span>Deskripsi Capaian</span>
-                        <span style="text-align: right; padding-right: 0.5rem;">Skor (%)</span>
+                        <span>Tingkatan</span>
+                        <span>Deskripsi</span>
+                        <span style="text-align: right; padding-right: 0.35rem;">Skor (%)</span>
                         <span></span>
                     </div>
 
