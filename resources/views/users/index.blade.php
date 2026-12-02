@@ -197,18 +197,20 @@
                         </span>
                     </div>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: #64748b; padding-top: 0.35rem; border-top: 1px dashed #f1f5f9;">
-                        <span>NIM/NIP: <strong style="color: #334155; font-family: monospace;">{{ $user->nim_nip ?? '-' }}</strong></span>
-                        <div style="display: flex; gap: 0.35rem; align-items: center;">
-                            <a href="{{ route('users.show', $user) }}" class="btn-open-class" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;">Detail</a>
+                    <div class="user-mobile-card-footer">
+                        <div class="user-mobile-nim">
+                            NIM/NIP: <strong>{{ $user->nim_nip ?? '-' }}</strong>
+                        </div>
+                        <div class="user-mobile-actions">
+                            <a href="{{ route('users.show', $user) }}" class="btn-open-class user-action-btn">Detail</a>
                             @can('update', $user)
-                                <a href="{{ route('users.edit', $user) }}" class="btn-open-class" style="padding: 0.25rem 0.6rem; font-size: 0.72rem; color: #2563eb; border-color: #bfdbfe; background: #eff6ff;">Edit</a>
+                                <a href="{{ route('users.edit', $user) }}" class="btn-open-class user-action-btn user-action-edit">Edit</a>
                             @endcan
                             @can('delete', $user)
-                                <form action="{{ route('users.destroy', $user) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ $user->name }}?');" style="margin: 0; display: inline;">
+                                <form action="{{ route('users.destroy', $user) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ $user->name }}?');" class="user-action-form">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-open-class" style="padding: 0.25rem 0.6rem; font-size: 0.72rem; color: #dc2626; border-color: #fecaca; background: #fef2f2;">Hapus</button>
+                                    <button type="submit" class="btn-open-class user-action-btn user-action-delete">Hapus</button>
                                 </form>
                             @endcan
                         </div>
