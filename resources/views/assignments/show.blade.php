@@ -7,64 +7,69 @@
         ['label' => $assignment->title]
     ]">
 
-    <div class="card-modern" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-modern assignment-detail-card" style="max-width: 900px; margin: 0 auto;">
+        @php
+            $hasAssignmentActions = auth()->user()->can('manage', [\App\Models\Rubric::class, $assignment])
+                || auth()->user()->can('update', $assignment)
+                || auth()->user()->can('delete', $assignment);
+        @endphp
+
         {{-- Header Tugas --}}
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+        <div class="assignment-detail-header">
+            <div class="assignment-detail-head-main">
+                <div class="assignment-detail-badges">
                     <span class="badge-code-modern">{{ $assignment->course->code ?? 'TUGAS' }}</span>
                     <span class="badge-status-dot {{ $assignment->status }}">
                         <span class="dot"></span>
                         {{ match($assignment->status) { 'published' => 'Diterbitkan', 'draft' => 'Draf', 'closed' => 'Ditutup', default => ucfirst($assignment->status) } }}
                     </span>
                 </div>
-                <h1 style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin: 0 0 0.4rem 0;">
+                <h1 class="assignment-detail-title">
                     {{ $assignment->title }}
                 </h1>
-                <div style="font-size: 0.85rem; color: #64748b; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <div class="assignment-detail-meta">
                     <span>Tenggat: <strong>{{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}</strong></span>
-                    <span>&bull;</span>
                     <span>Nilai Maksimal: <strong>{{ $assignment->max_score }}</strong></span>
                 </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                @can('manage', [\App\Models\Rubric::class, $assignment])
-                    <a href="{{ route('assignments.rubric.manage', $assignment) }}" class="btn-open-class" style="color: #2563eb; border-color: #bfdbfe; background: #eff6ff;">
-                        {{ $assignment->rubric ? 'Kelola Rubrik' : 'Buat Rubrik' }}
-                    </a>
-                @endcan
-                @can('update', $assignment)
-                    <a href="{{ route('assignments.edit', $assignment) }}" class="btn-open-class" style="color: #d97706; border-color: #fde68a;">
-                        Edit Tugas
-                    </a>
-                @endcan
-                @can('delete', $assignment)
-                    <form action="{{ route('assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Hapus tugas ini?');" style="display: inline-flex; margin: 0;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">
-                            Hapus
-                        </button>
-                    </form>
-                @endcan
-            </div>
+            @if($hasAssignmentActions)
+                <div class="assignment-detail-actions">
+                    @can('manage', [\App\Models\Rubric::class, $assignment])
+                        <a href="{{ route('assignments.rubric.manage', $assignment) }}" class="btn-open-class" style="color: #2563eb; border-color: #bfdbfe; background: #eff6ff;">
+                            {{ $assignment->rubric ? 'Kelola Rubrik' : 'Buat Rubrik' }}
+                        </a>
+                    @endcan
+                    @can('update', $assignment)
+                        <a href="{{ route('assignments.edit', $assignment) }}" class="btn-open-class" style="color: #d97706; border-color: #fde68a;">
+                            Edit Tugas
+                        </a>
+                    @endcan
+                    @can('delete', $assignment)
+                        <form action="{{ route('assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Hapus tugas ini?');" style="display: inline-flex; margin: 0;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">
+                                Hapus
+                            </button>
+                        </form>
+                    @endcan
+                </div>
+            @endif
         </div>
 
         {{-- Petunjuk Pengerjaan --}}
-        <div style="margin-bottom: 2rem;">
-            <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">Petunjuk Pengerjaan:</h3>
-            <div style="color: #334155; line-height: 1.7; background: #f8fafc; padding: 1.25rem 1.5rem; border-radius: 16px; border: 1px solid #eef2f6;">
-                {{ $assignment->instructions ?: 'Tidak ada petunjuk khusus untuk tugas ini.' }}
-            </div>
+        <div class="assignment-instructions-section">
+            <h3 class="assignment-section-heading">Petunjuk Pengerjaan:</h3>
+            <div class="assignment-instructions-box">{{ $assignment->instructions ?: 'Tidak ada petunjuk khusus untuk tugas ini.' }}</div>
         </div>
 
         {{-- Khusus Dosen/Admin: Link ke Rekap Seluruh Pengumpulan --}}
         @can('update', $assignment)
-            <div style="margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: #eff6ff; border-radius: 18px; border: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div class="assignment-staff-recap-banner">
                 <div>
-                    <h4 style="font-size: 1rem; font-weight: 700; color: #1e40af; margin-bottom: 0.25rem;">Kelola Pengumpulan Mahasiswa</h4>
-                    <p style="font-size: 0.85rem; color: #3b82f6; margin: 0;">Total {{ $assignment->submissions->count() }} mahasiswa telah mengumpulkan tugas ini.</p>
+                    <h4 style="font-size: 0.96rem; font-weight: 700; color: #1e40af; margin: 0 0 0.2rem 0;">Kelola Pengumpulan Mahasiswa</h4>
+                    <p style="font-size: 0.82rem; color: #3b82f6; margin: 0;">Total {{ $assignment->submissions->count() }} mahasiswa telah mengumpulkan tugas ini.</p>
                 </div>
                 <a href="{{ route('assignments.submissions.index', $assignment) }}" class="filter-btn-primary" style="text-decoration: none;">
                     Lihat Semua Pengumpulan &rarr;
@@ -78,13 +83,13 @@
         @endphp
 
         @if(auth()->user()->role === 'mahasiswa')
-            <div class="submission-status-card" style="margin-bottom: 2rem;">
-                <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="submission-status-card assignment-submission-card">
+                <h3 class="submission-status-title">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                         <polyline points="22 4 12 14.01 9 11.01"/>
                     </svg>
-                    Status Pengumpulan Tugas Anda
+                    <span>Status Pengumpulan Tugas Anda</span>
                 </h3>
 
                 @if($mySubmission)
@@ -172,27 +177,27 @@
                                     </svg>
                                     <span>Ingin Mengumpulkan Ulang? Klik di sini untuk mengunggah berkas baru</span>
                                 </summary>
-                                <form action="{{ route('assignments.submissions.store', $assignment) }}" method="POST" enctype="multipart/form-data" style="margin-top: 1.25rem;">
+                                <form action="{{ route('assignments.submissions.store', $assignment) }}" method="POST" enctype="multipart/form-data" style="margin-top: 1rem;">
                                     @csrf
-                                    <div style="margin-bottom: 1rem;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
-                                            Pilih Berkas Pengganti (PDF, DOC, DOCX - Maksimal 5 MB) <span style="color: #dc2626;">*</span>
+                                    <div class="submission-form-group">
+                                        <label class="submission-form-label">
+                                            Pilih Berkas Pengganti (PDF, DOC, DOCX - Maksimal <span style="white-space: nowrap;">5 MB) <span style="color: #dc2626;">*</span></span>
                                         </label>
-                                        <input type="file" name="file" accept=".pdf,.doc,.docx" required class="filter-search-input" style="padding-left: 1rem;">
+                                        <input type="file" name="file" accept=".pdf,.doc,.docx" required class="submission-file-input">
                                         @error('file')
-                                            <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem;">{{ $message }}</p>
+                                            <p class="submission-field-error">{{ $message }}</p>
                                         @enderror
                                     </div>
 
-                                    <div style="margin-bottom: 1.25rem;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+                                    <div class="submission-form-group is-last">
+                                        <label class="submission-form-label">
                                             Catatan Pembaruan (Opsional)
                                         </label>
-                                        <textarea name="note" rows="2" class="filter-search-input" style="padding-left: 1rem; border-radius: 12px;" placeholder="Catatan revisi atau pembaruan tugas...">{{ old('note', $mySubmission->note) }}</textarea>
+                                        <textarea name="note" rows="2" class="submission-textarea-input" placeholder="Catatan revisi atau pembaruan tugas...">{{ old('note', $mySubmission->note) }}</textarea>
                                     </div>
 
-                                    <button type="submit" class="filter-btn-primary">
-                                        Perbarui & Timpa Pengumpulan
+                                    <button type="submit" class="filter-btn-primary submission-submit-btn">
+                                        Perbarui &amp; Timpa Pengumpulan
                                     </button>
                                 </form>
                             </details>
@@ -203,28 +208,27 @@
                     {{-- Form Pertama Kali Mengumpulkan --}}
                     <form action="{{ route('assignments.submissions.store', $assignment) }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        <div style="margin-bottom: 1.25rem;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
-                                Unggah Berkas Jawaban Tugas (PDF, DOC, DOCX - Maksimal 5 MB) <span style="color: #dc2626;">*</span>
+                        <div class="submission-form-group">
+                            <label class="submission-form-label">
+                                Unggah Berkas (PDF, DOC, DOCX - Maksimal <span style="white-space: nowrap;">5 MB) <span style="color: #dc2626;">*</span></span>
                             </label>
-                            <input type="file" name="file" accept=".pdf,.doc,.docx" required class="filter-search-input" style="padding-left: 1rem;">
-                            <p style="color: #64748b; font-size: 0.75rem; margin-top: 0.35rem;">Berkas disimpan di server privat aman untuk menjaga kerahasiaan lembar jawaban.</p>
+                            <input type="file" name="file" accept=".pdf,.doc,.docx" required class="submission-file-input">
                             @error('file')
-                                <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem;">{{ $message }}</p>
+                                <p class="submission-field-error">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <div style="margin-bottom: 1.5rem;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+                        <div class="submission-form-group is-last">
+                            <label class="submission-form-label">
                                 Catatan Tambahan (Opsional)
                             </label>
-                            <textarea name="note" rows="3" class="filter-search-input" style="padding-left: 1rem; border-radius: 12px;" placeholder="Tuliskan catatan tambahan untuk dosen pengampu...">{{ old('note') }}</textarea>
+                            <textarea name="note" rows="3" class="submission-textarea-input" placeholder="Tuliskan catatan tambahan untuk dosen pengampu...">{{ old('note') }}</textarea>
                             @error('note')
-                                <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem;">{{ $message }}</p>
+                                <p class="submission-field-error">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <button type="submit" class="filter-btn-primary" style="padding: 0.75rem 1.75rem; font-size: 0.95rem;">
+                        <button type="submit" class="filter-btn-primary submission-submit-btn">
                             Kumpulkan Tugas Sekarang
                         </button>
                     </form>

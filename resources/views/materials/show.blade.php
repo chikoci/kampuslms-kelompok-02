@@ -8,48 +8,48 @@
         ['label' => $material->title]
     ]">
 
-    <div class="card-modern" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-modern material-detail-card" style="max-width: 900px; margin: 0 auto;">
         {{-- Header Materi --}}
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+        <div class="material-detail-header">
+            <div class="material-detail-head-main">
+                <div class="material-detail-badges">
                     <span class="badge-code-modern" style="font-size: 0.75rem;">{{ $material->course->code ?? 'MATERI' }}</span>
                     <span class="badge" style="background: #eff6ff; color: #2563eb; font-size: 0.75rem; font-weight: 700; border-radius: 6px; padding: 0.2rem 0.5rem;">
                         Tipe: {{ match($material->type) { 'file' => 'Berkas', 'link' => 'Tautan', 'text' => 'Teks', default => ucfirst($material->type) } }}
                     </span>
                 </div>
-                <h1 style="font-size: 1.75rem; font-weight: 800; color: #0f172a; margin: 0 0 0.35rem 0;">
+                <h1 class="material-detail-title">
                     {{ $material->title }}
                 </h1>
-                <p style="color: #64748b; font-size: 0.85rem; margin: 0;">
+                <p class="material-detail-meta">
                     Diunggah pada {{ $material->created_at?->translatedFormat('d M Y, H:i') }} WITA &bull; Mata Kuliah: <strong>{{ $material->course->name }}</strong>
                 </p>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                @can('update', $material)
-                    <a href="{{ route('materials.edit', $material) }}" class="btn-open-class" style="color: #d97706; border-color: #fde68a;">
-                        Edit
-                    </a>
-                @endcan
-                @can('delete', $material)
-                    <form action="{{ route('materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?');" style="display: inline-flex; margin: 0;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">
-                            Hapus
-                        </button>
-                    </form>
-                @endcan
-            </div>
+            @canany(['update', 'delete'], $material)
+                <div class="material-detail-actions">
+                    @can('update', $material)
+                        <a href="{{ route('materials.edit', $material) }}" class="btn-open-class" style="color: #d97706; border-color: #fde68a;">
+                            Edit
+                        </a>
+                    @endcan
+                    @can('delete', $material)
+                        <form action="{{ route('materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?');" style="display: inline-flex; margin: 0;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-open-class" style="color: #dc2626; border-color: #fecaca; background: #fef2f2;">
+                                Hapus
+                            </button>
+                        </form>
+                    @endcan
+                </div>
+            @endcanany
         </div>
 
         {{-- Deskripsi / Catatan Materi --}}
-        <div style="margin-bottom: 2rem;">
-            <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">Keterangan Materi:</h3>
-            <div style="color: #334155; line-height: 1.7; background: #f8fafc; padding: 1.25rem 1.5rem; border-radius: 16px; border: 1px solid #eef2f6;">
-                {{ $material->description ?: 'Tidak ada keterangan tambahan yang dicantumkan.' }}
-            </div>
+        <div class="material-desc-section {{ ($material->original_name || $material->file_path || ($material->type === 'link' && $material->external_url)) ? '' : 'is-last' }}">
+            <h3 class="material-section-heading">Keterangan Materi:</h3>
+            <div class="material-desc-box">{{ $material->description ?: 'Tidak ada keterangan tambahan yang dicantumkan.' }}</div>
         </div>
 
         {{-- Berkas Lampiran atau Tautan Eksternal --}}

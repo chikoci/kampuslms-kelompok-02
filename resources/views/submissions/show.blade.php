@@ -60,12 +60,22 @@
             {{-- 2. Header Informasi Tugas & Status Pengumpulan --}}
             <div class="sub-detail-header">
                 <div class="sub-detail-meta-row">
-                    <div class="sub-detail-course">
-                        <span class="badge-code-modern">{{ $submission->assignment->course->code ?? 'KULIAH' }}</span>
-                        <span class="sub-detail-course-name">{{ $submission->assignment->course->name }}</span>
-                    </div>
+                    <span class="sub-course-pill">
+                        {{ $submission->assignment->course->code ?? 'KULIAH' }} &bull; {{ $submission->assignment->course->name }}
+                    </span>
                     <span class="badge sub-timing-badge {{ $submission->is_late ? 'is-late' : 'is-ontime' }}">
-                        {{ $submission->is_late ? 'Terlambat Dikumpulkan' : 'Dikumpulkan Tepat Waktu' }}
+                        @if($submission->is_late)
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Terlambat</span>
+                        @else
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            <span>Tepat Waktu</span>
+                        @endif
                     </span>
                 </div>
 
@@ -73,60 +83,61 @@
                     {{ $submission->assignment->title }}
                 </h1>
                 <p class="sub-detail-due">
-                    Tenggat Pengumpulan: <strong>{{ $submission->assignment->due_at ? $submission->assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : 'Tidak ditentukan' }}</strong>
+                    <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span>Tenggat: {{ $submission->assignment->due_at ? $submission->assignment->due_at->translatedFormat('d M Y, H:i') . ' WITA' : 'Tidak ditentukan' }}</span>
                 </p>
             </div>
 
-            {{-- 3. Grid Interaktif: Informasi Mahasiswa & Waktu Pengumpulan --}}
-            <div class="submission-info-grid sub-info-grid">
-                {{-- Data Mahasiswa --}}
-                <div class="sub-info-card">
-                    <div class="sub-info-label-row">
-                        <span class="sub-info-label">Identitas Mahasiswa</span>
+            {{-- 3. Identitas Mahasiswa (Hanya untuk Dosen / Admin saat menilai; dihilangkan di halaman Mahasiswa) --}}
+            @if($isStaff)
+                <div class="sub-student-strip">
+                    <div class="sub-student-avatar" aria-hidden="true">
+                        {{ strtoupper(substr($submission->student->name ?? 'M', 0, 2)) }}
                     </div>
-                    <div class="sub-info-value">
-                        {{ $submission->student->name ?? 'Mahasiswa' }}
+                    <div class="sub-student-info">
+                        <div class="sub-student-name">{{ $submission->student->name ?? 'Mahasiswa' }}</div>
+                        <div class="sub-student-nim">NIM: {{ $submission->student->nim_nip ?? '-' }}</div>
                     </div>
-                    <div class="sub-info-meta">
-                        <span class="sub-meta-chip">NIM: <strong>{{ $submission->student->nim_nip ?? '-' }}</strong></span>
-                        <span class="sub-meta-email">{{ $submission->student->email }}</span>
+                </div>
+            @endif
+
+            {{-- 4. Kartu Ringkas: Waktu Pengumpulan, Catatan Mahasiswa, & Berkas Lampiran --}}
+            <div class="sub-summary-card">
+                <div class="sub-summary-time-row">
+                    <div class="sub-summary-time-left">
+                        <span class="sub-summary-lbl">Dikumpulkan:</span>
+                        <div class="sub-summary-val">
+                            {{ $submission->submitted_at ? $submission->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
+                        </div>
+                    </div>
+                    @if($submission->submitted_at)
+                        <span class="sub-time-ago-pill">{{ $submission->submitted_at->diffForHumans() }}</span>
+                    @endif
+                </div>
+
+                <div class="sub-summary-note-row">
+                    <span class="sub-summary-note-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </span>
+                    <div class="sub-summary-note-text {{ $submission->note ? '' : 'is-empty' }}">
+                        @if($submission->note)
+                            &ldquo;{{ $submission->note }}&rdquo;
+                        @else
+                            Tidak ada catatan tambahan dari mahasiswa.
+                        @endif
                     </div>
                 </div>
 
-                {{-- Waktu Pengumpulan --}}
-                <div class="sub-info-card">
-                    <div class="sub-info-label-row">
-                        <span class="sub-info-label">Waktu Pengumpulan</span>
-                        <span class="sub-time-ago-pill">{{ $submission->submitted_at ? $submission->submitted_at->diffForHumans() : '-' }}</span>
-                    </div>
-                    <div class="sub-info-value">
-                        {{ $submission->submitted_at ? $submission->submitted_at->translatedFormat('d M Y, H:i') . ' WITA' : '-' }}
-                    </div>
-                    <div class="sub-info-meta">
-                        <span>{{ $submission->is_late ? 'Melewati batas tenggat pengumpulan' : 'Sesuai jadwal pengumpulan' }}</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- 4. Catatan Mahasiswa --}}
-            <div class="sub-block-section">
-                <button type="button" class="sub-collapsible-trigger is-open" onclick="toggleSubSection('subNoteContent', this)" aria-expanded="true">
-                    <span class="sub-section-heading">Catatan Mahasiswa</span>
-                    <span class="sub-collapse-chevron" aria-hidden="true">&#9662;</span>
-                </button>
-                <div id="subNoteContent" class="sub-note-box">
-                    {{ $submission->note ?: 'Tidak ada catatan tambahan yang dicantumkan oleh mahasiswa.' }}
-                </div>
-            </div>
-
-            {{-- 5. Berkas Lampiran Tugas --}}
-            @if($submission->file_path)
-                <div class="sub-block-section">
-                    <div class="sub-section-heading" style="margin-bottom: 0.35rem;">Berkas Tugas Mahasiswa</div>
-                    <div class="sub-file-card">
+                @if($submission->file_path)
+                    <div class="sub-file-card sub-file-card-inline">
                         <div class="sub-file-info">
-                            <div class="sub-file-icon">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <div class="sub-file-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                                     <polyline points="14 2 14 8 20 8"/>
                                     <line x1="16" y1="13" x2="8" y2="13"/>
@@ -134,36 +145,27 @@
                                 </svg>
                             </div>
                             <div class="sub-file-text">
-                                <div class="sub-file-name">
-                                    {{ $submission->original_name ?: 'Berkas Pengumpulan Tugas' }}
-                                </div>
-                                <div class="sub-file-size">
-                                    Ukuran berkas: {{ $submission->formatted_file_size }}
-                                </div>
+                                <span class="sub-file-name">{{ $submission->original_name ?: 'Berkas Pengumpulan Tugas' }}</span>
+                                @if($submission->formatted_file_size)
+                                    <span class="sub-file-size">({{ $submission->formatted_file_size }})</span>
+                                @endif
                             </div>
                         </div>
 
                         <a href="{{ route('submissions.download', $submission) }}" class="btn btn-primary btn-sm sub-file-download-btn">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                 <polyline points="7 10 12 15 17 10"/>
                                 <line x1="12" y1="15" x2="12" y2="3"/>
                             </svg>
-                            Unduh Berkas
+                            <span>Unduh</span>
                         </a>
                     </div>
-                </div>
-            @endif
+                @endif
+            </div>
 
-            {{-- 6. Bagian Penilaian Dosen --}}
+            {{-- 5. Bagian Penilaian Dosen (Langsung Card Nilai / Form Tanpa Heading Evaluasi) --}}
             <div class="sub-eval-section">
-                <h3 class="sub-eval-heading">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="8" r="7"/>
-                        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
-                    </svg>
-                    Evaluasi &amp; Penilaian
-                </h3>
 
                 {{-- Status Nilai Tersimpan --}}
                 @if($submission->grade)
@@ -237,7 +239,7 @@
                         @endif
 
                         <p class="sub-grade-meta-foot">
-                            Dinilai oleh <strong>{{ $submission->grade->grader?->name ?? 'Dosen Pengampu' }}</strong> &bull; {{ $submission->grade->graded_at?->translatedFormat('d M Y, H:i') }} WITA
+                            <strong>{{ $submission->grade->grader?->name ?? 'Dosen Pengampu' }}</strong>@if($submission->grade->graded_at) &bull; {{ $submission->grade->graded_at->translatedFormat('d M Y, H:i') }} WITA @endif
                         </p>
                     </div>
                 @else
