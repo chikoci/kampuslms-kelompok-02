@@ -55,7 +55,8 @@ class AuthController extends Controller
             // Cegah serangan Session Fixation dengan regenerasi session ID
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'));
+            return redirect()->intended(route('dashboard'))
+                ->with('success', 'Selamat datang kembali, '.Auth::user()->name.'!');
         }
 
         RateLimiter::hit($throttleKey, 60);
@@ -76,7 +77,8 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')
+            ->with('success', 'Anda telah berhasil keluar.');
     }
 
     /**

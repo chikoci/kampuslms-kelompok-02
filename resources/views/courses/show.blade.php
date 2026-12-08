@@ -393,18 +393,60 @@
             <div class="mobile-collapsible-body" style="display: flex; flex-direction: column;">
             @can('enroll', $course)
                 @if(isset($availableStudents) && $availableStudents->isNotEmpty())
-                    <form action="{{ route('courses.enroll', $course) }}" method="POST" class="course-enroll-inline-form">
+                    <form action="{{ route('courses.enroll', $course) }}" method="POST" class="course-enroll-panel" id="courseEnrollForm" onsubmit="return validateEnrollSelection();">
                         @csrf
-                        <select name="student_id" required class="filter-select-modern course-enroll-select">
-                            <option value="">-- Pilih Mahasiswa --</option>
+                        <div class="course-enroll-panel-head">
+                            <div class="course-enroll-title-wrap">
+                                <span class="course-enroll-panel-title">Daftarkan Mahasiswa</span>
+                                <span class="course-enroll-avail-pill">{{ $availableStudents->count() }} tersedia</span>
+                            </div>
+                            <label class="course-enroll-select-all" for="enrollSelectAll">
+                                <input type="checkbox" id="enrollSelectAll" onchange="toggleSelectAllEnroll(this)">
+                                <span>Pilih Semua (<span id="enrollVisibleCount">{{ $availableStudents->count() }}</span>)</span>
+                            </label>
+                        </div>
+
+                        <div class="course-enroll-search-wrap">
+                            <svg class="course-enroll-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            <input type="text" id="enrollSearchInput" class="course-enroll-search" placeholder="Cari nama atau NIM mahasiswa..." oninput="filterEnrollStudents()">
+                        </div>
+
+                        <div class="course-enroll-list" id="enrollStudentList">
                             @foreach($availableStudents as $mhs)
-                                <option value="{{ $mhs->id }}">{{ $mhs->name }} ({{ $mhs->nim_nip ?? 'NIM -' }})</option>
+                                <label class="course-enroll-item" data-search="{{ strtolower($mhs->name . ' ' . ($mhs->nim_nip ?? '')) }}">
+                                    <input type="checkbox" name="student_ids[]" value="{{ $mhs->id }}" class="course-enroll-checkbox" onchange="updateEnrollSelection()">
+                                    <span class="course-enroll-item-info">
+                                        <span class="course-enroll-item-name">{{ $mhs->name }}</span>
+                                        <span class="course-enroll-item-nim">{{ $mhs->nim_nip ?? 'NIM -' }}</span>
+                                    </span>
+                                </label>
                             @endforeach
-                        </select>
-                        <button type="submit" class="filter-btn-primary course-enroll-btn" title="Daftarkan Mahasiswa">
-                            + Daftarkan
-                        </button>
+                        </div>
+
+                        <div id="enrollSearchEmpty" class="course-enroll-search-empty" style="display: none;">
+                            Tidak ada mahasiswa yang cocok dengan pencarian.
+                        </div>
+
+                        @if($errors->has('student_ids') || $errors->has('student_id') || $errors->has('student_ids.*'))
+                            <p class="course-enroll-error">
+                                {{ $errors->first('student_ids') ?: ($errors->first('student_ids.*') ?: $errors->first('student_id')) }}
+                            </p>
+                        @endif
+
+                        <div class="course-enroll-footer">
+                            <span class="course-enroll-counter" id="enrollSelectedCounter">Belum ada mahasiswa dipilih</span>
+                            <button type="submit" id="enrollSubmitBtn" class="filter-btn-primary course-enroll-btn" title="Daftarkan Mahasiswa Terpilih" disabled>
+                                + Daftarkan
+                            </button>
+                        </div>
                     </form>
+                @else
+                    <div class="course-enroll-done-note">
+                        Seluruh akun mahasiswa yang tersedia sudah terdaftar pada kelas ini.
+                    </div>
                 @endif
             @endcan
 
@@ -614,11 +656,100 @@
             `;
         }
 
+        function filterEnrollStudents() {
+            const input = document.getElementById('enrollSearchInput');
+            const query = (input ? input.value : '').toLowerCase().trim();
+            const items = Array.from(document.querySelectorAll('#enrollStudentList .course-enroll-item'));
+            const emptyEl = document.getElementById('enrollSearchEmpty');
+            const visibleCountEl = document.getElementById('enrollVisibleCount');
+
+            let visibleCount = 0;
+            items.forEach(function (item) {
+                const haystack = item.getAttribute('data-search') || '';
+                const matched = !query || haystack.includes(query);
+                item.style.display = matched ? '' : 'none';
+                item.classList.toggle('is-hidden', !matched);
+                if (matched) visibleCount++;
+            });
+
+            if (visibleCountEl) visibleCountEl.textContent = String(visibleCount);
+            if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+            syncSelectAllEnrollState();
+        }
+
+        function toggleSelectAllEnroll(masterCheckbox) {
+            const checked = Boolean(masterCheckbox && masterCheckbox.checked);
+            const items = Array.from(document.querySelectorAll('#enrollStudentList .course-enroll-item'));
+
+            items.forEach(function (item) {
+                if (item.classList.contains('is-hidden')) return;
+                const cb = item.querySelector('.course-enroll-checkbox');
+                if (cb) cb.checked = checked;
+            });
+
+            updateEnrollSelection();
+        }
+
+        function syncSelectAllEnrollState() {
+            const master = document.getElementById('enrollSelectAll');
+            if (!master) return;
+
+            const visibleCheckboxes = Array.from(document.querySelectorAll('#enrollStudentList .course-enroll-item:not(.is-hidden) .course-enroll-checkbox'));
+            if (visibleCheckboxes.length === 0) {
+                master.checked = false;
+                master.indeterminate = false;
+                master.disabled = true;
+                return;
+            }
+
+            master.disabled = false;
+            const checkedVisible = visibleCheckboxes.filter(cb => cb.checked).length;
+            master.checked = checkedVisible === visibleCheckboxes.length;
+            master.indeterminate = checkedVisible > 0 && checkedVisible < visibleCheckboxes.length;
+        }
+
+        function updateEnrollSelection() {
+            const checkboxes = Array.from(document.querySelectorAll('#enrollStudentList .course-enroll-checkbox'));
+            let selectedCount = 0;
+
+            checkboxes.forEach(function (cb) {
+                const item = cb.closest('.course-enroll-item');
+                if (item) item.classList.toggle('is-selected', cb.checked);
+                if (cb.checked) selectedCount++;
+            });
+
+            const counterEl = document.getElementById('enrollSelectedCounter');
+            const submitBtn = document.getElementById('enrollSubmitBtn');
+
+            if (counterEl) {
+                counterEl.textContent = selectedCount > 0
+                    ? selectedCount + ' mahasiswa dipilih'
+                    : 'Belum ada mahasiswa dipilih';
+                counterEl.classList.toggle('has-selection', selectedCount > 0);
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = selectedCount === 0;
+                submitBtn.textContent = selectedCount > 0
+                    ? '+ Daftarkan (' + selectedCount + ')'
+                    : '+ Daftarkan';
+            }
+
+            syncSelectAllEnrollState();
+        }
+
+        function validateEnrollSelection() {
+            return document.querySelectorAll('#enrollStudentList .course-enroll-checkbox:checked').length > 0;
+        }
+
         // Buka otomatis section peserta dosen jika ada hash #peserta-mahasiswa di URL (misal setelah pindah halaman paginasi)
         document.addEventListener('DOMContentLoaded', function () {
             if (window.location.hash === '#peserta-mahasiswa') {
                 const sec = document.getElementById('peserta-mahasiswa');
                 if (sec) sec.classList.add('is-open');
+            }
+            if (document.getElementById('enrollStudentList')) {
+                updateEnrollSelection();
             }
         });
     </script>

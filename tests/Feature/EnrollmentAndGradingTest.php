@@ -82,6 +82,49 @@ class EnrollmentAndGradingTest extends TestCase
         $this->assertTrue($this->course1->students()->where('user_id', $this->mhs2->id)->exists());
     }
 
+    public function test_admin_and_course_lecturer_can_bulk_enroll_multiple_students(): void
+    {
+        $mhs3 = User::factory()->create(['role' => 'mahasiswa']);
+
+        // 1. Halaman detail kelas untuk dosen menampilkan checkbox multi-select & Select All
+        $showRes = $this->actingAs($this->dosen1)->get(route('courses.show', $this->course1));
+        $showRes->assertStatus(200);
+        $showRes->assertSee('name="student_ids[]"', false);
+        $showRes->assertSee('enrollSelectAll', false);
+        $showRes->assertSee('Pilih Semua');
+
+        // 2. Dosen pengampu mendaftarkan banyak mahasiswa sekaligus
+        $resBulkDosen = $this->actingAs($this->dosen1)->post(route('courses.enroll', $this->course1), [
+            'student_ids' => [$this->mhs1->id, $this->mhs2->id],
+        ]);
+        $resBulkDosen->assertRedirect(route('courses.show', $this->course1).'#peserta-mahasiswa');
+        $resBulkDosen->assertSessionHas('success');
+        $this->assertTrue($this->course1->students()->where('user_id', $this->mhs1->id)->exists());
+        $this->assertTrue($this->course1->students()->where('user_id', $this->mhs2->id)->exists());
+
+        // 3. Admin mendaftarkan campuran mahasiswa lama (mhs1) + baru (mhs3) tetap idempoten
+        $resBulkAdmin = $this->actingAs($this->admin)->post(route('courses.enroll', $this->course1), [
+            'student_ids' => [$this->mhs1->id, $mhs3->id],
+        ]);
+        $resBulkAdmin->assertSessionHas('success');
+        $this->assertTrue($this->course1->students()->where('user_id', $mhs3->id)->exists());
+
+        // 4. Mengirim daftar mahasiswa yang seluruhnya sudah terdaftar memunculkan pesan info
+        $resAllDup = $this->actingAs($this->admin)->post(route('courses.enroll', $this->course1), [
+            'student_ids' => [$this->mhs1->id, $this->mhs2->id],
+        ]);
+        $resAllDup->assertSessionHas('info');
+
+        // 5. Dosen lain ditolak (403) dan user non-mahasiswa ditolak (404)
+        $this->actingAs($this->dosen2)->post(route('courses.enroll', $this->course1), [
+            'student_ids' => [$mhs3->id],
+        ])->assertStatus(403);
+
+        $this->actingAs($this->admin)->post(route('courses.enroll', $this->course1), [
+            'student_ids' => [$this->dosen2->id],
+        ])->assertNotFound();
+    }
+
     public function test_admin_and_course_lecturer_can_unenroll_student_from_course(): void
     {
         $this->course1->students()->attach($this->mhs1->id, ['enrolled_at' => now()]);

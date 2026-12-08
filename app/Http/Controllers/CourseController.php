@@ -99,7 +99,7 @@ class CourseController extends Controller
                 ->select(['id', 'name', 'nim_nip'])
                 ->whereNotIn('id', $enrolledIds)
                 ->orderBy('name')
-                ->limit(100)
+                ->limit(200)
                 ->get();
         }
 
@@ -150,29 +150,86 @@ class CourseController extends Controller
     }
 
     /**
-     * Mendaftarkan mahasiswa ke mata kuliah (Admin atau Dosen Pengampu).
+     * Mendaftarkan satu atau banyak mahasiswa ke mata kuliah (Admin atau Dosen Pengampu).
      */
     public function enroll(Request $request, Course $course)
     {
         Gate::authorize('enroll', $course);
 
         $validated = $request->validate([
-            'student_id' => ['required', 'exists:users,id'],
+            'student_id' => ['required_without:student_ids', 'nullable', 'integer', 'exists:users,id'],
+            'student_ids' => ['required_without:student_id', 'array', 'min:1'],
+            'student_ids.*' => ['required', 'integer', 'exists:users,id'],
         ], [
-            'student_id.required' => 'Silakan pilih mahasiswa yang ingin didaftarkan.',
+            'student_id.required_without' => 'Silakan pilih minimal satu mahasiswa yang ingin didaftarkan.',
+            'student_ids.required_without' => 'Silakan pilih minimal satu mahasiswa yang ingin didaftarkan.',
+            'student_ids.min' => 'Silakan pilih minimal satu mahasiswa yang ingin didaftarkan.',
             'student_id.exists' => 'Mahasiswa yang dipilih tidak valid.',
+            'student_ids.*.exists' => 'Terdapat mahasiswa yang dipilih tidak valid.',
         ]);
 
-        $student = User::where('id', $validated['student_id'])->where('role', 'mahasiswa')->firstOrFail();
+        // Kompatibilitas pendaftaran satuan lewat parameter student_id
+        if (! empty($validated['student_id']) && empty($validated['student_ids'])) {
+            $student = User::where('id', $validated['student_id'])->where('role', 'mahasiswa')->firstOrFail();
 
-        // Cegah pendaftaran ganda jika mahasiswa sudah terdaftar
-        if ($course->students()->where('user_id', $student->id)->exists()) {
-            return back()->with('info', "Mahasiswa {$student->name} sudah terdaftar pada kelas ini.");
+            if ($course->students()->where('user_id', $student->id)->exists()) {
+                return back()->with('info', "Mahasiswa {$student->name} sudah terdaftar pada kelas ini.");
+            }
+
+            $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+            return back()->with('success', "Mahasiswa {$student->name} ({$student->nim_nip}) berhasil didaftarkan ke kelas ini.");
         }
 
-        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+        // Pendaftaran banyak mahasiswa sekaligus (multi-select / select all)
+        $requestedIds = collect($validated['student_ids'] ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
 
-        return back()->with('success', "Mahasiswa {$student->name} ({$student->nim_nip}) berhasil didaftarkan ke kelas ini.");
+        $students = User::whereIn('id', $requestedIds)
+            ->where('role', 'mahasiswa')
+            ->get(['id', 'name', 'nim_nip']);
+
+        if ($students->isEmpty() || $students->count() !== $requestedIds->count()) {
+            abort(404);
+        }
+
+        $alreadyEnrolledIds = $course->students()
+            ->whereIn('users.id', $students->pluck('id'))
+            ->pluck('users.id')
+            ->all();
+
+        $newStudents = $students->reject(fn ($s) => in_array($s->id, $alreadyEnrolledIds, true));
+
+        if ($newStudents->isEmpty()) {
+            return redirect()->to(route('courses.show', $course).'#peserta-mahasiswa')
+                ->with('info', 'Seluruh mahasiswa yang dipilih sudah terdaftar pada kelas ini.');
+        }
+
+        $now = now();
+        $attachPayload = $newStudents
+            ->mapWithKeys(fn ($s) => [$s->id => ['enrolled_at' => $now]])
+            ->all();
+
+        $course->students()->attach($attachPayload);
+
+        $count = $newStudents->count();
+        $skippedCount = count($alreadyEnrolledIds);
+
+        if ($count === 1) {
+            $only = $newStudents->first();
+            $message = "Mahasiswa {$only->name} ({$only->nim_nip}) berhasil didaftarkan ke kelas ini.";
+        } else {
+            $message = "{$count} mahasiswa berhasil didaftarkan ke kelas ini.";
+        }
+
+        if ($skippedCount > 0) {
+            $message .= " ({$skippedCount} mahasiswa sudah terdaftar sebelumnya.)";
+        }
+
+        return redirect()->to(route('courses.show', $course).'#peserta-mahasiswa')
+            ->with('success', $message);
     }
 
     /**

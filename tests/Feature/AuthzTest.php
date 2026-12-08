@@ -127,7 +127,14 @@ class AuthzTest extends TestCase
         ]);
 
         $response->assertRedirect('/dashboard');
+        $response->assertSessionHas('success', 'Selamat datang kembali, '.$this->admin->name.'!');
         $this->assertAuthenticatedAs($this->admin);
+
+        // Toast melayang tampil di layout luar konten utama dashboard
+        $dashboard = $this->get('/dashboard');
+        $dashboard->assertStatus(200);
+        $dashboard->assertSee('id="flashToastStack"', false);
+        $dashboard->assertSee('Selamat datang kembali, '.$this->admin->name.'!');
     }
 
     public function test_login_fails_with_invalid_credentials(): void
@@ -146,7 +153,14 @@ class AuthzTest extends TestCase
         $response = $this->actingAs($this->mhs1)->post('/logout');
 
         $response->assertRedirect('/login');
+        $response->assertSessionHas('success', 'Anda telah berhasil keluar.');
         $this->assertGuest();
+
+        // Toast melayang tampil di halaman login (di luar kartu login)
+        $loginPage = $this->get('/login');
+        $loginPage->assertStatus(200);
+        $loginPage->assertSee('id="flashToastStack"', false);
+        $loginPage->assertSee('Anda telah berhasil keluar.');
     }
 
     // ==========================================
