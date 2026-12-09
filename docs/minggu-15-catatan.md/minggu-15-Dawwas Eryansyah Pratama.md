@@ -177,3 +177,96 @@ Berikut rangkuman ringkas per bagian dari seluruh pekerjaan saya sepanjang semes
 - [x] **Tabel pembagian kerja cocok dengan `git shortlog`:** Sudah diselaraskan jujur pada `README.md` dan Bab 9 `docs/LaporanProyek.md`.
 - [x] **Seluruh test hijau:** `110 passed (452 assertions)` dalam `13.83s` terverifikasi pada **MySQL 8.0.46** pasca `PR #85` & CI GitHub Actions hijau *(siap commit & merge Pull Request dokumentasi final dari cabang `dawwas` ke `main`).*
 
+---
+
+## Bagian CHECKPOINT: Panduan Jawaban & Peragaan Minggu 15 (`15.4`)
+
+Berikut ringkasan jawaban konkret dan bukti yang ditunjukkan untuk menjawab **6 butir Checkpoint Minggu 15** di depan penguji:
+
+---
+
+### 1. Jalankan alur penuh dari nol di server produksi tanpa terhenti
+* **URL Produksi Live:** [https://kampuslms-kelompok-02.up.railway.app](https://kampuslms-kelompok-02.up.railway.app)
+* **Dokumen & Bukti Pendukung:** [`docs/integrasi.md`](../integrasi.md) dan [`docs/LaporanProyek.md` (Lampiran B)](../LaporanProyek.md#10-lampiran)
+* **Alur 7 Tahap yang Didemonstrasikan (Seluruhnya Berjalan Lulus):**
+  1. **Admin** login → buat mata kuliah baru, tugaskan dosen pengampu, verifikasi *empty state* awal, lalu daftarkan **20 mahasiswa** (`Mahasiswa Terdaftar: 20 Orang`).
+  2. **Dosen** login → unggah materi ke penyimpanan privat (`storage/app/private`) dan terbitkan tugas tenggat besok (`status: published`, `allow_late: true`).
+  3. **Mahasiswa** peserta kelas → menerima notifikasi **Tugas Baru** di ikon lonceng & `/notifications`.
+  4. **20 Mahasiswa** mengumpulkan tugas → **15** tepat waktu (**Tepat Waktu**), **3** lewat tenggat (**Terlambat**), dan **2** tidak mengumpulkan (`Belum`).
+  5. **Dosen** membuka daftar pengumpulan → menilai seluruh **18 berkas** yang masuk hingga menjadi `0 Belum Dinilai` (mendukung penilaian skor manual maupun otomatis lewat **Rubrik Penilaian Bertingkat**).
+  6. **Mahasiswa** → menerima notifikasi **Nilai Keluar** (aman tanpa membocorkan angka nilai di payload notifikasi) lalu memverifikasi nilai akhir pada **`Nilai Saya`** (`/my-grades`).
+  7. **Admin** memantau hasil akhir lewat `/dashboard`, detail kelas (`/courses/{id}`), daftar pengumpulan kelas (`/courses/{id}/submissions`, dengan filter tugas/status dan tombol `Lihat →` tanpa tombol `Beri Nilai`), dan rekap nilai kelas (`/courses/{id}/grades`).
+
+---
+
+### 2. Tunjukkan satu halaman dalam kondisi nol data. Apakah jelas bagi pengguna?
+* **Contoh Halaman Kondisi Nol Data yang Bisa Langsung Ditunjukkan:**
+  1. **Pusat Notifikasi Kosong (`/notifications` — `resources/views/notifications/index.blade.php` baris `29–36`):**
+     * Menampilkan ikon `🔕`, judul **"Belum Ada Notifikasi"**, dan kalimat penjelas: *"Saat dosen menerbitkan tugas baru atau memberikan penilaian, notifikasi akan otomatis muncul di sini."*
+  2. **Detail Mata Kuliah Baru Belum Diisi (`/courses/{id}` — `resources/views/courses/show.blade.php` baris `262–271`, `354–363`, `415–418`):** *(Sudah diuji langsung saat membuat MK sementara `INT534` di produksi)*
+     * Seksi **Materi** (`0` data): untuk Dosen/Admin tampil pesan *"Belum ada materi perkuliahan untuk mata kuliah ini."* + tombol **`+ Tambah Materi`**; untuk Mahasiswa tampil *"Belum ada materi perkuliahan. Dosen pengampu akan mengunggahnya saat perkuliahan dimulai."*
+     * Seksi **Tugas** (`0` data): untuk Dosen/Admin tampil pesan *"Belum ada tugas perkuliahan untuk mata kuliah ini."* + tombol **`+ Buat Tugas`**; untuk Mahasiswa tampil *"Belum ada tugas perkuliahan. Dosen akan menambahkannya nanti."*
+     * Seksi **Peserta** (`0` data): tampil *"Belum ada mahasiswa yang terdaftar di kelas ini."*
+  3. **Dashboard Admin (`resources/views/dashboard.blade.php` baris `128–133` & `171–176`):**
+     * Saat `$recentUsers` atau `$recentCourses` kosong, tampil pesan jelas disertai tombol aksi cepat **`+ Tambah Pengguna`** / **`+ Buat Mata Kuliah`**.
+* **Kesimpulan Jawaban untuk Penguji:** **Ya, jelas bagi pengguna.** Pengguna tidak melihat kotak kosong polos ataupun error pembagian nol (`0` peserta pada `/courses/{id}/grades` juga ditangani aman), dan langsung diarahkan pada pesan penjelasan serta tombol tindakan berikutnya sesuai perannya.
+
+---
+
+### 3. Buka aplikasi dari HP. Ada yang rusak?
+* **Bukti Visual Pasca Perapian di Repo (`docs/img/`):**
+  * **Pasca `PR #85` (`iOS Safari`):** [`docs/img/mobile-nilai-saya.jpg`](../img/mobile-nilai-saya.jpg) dan [`docs/img/mobile-courses-show.jpg`](../img/mobile-courses-show.jpg)
+  * **Bukti Uji Lintas Perangkat (`Android Chrome` & `iOS Safari`):** [`docs/img/mobile-mahasiswa-dashboard.jpg`](../img/mobile-mahasiswa-dashboard.jpg), [`docs/img/mobile-admin-dashboard.jpg`](../img/mobile-admin-dashboard.jpg), [`docs/img/mobile-login-screen.jpg`](../img/mobile-login-screen.jpg), [`docs/img/mobile-dosen-ios-safari.jpg`](../img/mobile-dosen-ios-safari.jpg)
+* **Penjelasan Singkat ke Penguji:**
+  * *"Saat tahap BREAK Minggu 15 pertama kali dicek di layar ponsel (`<= 768px`), sempat ada 5 kendala tampilan: header tidak sticky karena `overflow-x: hidden`, kartu metadata 3 kolom berdesakan, breadcrumb panjang menumpuk ke bawah, daftar peserta/kartu dashboard terlalu panjang, serta tabel pengumpulan dan rekap nilai melebar keluar layar."*
+  * *"Setelah dirapikan pada **PR #82** dan **PR #85**, **sudah tidak ada bagian yang rusak di HP**: header sudah sticky (`overflow-x: clip`), breadcrumb diringkas jadi elipsis (`... ›`), grid metadata jadi `2+1`, daftar peserta terpaginasi `10/halaman` dan section list bisa dilipat (*collapsible*), tabel pengumpulan memakai `$assignment->short_title` + status tunggal ringkas, dan rekap nilai kelas (`/courses/{id}/grades`) memakai baris ringkas yang bisa diketuk (*expandable*)."*
+
+---
+
+### 4. Jelaskan satu fitur yang bukan Anda yang menulisnya
+* **Fitur Utama yang Dijelaskan:** **Fitur Diferensiasi #9 — Rubrik Penilaian Bertingkat** *(ditulis oleh **Armansyah** untuk skema, controller, policy, kalkulasi, & test, serta **Bella Alviana** untuk penyesuaian Blade & tampilan mobile).*
+* **Inti Penjelasan Alurnya (Siap Ucap 45–60 Detik):**
+  1. **Struktur Tabel Terpisah:** Menambah **4 tabel baru** di luar 8 tabel inti wajib (`rubrics` 1-ke-1 ke `assignments`, `rubric_criteria` dengan bobot `weight`, `rubric_levels` dengan `score_percentage`, dan `rubric_assessments` ber-unique `['submission_id', 'rubric_criterion_id']`) sehingga skema inti tetap utuh.
+  2. **Otorisasi & Validasi (`RubricPolicy` + `RubricController`):** Pengelolaan & penghapusan dibatasi hanya untuk Admin atau Dosen pengampu mata kuliah terkait (`RubricPolicy@manage/@delete`), sementara Mahasiswa peserta tugas non-draft hanya dapat melihat rincian penilaian miliknya sendiri (`view`). Saat menyimpan (`RubricController::store()`), total bobot seluruh kriteria divalidasi harus tepat **`100%`** dan setiap ID kriteria/level dicek kepemilikannya terhadap `$existingCriteriaIds`/`$existingLevelIds` milik rubrik terkait.
+  3. **Hitung Nilai Otomatis & Transaksional:** Saat dosen menilai di `SubmissionController::grade()`, skor tiap kriteria dihitung satu sumber di model `RubricCriterion::calculateScore()` (`round((weight/100) * (score_percentage/100) * maxScore, 2)`), lalu disimpan bersamaan ke `rubric_assessments` dan `grades` di dalam `DB::transaction()` sebelum memicu `event(new SubmissionGraded($submission))`.
+  4. **Kunci Integritas (`Rubric::isAssessed()`):** Jika rubrik sudah pernah dipakai menilai di `rubric_assessments`, rubrik otomatis dikunci dari pengubahan maupun penghapusan (baru terbuka kembali jika nilai dihapus lewat `SubmissionController::destroyGrade()` yang ikut membersihkan `rubricAssessments()`).
+* *(Cadangan kedua yang juga dikuasai: **REST API v1 Sanctum & Autentikasi Web** karya **Chiko** pada `routes/api.php`, `bootstrap/app.php`, `AuthController`, dan `Api\SubmissionController`.)*
+
+---
+
+### 5. Tunjukkan bahwa tabel pembagian di README cocok dengan `git shortlog`
+* **Perintah Verifikasi di Terminal:**
+  ```powershell
+  git shortlog -sn HEAD
+  ```
+* **Keluaran Aktual Repositori (`282` Total Commit pasca `PR #85`):**
+  ```text
+  96  chikoci
+  67  BellaAlviana
+  56  Armansyah
+  37  Dawassss
+  21  DawwasErry
+   4  kuahtelor
+   1  lalacantiks
+  ```
+* **Pencocokan dengan Tabel `## Anggota` di [`README.md`](../../README.md#L9-L19):**
+  1. **Chiko Dhiva Pramana** (`chikoci`) = **`96` commit** → sesuai peran Project Lead, Auth, REST API v1, Docker/Railway, N+1 pengguna, & audit Minggu 15.
+  2. **Bella Alviana** (`BellaAlviana` `67` + `lalacantiks` `1`) = **`68` commit** → sesuai peran Modul Mata Kuliah, Materi Privat, Lonceng Notifikasi, Rekap Pengumpulan, & UI/UX responsif (`PR #85`).
+  3. **Armansyah** (`Armansyah` `56` + `kuahtelor` `4`) = **`60` commit** → sesuai peran `UserPolicy`/Keamanan, `test-authz.sh`, CI GitHub Actions, Event/Listener Queue, Cache Dashboard, & backend Rubrik Penilaian Bertingkat.
+  4. **Dawwas Eryansyah Pratama** (`Dawassss` `37` + `DawwasErry` `21`) = **`58` commit** → sesuai peran Modul Tugas, Pengumpulan & Penilaian, Rekap & Transkrip Nilai, Index Performa, Error `419`/`500`, Konsistensi WITA/Indonesia, Mobile UX, Review Merge PR, Uji Produksi (`docs/integrasi.md`), & Laporan Akhir (`docs/LaporanProyek.md`).
+* **Catatan Keterbukaan:** Ketiga alias akun lokal/GitHub yang muncul (`DawwasErry`, `kuahtelor`, `lalacantiks`) dicantumkan secara eksplisit pada `README.md` dan Bab 9 `docs/LaporanProyek.md`. *(Setelah commit dokumentasi final pada cabang `dawwas` ini di-push dan di-merge ke `main`, jumlah commit Dawwas akan bertambah secara wajar sesuai riwayat commit Minggu 15.)*
+
+---
+
+### 6. Seluruh test hijau? Tunjukkan keluaran CI terakhir
+* **Hasil Uji Otomatis Terkini (MySQL `8.0.46` terisolasi pasca `PR #85`):**
+  ```text
+  Tests:    110 passed (452 assertions)
+  Duration: 13.83s
+  ```
+  * Terdiri atas 10 berkas test: `AuthzTest` (42), `PrioritySecurityAndFlowTest` (13), `NotificationQueueTest` (13), `ApiTest` (11), `RubricTieredGradingTest` (11), `FileStorageTest` (9), `EnrollmentAndGradingTest` (7), `ProductionAndSeedingIntegrityTest` (2), `ExampleTest` (1), dan `Unit\ExampleTest` (1).
+  * `php artisan view:cache` & `view:clear` → **0 syntax error**.
+* **Bukti Keluaran CI GitHub Actions Terakhir (`.github/workflows/ci.yml`):**
+  * Tangkapan layar bukti hijau CI tersedia pada [`docs/img/ci-github-actions.jpg`](../img/ci-github-actions.jpg) (`chikoci/kampuslms-kelompok-02`, job `laravel-tests` sukses dalam **`1m 1s`** di atas `ubuntu-latest` + PHP `8.4` + service `mysql:8.0`, menjalankan `migrate:fresh --seed --force`, `php artisan test`, dan `./scripts/test-authz.sh`).
+  * Saat Checkpoint berlangsung, tunjukkan juga tab **Actions** pada repositori GitHub `https://github.com/chikoci/kampuslms-kelompok-02/actions` untuk menampilkan status run terbaru yang bercentang hijau.
+
