@@ -161,6 +161,10 @@ class AuthzTest extends TestCase
         $loginPage->assertStatus(200);
         $loginPage->assertSee('id="flashToastStack"', false);
         $loginPage->assertSee('Anda telah berhasil keluar.');
+        $loginPage->assertDontSee('Akun Demo Praktikum');
+        $loginPage->assertDontSee("fillDemo('mahasiswa@kampuslms.test', 'password')", false);
+        $loginPage->assertSee("fillDemo('mahasiswa@kampuslms.test')", false);
+        $loginPage->assertSee('password-toggle-btn', false);
     }
 
     // ==========================================
@@ -616,7 +620,8 @@ class AuthzTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get('/register');
         $response->assertStatus(200)
-            ->assertSee('Registrasi Pengguna Baru');
+            ->assertSee('Registrasi Pengguna Baru')
+            ->assertSee('password-toggle-btn', false);
     }
 
     public function test_non_admin_cannot_access_register_page(): void

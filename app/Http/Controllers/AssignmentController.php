@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\AssignmentPublished;
+use App\Http\Controllers\Concerns\PreventsDuplicateFormSubmission;
 use App\Models\Assignment;
 use App\Models\Course;
 use Illuminate\Http\Request;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Gate;
 
 class AssignmentController extends Controller
 {
+    use PreventsDuplicateFormSubmission;
+
     /**
      * Menampilkan daftar tugas untuk mata kuliah tertentu.
      */
@@ -34,11 +37,13 @@ class AssignmentController extends Controller
     /**
      * Menampilkan formulir penambahan tugas baru.
      */
-    public function create(Course $course)
+    public function create(Request $request, Course $course)
     {
         Gate::authorize('create', [Assignment::class, $course]);
 
-        return view('assignments.create', compact('course'));
+        $createToken = $this->issueCreateFormToken($request, "assignments.create.{$course->id}");
+
+        return view('assignments.create', compact('course', 'createToken'));
     }
 
     /**
@@ -56,6 +61,11 @@ class AssignmentController extends Controller
             'allow_late' => ['boolean'],
             'status' => ['required', 'in:draft,published,closed'],
         ]);
+
+        if ($this->isDuplicateCreateFormSubmission($request, "assignments.create.{$course->id}")) {
+            return redirect()->route('courses.show', $course)
+                ->with('info', 'Tugas tersebut sudah tersimpan sebelumnya.');
+        }
 
         $validated['created_by'] = auth()->id() ?? $course->lecturer_id;
         $validated['instructions'] = $validated['instructions'] ?? '';
@@ -105,6 +115,11 @@ class AssignmentController extends Controller
             'allow_late' => ['boolean'],
             'status' => ['required', 'in:draft,published,closed'],
         ]);
+
+        if ($this->isDuplicateCreateFormSubmission($request, "assignments.create.{$course->id}")) {
+            return redirect()->route('courses.show', $course)
+                ->with('info', 'Tugas tersebut sudah tersimpan sebelumnya.');
+        }
 
         $validated['instructions'] = $validated['instructions'] ?? '';
         $wasDraft = $assignment->status === 'draft';

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\PreventsDuplicateFormSubmission;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    use PreventsDuplicateFormSubmission;
+
     /**
      * Menampilkan halaman formulir login.
      */
@@ -84,11 +87,13 @@ class AuthController extends Controller
     /**
      * Menampilkan form registrasi pengguna baru (Khusus Admin).
      */
-    public function showRegisterForm()
+    public function showRegisterForm(Request $request)
     {
         Gate::authorize('create', User::class);
 
-        return view('auth.register');
+        $createToken = $this->issueCreateFormToken($request, 'auth.register');
+
+        return view('auth.register', compact('createToken'));
     }
 
     /**
@@ -105,6 +110,11 @@ class AuthController extends Controller
             'role' => ['required', 'string', 'in:admin,dosen,mahasiswa'],
             'nim_nip' => ['nullable', 'string', 'max:30', 'unique:users,nim_nip'],
         ]);
+
+        if ($this->isDuplicateCreateFormSubmission($request, 'auth.register')) {
+            return redirect()->route('users.index')
+                ->with('info', 'Pengguna tersebut sudah terdaftar sebelumnya.');
+        }
 
         $user = new User([
             'name' => $validated['name'],

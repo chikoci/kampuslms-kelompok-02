@@ -12,8 +12,11 @@
             <p style="color: #6b7280; font-size: 0.875rem;">Mata Kuliah: <strong>{{ $course->name }} ({{ $course->code }})</strong></p>
         </div>
 
-        <form action="{{ route('courses.materials.store', $course) }}" method="POST" enctype="multipart/form-data">
+        <form id="materialCreateForm" action="{{ route('courses.materials.store', $course) }}" method="POST" enctype="multipart/form-data" data-prevent-resubmit="1" data-has-errors="{{ $errors->any() ? '1' : '0' }}">
             @csrf
+            @if (! empty($createToken))
+                <input type="hidden" name="_create_token" value="{{ $createToken }}">
+            @endif
             <div style="margin-bottom: 1.25rem;">
                 <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem;">Judul Materi <span style="color: #dc2626;">*</span></label>
                 <input type="text" name="title" value="{{ old('title') }}" required class="form-control" placeholder="Contoh: Pertemuan 09 - Unggah Berkas dan Keamanan" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
@@ -81,6 +84,8 @@
                     linkContainer.style.display = 'none';
                 }
             }
+
+            document.getElementById('materialCreateForm')?.addEventListener('lms:form-reset', toggleMaterialInputs);
         </script>
     </div>
 </x-layout>

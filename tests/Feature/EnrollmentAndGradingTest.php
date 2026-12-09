@@ -5,9 +5,13 @@ namespace Tests\Feature;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
+use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
+use App\Notifications\NewAssignmentNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class EnrollmentAndGradingTest extends TestCase
@@ -293,5 +297,123 @@ class EnrollmentAndGradingTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('courses.submissions', $this->course1))
             ->assertStatus(200);
+    }
+
+    /**
+     * Uji 7: Form create mengirim header no-store, tombol kembali mengarah ke backUrl eksplisit,
+     * dan token sekali pakai mencegah duplikasi materi, tugas, mata kuliah, maupun notifikasi.
+     */
+    public function test_create_forms_return_no_store_headers_and_prevent_duplicate_resubmission(): void
+    {
+        Notification::fake();
+        $this->course1->students()->attach($this->mhs1->id, ['enrolled_at' => now()]);
+
+        // 1. Cek halaman detail kelas bebas window.history.back() & memakai header no-store agar flash toast tidak terulang
+        $courseShow = $this->actingAs($this->dosen1)->get(route('courses.show', $this->course1));
+        $courseShow->assertStatus(200);
+        $this->assertNoStoreHeaders($courseShow);
+        $courseShow->assertDontSee('window.history.back()', false);
+
+        // 2. Uji Tambah Materi: header no-store + token sekali pakai anti-duplikasi
+        $materialCreate = $this->actingAs($this->dosen1)->get(route('courses.materials.create', $this->course1));
+        $materialCreate->assertStatus(200);
+        $this->assertNoStoreHeaders($materialCreate);
+        $materialCreate->assertDontSee('window.history.back()', false);
+        $materialToken = $this->extractCreateToken($materialCreate->getContent());
+
+        $materialPayload = [
+            '_create_token' => $materialToken,
+            'title' => 'Materi Sekali Simpan',
+            'type' => 'text',
+            'description' => 'Materi validasi idempotensi form create.',
+        ];
+
+        $this->actingAs($this->dosen1)
+            ->post(route('courses.materials.store', $this->course1), $materialPayload)
+            ->assertRedirect(route('courses.show', $this->course1))
+            ->assertSessionHas('success');
+
+        // Simulasi back + submit ulang memakai token form yang sama tidak boleh menyimpan materi ganda
+        $this->actingAs($this->dosen1)
+            ->post(route('courses.materials.store', $this->course1), $materialPayload)
+            ->assertRedirect(route('courses.show', $this->course1))
+            ->assertSessionHas('info');
+
+        $this->assertSame(1, Material::where('course_id', $this->course1->id)->where('title', 'Materi Sekali Simpan')->count());
+
+        // 3. Uji Tambah Tugas: header no-store + token sekali pakai anti-duplikasi tugas & notifikasi
+        $assignmentCreate = $this->actingAs($this->dosen1)->get(route('courses.assignments.create', $this->course1));
+        $assignmentCreate->assertStatus(200);
+        $this->assertNoStoreHeaders($assignmentCreate);
+        $assignmentToken = $this->extractCreateToken($assignmentCreate->getContent());
+
+        $assignmentPayload = [
+            '_create_token' => $assignmentToken,
+            'title' => 'Tugas Sekali Simpan',
+            'instructions' => 'Kerjakan tepat waktu.',
+            'due_at' => now()->addDays(2)->format('Y-m-d\TH:i'),
+            'max_score' => 100,
+            'allow_late' => '1',
+            'status' => 'published',
+        ];
+
+        $this->actingAs($this->dosen1)
+            ->post(route('courses.assignments.store', $this->course1), $assignmentPayload)
+            ->assertRedirect(route('courses.show', $this->course1))
+            ->assertSessionHas('success');
+
+        $this->actingAs($this->dosen1)
+            ->post(route('courses.assignments.store', $this->course1), $assignmentPayload)
+            ->assertRedirect(route('courses.show', $this->course1))
+            ->assertSessionHas('info');
+
+        $this->assertSame(1, Assignment::where('course_id', $this->course1->id)->where('title', 'Tugas Sekali Simpan')->count());
+        Notification::assertSentToTimes($this->mhs1, NewAssignmentNotification::class, 1);
+
+        // 4. Uji Tambah Mata Kuliah (Admin): header no-store + token sekali pakai
+        $courseCreate = $this->actingAs($this->admin)->get(route('courses.create'));
+        $courseCreate->assertStatus(200);
+        $this->assertNoStoreHeaders($courseCreate);
+        $courseToken = $this->extractCreateToken($courseCreate->getContent());
+
+        $this->actingAs($this->admin)->post(route('courses.store'), [
+            '_create_token' => $courseToken,
+            'code' => 'SI901',
+            'name' => 'Mata Kuliah Sekali Simpan',
+            'sks' => 3,
+            'lecturer_id' => $this->dosen1->id,
+            'status' => 'active',
+        ])->assertRedirect(route('courses.index'))
+            ->assertSessionHas('success');
+
+        $this->actingAs($this->admin)->post(route('courses.store'), [
+            '_create_token' => $courseToken,
+            'code' => 'SI902',
+            'name' => 'Mata Kuliah Sekali Simpan',
+            'sks' => 3,
+            'lecturer_id' => $this->dosen1->id,
+            'status' => 'active',
+        ])->assertRedirect(route('courses.index'))
+            ->assertSessionHas('info');
+
+        $this->assertDatabaseMissing('courses', ['code' => 'SI902']);
+    }
+
+    private function assertNoStoreHeaders(TestResponse $response): void
+    {
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('no-cache', $cacheControl);
+        $this->assertStringContainsString('must-revalidate', $cacheControl);
+        $this->assertStringContainsString('max-age=0', $cacheControl);
+        $this->assertSame('no-cache', $response->headers->get('Pragma'));
+    }
+
+    private function extractCreateToken(string $html): string
+    {
+        $matched = preg_match('/name="_create_token"\s+value="([^"]+)"/', $html, $matches);
+        $this->assertSame(1, $matched);
+
+        return $matches[1];
     }
 }
