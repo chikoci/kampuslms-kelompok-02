@@ -46,14 +46,16 @@
                     <label for="password" style="display: block; font-size: 0.875rem; font-weight: 600; color: #1e293b; margin-bottom: 0.4rem;">
                         Kata Sandi Baru <span style="color: #dc2626;">*</span>
                     </label>
-                    <input type="password" 
-                           name="password" 
-                           id="password" 
-                           class="filter-search-input @error('password') is-invalid @enderror" 
-                           placeholder="Minimal 8 karakter" 
-                           required 
-                           autofocus 
-                           style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
+                    <x-password-field>
+                        <input type="password" 
+                               name="password" 
+                               id="password" 
+                               class="filter-search-input @error('password') is-invalid @enderror" 
+                               placeholder="Minimal 8 karakter" 
+                               required 
+                               autofocus 
+                               style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
+                    </x-password-field>
                     @error('password')
                         <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.35rem; font-weight: 500;">{{ $message }}</p>
                     @enderror
@@ -64,13 +66,15 @@
                     <label for="password_confirmation" style="display: block; font-size: 0.875rem; font-weight: 600; color: #1e293b; margin-bottom: 0.4rem;">
                         Konfirmasi Kata Sandi Baru <span style="color: #dc2626;">*</span>
                     </label>
-                    <input type="password" 
-                           name="password_confirmation" 
-                           id="password_confirmation" 
-                           class="filter-search-input" 
-                           placeholder="Ulangi kata sandi baru" 
-                           required 
-                           style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
+                    <x-password-field>
+                        <input type="password" 
+                               name="password_confirmation" 
+                               id="password_confirmation" 
+                               class="filter-search-input" 
+                               placeholder="Ulangi kata sandi baru" 
+                               required 
+                               style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
+                    </x-password-field>
                 </div>
 
                 {{-- Tombol Simpan --}}

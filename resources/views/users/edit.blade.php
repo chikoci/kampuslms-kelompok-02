@@ -68,7 +68,9 @@
 
             <div class="form-group">
                 <label for="password" class="form-label">Kata Sandi Baru (Opsional)</label>
-                <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Kosongkan jika tidak ingin mengubah kata sandi">
+                <x-password-field>
+                    <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Kosongkan jika tidak ingin mengubah kata sandi">
+                </x-password-field>
                 <p class="form-hint">Isi minimal 6 karakter hanya bila ingin mengganti kata sandi pengguna.</p>
                 @error('password')
                     <p class="form-error">{{ $message }}</p>

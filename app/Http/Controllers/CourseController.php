@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\PreventsDuplicateFormSubmission;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
+    use PreventsDuplicateFormSubmission;
+
     /**
      * Menampilkan daftar mata kuliah dengan penyaringan di level query.
      * Mahasiswa hanya melihat mata kuliah yang diikutinya.
@@ -44,13 +47,14 @@ class CourseController extends Controller
     /**
      * Menampilkan formulir penambahan mata kuliah baru.
      */
-    public function create()
+    public function create(Request $request)
     {
         Gate::authorize('create', Course::class);
 
         $lecturers = User::where('role', 'dosen')->orderBy('name')->get();
+        $createToken = $this->issueCreateFormToken($request, 'courses.create');
 
-        return view('courses.create', compact('lecturers'));
+        return view('courses.create', compact('lecturers', 'createToken'));
     }
 
     /**
@@ -59,6 +63,11 @@ class CourseController extends Controller
     public function store(StoreCourseRequest $request)
     {
         Gate::authorize('create', Course::class);
+
+        if ($this->isDuplicateCreateFormSubmission($request, 'courses.create')) {
+            return redirect()->route('courses.index')
+                ->with('info', 'Mata kuliah tersebut sudah tersimpan sebelumnya.');
+        }
 
         Course::create($request->validated());
 

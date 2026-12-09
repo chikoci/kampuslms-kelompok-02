@@ -44,13 +44,15 @@
                             </a>
                         @endif
                     </div>
-                    <input type="password" 
-                           name="password" 
-                           id="password" 
-                           class="filter-search-input @error('password') is-invalid @enderror" 
-                           placeholder="Masukkan kata sandi Anda"  
-                           required 
-                           style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
+                    <x-password-field>
+                        <input type="password" 
+                               name="password" 
+                               id="password" 
+                               class="filter-search-input @error('password') is-invalid @enderror" 
+                               placeholder="Masukkan kata sandi Anda"  
+                               required 
+                               style="padding-left: 1.15rem; height: 48px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.9rem;">
+                    </x-password-field>
                     @error('password')
                         <p style="color: #dc2626; font-size: 0.75rem; margin-top: 0.35rem; font-weight: 500;">{{ $message }}</p>
                     @enderror
@@ -70,20 +72,16 @@
                 </button>
             </form>
 
-            {{-- Catatan Akun Mahasiswa Terdaftar Oleh Admin --}}
+            {{-- Bantuan Cepat Pengisian Email Akun --}}
             <div style="margin-top: 2rem; padding-top: 1.25rem; border-top: 1px dashed #e2e8f0; text-align: center;">
-                <p style="font-size: 0.8rem; color: #64748b; margin: 0 0 0.5rem 0; font-weight: 500;">
-                    Akun Demo Praktikum (Kata sandi: <code style="background: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 700; color: #0f172a;">password</code>):
-                </p>
-                {{-- Bantuan Cepat Pengujian Akun Praktikum --}}
                 <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
-                    <button type="button" onclick="fillDemo('mahasiswa@kampuslms.test', 'password')" class="btn-open-class" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; border-radius: 8px;">
+                    <button type="button" onclick="fillDemo('mahasiswa@kampuslms.test')" class="btn-open-class" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; border-radius: 8px;">
                         🎓 Akun Mahasiswa
                     </button>
-                    <button type="button" onclick="fillDemo('dosen@kampuslms.test', 'password')" class="btn-open-class" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; border-radius: 8px;">
+                    <button type="button" onclick="fillDemo('dosen@kampuslms.test')" class="btn-open-class" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; border-radius: 8px;">
                         👨‍🏫 Akun Dosen
                     </button>
-                    <button type="button" onclick="fillDemo('admin@kampuslms.test', 'password')" class="btn-open-class" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; border-radius: 8px;">
+                    <button type="button" onclick="fillDemo('admin@kampuslms.test')" class="btn-open-class" style="font-size: 0.75rem; padding: 0.25rem 0.7rem; border-radius: 8px;">
                         ⚙️ Akun Admin
                     </button>
                 </div>
@@ -114,11 +112,15 @@
         </div>
     </div>
 
-    {{-- Script Bantuan Cepat Pengujian Akun Demo --}}
+    {{-- Script Bantuan Cepat Pengisian Email Akun --}}
     <script>
-        function fillDemo(email, password) {
+        function fillDemo(email) {
             document.getElementById('email').value = email;
-            document.getElementById('password').value = password;
+            const passwordInput = document.getElementById('password');
+            if (passwordInput) {
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
         }
     </script>
 

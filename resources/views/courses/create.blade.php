@@ -17,8 +17,11 @@
     </div>
 
     <div class="form-card" style="margin-top: 0;">
-        <form action="{{ route('courses.store') }}" method="POST">
+        <form action="{{ route('courses.store') }}" method="POST" data-prevent-resubmit="1" data-has-errors="{{ $errors->any() ? '1' : '0' }}">
             @csrf
+            @if (! empty($createToken))
+                <input type="hidden" name="_create_token" value="{{ $createToken }}">
+            @endif
 
             <div class="form-group">
                 <label for="code" class="form-label">Kode Mata Kuliah <span style="color: #dc2626;">*</span></label>

@@ -7455,3 +7455,71 @@ nav[role="navigation"] svg,
         border-radius: 7px;
     }
 }
+
+/* =========================================================
+   PASSWORD VISIBILITY TOGGLE (EYE ICON)
+   ========================================================= */
+.password-field-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.password-field-wrap > input.form-control,
+.password-field-wrap > input.filter-search-input,
+.password-field-wrap > input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 2.85rem !important;
+}
+
+.password-field-wrap > input::-ms-reveal,
+.password-field-wrap > input::-ms-clear {
+    display: none;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+    color: #1e293b;
+    background-color: #f1f5f9;
+}
+
+.password-toggle-btn:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+}
+
+.password-toggle-btn .icon-eye-off {
+    display: none;
+}
+
+.password-toggle-btn[aria-pressed="true"] {
+    color: #2563eb;
+}
+
+.password-toggle-btn[aria-pressed="true"] .icon-eye-open {
+    display: none;
+}
+
+.password-toggle-btn[aria-pressed="true"] .icon-eye-off {
+    display: block;
+}

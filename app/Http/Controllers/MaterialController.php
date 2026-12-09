@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\PreventsDuplicateFormSubmission;
 use App\Http\Controllers\Concerns\ValidatesUploadedFiles;
 use App\Models\Course;
 use App\Models\Material;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 class MaterialController extends Controller
 {
+    use PreventsDuplicateFormSubmission;
     use ValidatesUploadedFiles;
 
     /**
@@ -28,11 +30,13 @@ class MaterialController extends Controller
     /**
      * Menampilkan form tambah materi.
      */
-    public function create(Course $course)
+    public function create(Request $request, Course $course)
     {
         Gate::authorize('create', [Material::class, $course]);
 
-        return view('materials.create', compact('course'));
+        $createToken = $this->issueCreateFormToken($request, "materials.create.{$course->id}");
+
+        return view('materials.create', compact('course', 'createToken'));
     }
 
     /**
@@ -67,6 +71,11 @@ class MaterialController extends Controller
             'file.max' => 'Ukuran berkas materi tidak boleh melebihi 20 MB.',
             'external_url.required_if' => 'Silakan masukkan tautan eksternal yang valid.',
         ]);
+
+        if ($this->isDuplicateCreateFormSubmission($request, "materials.create.{$course->id}")) {
+            return redirect()->route('courses.show', $course)
+                ->with('info', 'Materi tersebut sudah tersimpan sebelumnya.');
+        }
 
         $filePath = null;
         $originalName = null;

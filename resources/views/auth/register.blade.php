@@ -15,8 +15,11 @@
     </div>
 
     <div class="form-card" style="margin-top: 0;">
-        <form action="{{ route('register.store') }}" method="POST">
+        <form action="{{ route('register.store') }}" method="POST" data-prevent-resubmit="1" data-has-errors="{{ $errors->any() ? '1' : '0' }}">
             @csrf
+            @if (! empty($createToken))
+                <input type="hidden" name="_create_token" value="{{ $createToken }}">
+            @endif
 
             <div class="form-grid-2">
                 <div class="form-group">
@@ -63,7 +66,9 @@
             <div class="form-grid-2">
                 <div class="form-group">
                     <label for="password" class="form-label">Kata Sandi Awal <span style="color: #dc2626;">*</span></label>
-                    <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required>
+                    <x-password-field>
+                        <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required>
+                    </x-password-field>
                     @error('password')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
@@ -71,7 +76,9 @@
 
                 <div class="form-group">
                     <label for="password_confirmation" class="form-label">Konfirmasi Kata Sandi Awal <span style="color: #dc2626;">*</span></label>
-                    <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" placeholder="Ulangi kata sandi awal" required>
+                    <x-password-field>
+                        <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" placeholder="Ulangi kata sandi awal" required>
+                    </x-password-field>
                 </div>
             </div>
 

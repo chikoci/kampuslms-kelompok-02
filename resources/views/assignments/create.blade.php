@@ -12,8 +12,11 @@
             <p>Mata Kuliah: <strong>{{ $course->name }} ({{ $course->code }})</strong></p>
         </div>
 
-        <form action="{{ route('courses.assignments.store', $course) }}" method="POST">
+        <form action="{{ route('courses.assignments.store', $course) }}" method="POST" data-prevent-resubmit="1" data-has-errors="{{ $errors->any() ? '1' : '0' }}">
             @csrf
+            @if (! empty($createToken))
+                <input type="hidden" name="_create_token" value="{{ $createToken }}">
+            @endif
             <div class="assignment-form-group">
                 <label class="assignment-form-label">Judul Tugas <span>*</span></label>
                 <input type="text" name="title" value="{{ old('title') }}" required class="form-control assignment-form-input" placeholder="Contoh: Tugas 2 - Implementasi Policy dan RBAC">

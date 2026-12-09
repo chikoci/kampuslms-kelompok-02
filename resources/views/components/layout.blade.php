@@ -222,7 +222,6 @@
                             <div class="nav-back-row">
                                 <a href="{{ $backUrl }}"
                                    class="btn-back-action"
-                                   onclick="if (window.history.length > 1 && document.referrer && document.referrer.indexOf(window.location.host) !== -1) { event.preventDefault(); window.history.back(); }"
                                    title="Kembali ke halaman sebelumnya">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="m15 18-6-6 6-6"/>
@@ -357,6 +356,16 @@
 @endauth
 
 <script>
+    function clearTransientBanners() {
+        const stack = document.getElementById('flashToastStack');
+        if (stack) {
+            stack.remove();
+        }
+        document.querySelectorAll('.flash-form-errors').forEach(function (el) {
+            el.remove();
+        });
+    }
+
     function dismissFlashToast(el) {
         if (!el || el.classList.contains('is-hiding')) return;
         el.classList.add('is-hiding');
@@ -367,6 +376,24 @@
                 stack.remove();
             }
         }, 220);
+    }
+
+    function resetSubmittedFormState(form, shouldResetValues) {
+        if (!form) return;
+        delete form.dataset.submitting;
+
+        form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) {
+            btn.disabled = false;
+            if (btn.tagName === 'BUTTON' && typeof btn.dataset.originalHtml === 'string') {
+                btn.innerHTML = btn.dataset.originalHtml;
+                delete btn.dataset.originalHtml;
+            }
+        });
+
+        if (shouldResetValues && form.dataset.hasErrors !== '1') {
+            form.reset();
+            form.dispatchEvent(new CustomEvent('lms:form-reset'));
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -384,6 +411,76 @@
                     dismissFlashToast(toast);
                 }, 2000);
             });
+        });
+
+        document.querySelectorAll('form[data-prevent-resubmit="1"]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (form.dataset.submitting === 'true') {
+                    event.preventDefault();
+                    return;
+                }
+                form.dataset.submitting = 'true';
+                form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) {
+                    if (btn.tagName === 'BUTTON') {
+                        btn.dataset.originalHtml = btn.innerHTML;
+                        btn.textContent = 'Menyimpan...';
+                    }
+                    btn.disabled = true;
+                });
+            });
+        });
+    });
+
+    function resetPasswordVisibility() {
+        document.querySelectorAll('.password-field-wrap').forEach(function (wrap) {
+            const input = wrap.querySelector('input');
+            const toggleBtn = wrap.querySelector('.password-toggle-btn');
+            if (input) {
+                input.type = 'password';
+            }
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-pressed', 'false');
+                toggleBtn.setAttribute('aria-label', 'Tampilkan kata sandi');
+                toggleBtn.setAttribute('title', 'Tampilkan kata sandi');
+            }
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        const toggleBtn = event.target.closest('.password-toggle-btn');
+        if (!toggleBtn) return;
+
+        const wrap = toggleBtn.closest('.password-field-wrap');
+        const input = wrap ? wrap.querySelector('input') : null;
+        if (!input) return;
+
+        const showPassword = input.type === 'password';
+        input.type = showPassword ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+        const label = showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+        toggleBtn.setAttribute('aria-label', label);
+        toggleBtn.setAttribute('title', label);
+    });
+
+    window.addEventListener('pagehide', function () {
+        clearTransientBanners();
+        resetPasswordVisibility();
+    });
+
+    window.addEventListener('pageshow', function (event) {
+        const navEntries = (window.performance && window.performance.getEntriesByType)
+            ? window.performance.getEntriesByType('navigation')
+            : [];
+        const isBackForward = Boolean(event.persisted)
+            || (navEntries.length > 0 && navEntries[0].type === 'back_forward');
+
+        if (isBackForward) {
+            clearTransientBanners();
+            resetPasswordVisibility();
+        }
+
+        document.querySelectorAll('form[data-prevent-resubmit="1"]').forEach(function (form) {
+            resetSubmittedFormState(form, isBackForward);
         });
     });
 </script>
