@@ -204,3 +204,30 @@ Aplikasi diuji langsung menggunakan browser ponsel oleh seluruh 4 anggota kelomp
 3. **Pengujian 3 (Bella):** Tampilan Halaman Login dan Alert Notifikasi Keluar pada Android Google Chrome. Form login dan ilustrasi maskot proporsional di layar sentuh.
 4. **Pengujian 4 (Dawwas):** Tampilan Dashboard Dosen pada iPhone (iOS Mobile Safari). Membuktikan kompatibilitas lintas mesin peramban (Blink dan WebKit).
 
+---
+
+## 8. Pengelolaan Antrean & Notifikasi di Lingkungan PaaS Railway (`Queue Worker`)
+Pada arsitektur VPS Linux standar (panduan Modul Minggu 12), antrean `database` (`QUEUE_CONNECTION=database`) dijalankan sebagai daemon latar belakang memakai **Supervisor** (`supervisorctl status`), dan skrip `deploy.sh` telah menyiapkan perintah `php artisan queue:restart` untuk memuat ulang kode worker setelah deployment.
+
+Berbeda dengan VPS tradisional, aplikasi produksi KampusLMS dijalankan pada **Railway Cloud Platform (PaaS Docker)** memakai satu container web (`Dockerfile` & `docker/entrypoint.sh`) yang proses utamanya adalah `exec apache2-foreground` (tanpa daemon `supervisord` di dalam container web tersebut). Oleh karena itu:
+1. Pada kode aplikasi, `config/queue.php` dan `.env.example` tetap menggunakan `QUEUE_CONNECTION=database`, sementara listener `SendAssignmentNotification` dan `SendGradeNotification` tetap mengimplementasikan `ShouldQueue` dengan `$tries = 3`, `$backoff = 10`, serta pencatatan error `failed()` ke `storage/logs/laravel.log`.
+2. Di lingkungan Railway, pemrosesan notifikasi dijalankan tanpa bergantung pada Supervisor lokal container web:
+   - Melalui service worker terpisah (`php artisan queue:work --tries=3 --backoff=10`) yang membaca tabel `jobs` pada MySQL Managed Railway yang sama, **atau** melalui konfigurasi variabel environment `QUEUE_CONNECTION` pada dashboard Railway bila dijalankan pada container tunggal.
+   - Pastikan sebelum demonstrasi UAS, status notifikasi pada Railway telah diverifikasi aktif (notifikasi tugas baru & nilai keluar muncul di lonceng mahasiswa tanpa menumpuk di tabel `jobs`).
+
+---
+
+## 9. Kredensial Akun Demo Produksi (Bagian 4.4 Spesifikasi & Checklist Minggu 12)
+Sesuai Bagian 4.4 `01-spesifikasi-proyek-kampuslms.md` dan daftar periksa keamanan Minggu 12, alamat surel demo tetap dipertahankan agar penguji tidak perlu menebak akun, sedangkan **kata sandi pada server produksi telah diganti dari bawaan seeder (`password`)** serta dicatat secara khusus di dokumen ini (bukan di `README.md` publik):
+
+| Peran | Alamat Email | Kata Sandi Lokal / CI | Kata Sandi Server Produksi (Railway) |
+|---|---|---|---|
+| **Administrator** | `admin@kampuslms.test` | `password` *(di `DemoAccountSeeder`)* | `kelompok2` |
+| **Dosen Pengampu** | `dosen@kampuslms.test` | `password` *(di `DemoAccountSeeder`)* | `kelompok2` |
+| **Mahasiswa** | `mahasiswa@kampuslms.test` | `password` *(di `DemoAccountSeeder`)* | `kelompok2` |
+
+> **Catatan Operasional:**
+> - Ketiga akun di server produksi (`https://kampuslms-kelompok-02.up.railway.app`) telah diverifikasi berhasil masuk memakai kata sandi `kelompok2` (sedangkan kata sandi `'password'` telah ditolak).
+> - Skrip `scripts/test-authz.sh` baris `102-104` tetap memakai `'password'` untuk kebutuhan pengujian otomatis lokal dan CI GitHub Actions (`DemoAccountSeeder`). Apabila dijalankan langsung terhadap server produksi setelah perubahan kata sandi ini, ubah sementara variabel kata sandinya ke `kelompok2` atau uji langsung melalui browser/Postman memakai tabel di atas.
+
+
