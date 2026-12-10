@@ -284,4 +284,24 @@ class FileStorageTest extends TestCase
         $response->assertSessionHasErrors('file');
         $this->assertEquals('Materi Awal', $material->fresh()->title);
     }
+
+    public function test_oversized_post_payload_returns_custom_413_response(): void
+    {
+        $hugeBytes = (string) (500 * 1024 * 1024); // 500 MB (pasti melampaui post_max_size PHP)
+
+        $webResponse = $this->actingAs($this->dosen)
+            ->withServerVariables(['CONTENT_LENGTH' => $hugeBytes])
+            ->post("/courses/{$this->course->id}/materials");
+
+        $webResponse->assertStatus(413)
+            ->assertSee('413 - Ukuran Berkas Terlalu Besar');
+
+        $apiResponse = $this->withServerVariables(['CONTENT_LENGTH' => $hugeBytes])
+            ->postJson('/api/v1/auth/login');
+
+        $apiResponse->assertStatus(413)
+            ->assertJson([
+                'message' => 'Ukuran berkas melebihi batas maksimum yang diizinkan server.',
+            ]);
+    }
 }
