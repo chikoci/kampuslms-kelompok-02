@@ -15,6 +15,15 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# 1b. Konfigurasi batas unggahan PHP produksi (materi maks 20 MB, tugas maks 5 MB) & matikan display_errors ke browser
+RUN { \
+    echo 'display_errors = Off'; \
+    echo 'display_startup_errors = Off'; \
+    echo 'log_errors = On'; \
+    echo 'upload_max_filesize = 25M'; \
+    echo 'post_max_size = 30M'; \
+    } > /usr/local/etc/php/conf.d/uploads.ini
+
 # 2. Konfigurasi Apache: aktifkan mod_rewrite, pastikan hanya mpm_prefork yang aktif (hindari error More than one MPM loaded)
 RUN a2enmod rewrite \
     && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* \
