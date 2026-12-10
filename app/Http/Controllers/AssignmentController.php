@@ -116,11 +116,6 @@ class AssignmentController extends Controller
             'status' => ['required', 'in:draft,published,closed'],
         ]);
 
-        if ($this->isDuplicateCreateFormSubmission($request, "assignments.create.{$course->id}")) {
-            return redirect()->route('courses.show', $course)
-                ->with('info', 'Tugas tersebut sudah tersimpan sebelumnya.');
-        }
-
         $validated['instructions'] = $validated['instructions'] ?? '';
         $wasDraft = $assignment->status === 'draft';
         $assignment->update($validated);
