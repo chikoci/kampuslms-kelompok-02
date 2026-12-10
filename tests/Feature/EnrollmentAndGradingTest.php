@@ -399,6 +399,47 @@ class EnrollmentAndGradingTest extends TestCase
         $this->assertDatabaseMissing('courses', ['code' => 'SI902']);
     }
 
+    /**
+     * Uji 8: Regresi pembaruan tugas (PUT /assignments/{assignment}) oleh dosen pengampu,
+     * termasuk penerbitan tugas dari draft ke published tanpa error server.
+     */
+    public function test_course_lecturer_can_update_assignment_and_publish_draft(): void
+    {
+        Notification::fake();
+        $this->course1->students()->attach($this->mhs1->id, ['enrolled_at' => now()]);
+
+        $assignment = Assignment::create([
+            'course_id' => $this->course1->id,
+            'created_by' => $this->dosen1->id,
+            'title' => 'Tugas Draf Awal',
+            'instructions' => 'Instruksi awal.',
+            'due_at' => now()->addDays(2),
+            'max_score' => 100,
+            'allow_late' => false,
+            'status' => 'draft',
+        ]);
+
+        $this->actingAs($this->dosen1)
+            ->put(route('assignments.update', $assignment), [
+                'title' => 'Tugas Setelah Diedit',
+                'instructions' => 'Instruksi terbaru yang diperbarui.',
+                'due_at' => now()->addDays(3)->format('Y-m-d\TH:i'),
+                'max_score' => 100,
+                'allow_late' => '1',
+                'status' => 'published',
+            ])
+            ->assertRedirect(route('assignments.show', $assignment))
+            ->assertSessionHas('success');
+
+        $assignment->refresh();
+        $this->assertSame('Tugas Setelah Diedit', $assignment->title);
+        $this->assertSame('Instruksi terbaru yang diperbarui.', $assignment->instructions);
+        $this->assertSame('published', $assignment->status);
+        $this->assertTrue($assignment->allow_late);
+
+        Notification::assertSentToTimes($this->mhs1, NewAssignmentNotification::class, 1);
+    }
+
     private function assertNoStoreHeaders(TestResponse $response): void
     {
         $cacheControl = (string) $response->headers->get('Cache-Control');

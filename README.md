@@ -119,7 +119,7 @@ Pengujian otomatis ini juga berjalan pada setiap Pull Request ke `main` melalui 
 ## Deployment
 
 Aplikasi produksi di-deploy secara otomatis dari branch `main` menggunakan **Docker** (`Dockerfile` & `docker/entrypoint.sh`) ke **Railway Cloud Platform**:
-* Startup kontainer menjalankan `php artisan migrate --force`, meng-cache konfigurasi/rute/view (`optimize`), merestart queue worker (`queue:restart`), serta menjalankan `DatabaseSeeder` secara idempoten hanya ketika tabel `users` masih kosong (mencegah duplikasi data demo saat redeploy).
+* Startup kontainer (`docker/entrypoint.sh`) membersihkan cache build lama (`config:clear`, `route:clear`, `view:clear`), menjalankan `php artisan migrate --force`, serta menjalankan `DatabaseSeeder` secara idempoten hanya ketika tabel `users` dan `courses` masih kosong (mencegah duplikasi data demo saat redeploy). Untuk deployment berbasis VPS standar, perintah caching produksi (`config:cache`, `route:cache`, `view:cache`, `event:cache`) dan `php artisan queue:restart` juga telah disiapkan pada skrip `deploy.sh`.
 * `DocumentRoot` diarahkan langsung ke `/var/www/html/public` sehingga `.env`, `storage/logs/laravel.log`, dan berkas unggahan privat di `storage/app/private` tertutup dari akses publik.
 * Langkah teknis lengkap, skrip `deploy.sh`, hasil audit `curl -I`, serta catatan *post-mortem* produksi tersedia di [`docs/deployment.md`](docs/deployment.md).
 

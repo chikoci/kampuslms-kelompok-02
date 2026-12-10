@@ -1,6 +1,6 @@
 {{-- Halaman Daftar Semua Pengumpulan Tugas pada Mata Kuliah (Khusus Dosen / Admin) --}}
 <x-layout title="Pengumpulan: {{ $course->name }} - KampusLMS"
-    :backUrl="route('dashboard')"
+    :backUrl="route('courses.show', $course)"
     :breadcrumbs="[
         ['label' => 'Dashboard', 'url' => route('dashboard')],
         ['label' => 'Mata Kuliah', 'url' => route('courses.index')],

@@ -377,8 +377,8 @@ Sesuai ketentuan **Bagian 6 Spesifikasi Proyek**, kelompok memutuskan untuk **ko
    - `Model::preventLazyLoading(! app()->isProduction())` diaktifkan di `AppServiceProvider::boot()` sehingga setiap kueri lazy loading langsung terdeteksi sejak development dan CI testing.
    - Menggunakan eager loading bertingkat (`with(['lecturer', 'materials.course', 'assignments.course'])` pada `CourseController::show()` serta `submissions.assignment.course` pada `AssignmentController::show()`), `withCount('submissions')`, paginasi adaptif (`15`/`25`/`50`) di `GradeController::courseGrades()` dan `SubmissionController::index()` disertai pembatasan lookup `whereIn('user_id', ...)`, dan pengurutan SQL `orderByDesc(Submission::selectRaw('1')...)`.
    - `Cache::remember(..., 10 menit)` hanya diterapkan pada metrik agregat statis (`dashboard.admin.metrics` & `dashboard.dosen.{id}.metrics`) lengkap dengan invalidasi otomatis di `Assignment::booted()`; sedangkan status pengumpulan mahasiswa, daftar pending penilaian dosen, dan nilai **sengaja tidak di-cache** untuk menghindari data usang.
-8. **Standarisasi Bahasa Indonesia, WITA, Error Pages, & Clean Look Mobile (`<= 768px`):**  
-   *Keputusan & Alasan:* Aplikasi diseragamkan penuh menggunakan Bahasa Indonesia dengan zona waktu `Asia/Makassar` (**WITA**) dan `Carbon::setLocale('id')`, tombol merusak diberi warna kontras merah muda dan konfirmasi, formulir wajib diberi penanda `*`, aksi Admin pada pengumpulan disamakan menjadi `Lihat →`, notifikasi flash memakai *floating toast* tanpa menyisakan alert statis saat login/logout, serta dilengkapi 4 halaman error kustom (`403`, `404`, `419`, `500`) dan *empty state* di seluruh halaman daftar. Khusus tampilan layar kecil dan tabel padat (`<= 768px`), dilakukan penyempurnaan di `public/css/style.css` dan Blade: mengganti `overflow-x: hidden` menjadi `overflow-x: clip` agar sticky header tetap bekerja, meringkas breadcrumb panjang menjadi `... ›`, menyusun kartu metadata `2+1`, memberi pagination daftar peserta dan section list *collapsible*, menambahkan `$assignment->short_title` serta badge status tunggal di tabel pengumpulan mobile, serta menyederhanakan tabel rekap nilai kelas (`grades/course.blade.php`) menjadi baris ringkas yang dapat diklik untuk membuka rincian nilai tiap tugas.
+8. **Standarisasi Bahasa Indonesia, WITA, Error Pages, UX Form, & Clean Look Mobile (`<= 768px`):**  
+   *Keputusan & Alasan:* Aplikasi diseragamkan penuh menggunakan Bahasa Indonesia dengan zona waktu `Asia/Makassar` (**WITA**) dan `Carbon::setLocale('id')`, tombol merusak diberi warna kontras merah muda dan konfirmasi, formulir wajib diberi penanda `*`, aksi Admin pada pengumpulan disamakan menjadi `Lihat →`, notifikasi flash (termasuk umpan balik sukses login dan logout) memakai *floating toast* interaktif, serta dilengkapi 4 halaman error kustom (`403`, `404`, `419`, `500`) dan *empty state* di seluruh halaman daftar. Selain itu, ditambahkan proteksi anti-cache tombol Back (`PreventBackHistory`) dan token sekali pakai pencegah duplikasi form *create* (`PreventsDuplicateFormSubmission`), tombol ikon mata konsisten di seluruh input kata sandi (`<x-password-field>`), serta penghapusan bocoran kata sandi demo pada halaman login publik (`PR #89`; kata sandi akun demo produksi dicatat terpisah pada `docs/deployment.md`). Khusus tampilan layar kecil dan tabel padat (`<= 768px`), dilakukan penyempurnaan di `public/css/style.css` dan Blade: mengganti `overflow-x: hidden` menjadi `overflow-x: clip` agar sticky header tetap bekerja, meringkas breadcrumb panjang menjadi `... ›`, menyusun kartu metadata `2+1`, memberi pagination daftar peserta dan section list *collapsible*, menambahkan `$assignment->short_title` serta badge status tunggal di tabel pengumpulan mobile, serta menyederhanakan tabel rekap nilai kelas (`grades/course.blade.php`) menjadi baris ringkas yang dapat diklik untuk membuka rincian nilai tiap tugas.
 
 ---
 
@@ -388,11 +388,11 @@ Sesuai ketentuan **Bagian 6 Spesifikasi Proyek**, kelompok memutuskan untuk **ko
 Suite pengujian otomatis dijalankan secara terisolasi menggunakan migrasi penuh terhadap **MySQL 8.0** (stack wajib proyek dan GitHub Actions CI):
 
 ```text
-Tests:    110 passed (452 assertions)
-Duration: 13.83s
+Tests:    113 passed (538 assertions)
+Duration: 34.73s
 ```
 
-> **Catatan Teknis Database Uji:** Pada uji coba lokal menggunakan driver SQLite `:memory:`, 107 test lulus dan 3 test yang menguji nilai ENUM baru (`materials.type = 'text'` serta `assignments.status = 'closed'`) terhenti pada `CHECK constraint failed` karena SQLite tidak mendukung `ALTER TABLE MODIFY COLUMN ENUM` (migrasi perluasan ENUM dijalankan khusus untuk driver `mysql`). Ketika seluruh suite dijalankan ulang terhadap **MySQL 8.0** bersih, seluruh **110 test (452 assertions) lulus 100% tanpa kegagalan**.
+> **Catatan Teknis Database Uji:** Pada uji coba lokal menggunakan driver SQLite `:memory:` sebelum penyelarasan akhir, test yang menguji nilai ENUM baru (`materials.type = 'text'` serta `assignments.status = 'closed'`) sempat terhenti pada `CHECK constraint failed` karena SQLite tidak mendukung `ALTER TABLE MODIFY COLUMN ENUM` (migrasi perluasan ENUM dijalankan khusus untuk driver `mysql`). Ketika seluruh suite terkini pasca `PR #89` dan perbaikan regresi dijalankan terhadap **MySQL 8.0** bersih, seluruh **113 test (538 assertions) lulus 100% tanpa kegagalan**.
 
 | Berkas Pengujian | Jumlah Test | Cakupan & Skenario yang Diuji |
 |---|:---:|---|
@@ -402,10 +402,10 @@ Duration: 13.83s
 | `tests/Feature/ApiTest.php` | **11** | Login token Sanctum & validasi kredensial, penolakan `401` tanpa token, `/me`, `/courses` paginated `{data, meta}`, CRUD assignment, assignment `closed` terlihat mahasiswa vs `draft` tersembunyi, upsert nilai (`201` -> `200`), larangan admin menilai via API |
 | `tests/Feature/RubricTieredGradingTest.php` | **11** | Otorisasi kelola rubrik, validasi total bobot wajib `100%`, kalkulasi skor otomatis & transaksi grade, anti-IDOR rincian rubrik, pembersihan `rubric_assessments` saat nilai dihapus, penguncian rubrik sudah dinilai (`isAssessed()`), formula `calculateScore()`, validasi kepemilikan ID kriteria/level asing |
 | `tests/Feature/FileStorageTest.php` | **9** | Penyimpanan di disk privat `local` dengan nama teracak, penolakan ekstensi ilegal & > 5 MB, pembersihan berkas lama saat resubmission/hapus, perhitungan `is_late` server-side, penolakan lewat tenggat jika `allow_late=false`, anti-IDOR download materi & submission, tangkap error upload PHP |
-| `tests/Feature/EnrollmentAndGradingTest.php` | **7** | Materi tipe `text`, enroll/unenroll peserta, hapus nilai (`destroyGrade`) menolak akses tak berhak bahkan saat `grade === null`, paginasi & agregasi pengumpulan dosen, otorisasi & metrik rekap pengumpulan mata kuliah |
+| `tests/Feature/EnrollmentAndGradingTest.php` | **10** | Materi tipe `text`, enroll/unenroll peserta (termasuk multi-select `student_ids[]`), hapus nilai (`destroyGrade`) menolak akses tak berhak bahkan saat `grade === null`, paginasi & agregasi pengumpulan dosen, otorisasi & metrik rekap pengumpulan mata kuliah, header `no-store` & token sekali pakai anti-duplikasi form create (`PR #89`), serta regresi pembaruan tugas (`PUT /assignments/{assignment}`) |
 | `tests/Feature/ProductionAndSeedingIntegrityTest.php` | **2** | Bebas pelanggaran `preventLazyLoading` pada detail pengguna terdaftar admin, serta idempotensi `DatabaseSeeder` memenuhi target minimal spesifikasi (≥100 submission, ≥5 MK, dll.) |
 | `tests/Feature/ExampleTest.php` & `Unit/ExampleTest.php` | **2** | Smoke test root endpoint `/` dan boilerplate unit test |
-| **Total** | **110** | **452 assertions — 100% PASS pada MySQL 8.0** |
+| **Total** | **113** | **538 assertions — 100% PASS pada MySQL 8.0** |
 
 ### 5.2 Uji Otorisasi HTTP & CI Pipeline
 - **Skrip `scripts/test-authz.sh` (Minggu 12):** Menguji 28 skenario HTTP *end-to-end* (dashboard multi-peran, MK, materi, tugas draft, IDOR submission, dan `/users`) dengan hasil **28 Passed, 0 Failed**.
@@ -473,9 +473,9 @@ Aplikasi di-deploy pada **Railway Cloud Platform (PaaS)** dengan pipeline *auto-
 ## 8. Refleksi *(Evaluasi Jujur Proses & Pelajaran Tim)*
 
 ### 8.1 Hal yang Berhasil
-1. **Disiplin Kolaborasi Branch & CI Hijau:** Seluruh anggota bekerja pada branch masing-masing dan hanya melakukan merge ke `main` lewat Pull Request dengan CI MySQL 8.0 yang menjalankan migrasi, seeding, feature test, dan skrip otorisasi. Hingga `PR #85` (`82` merge PR tercatat di riwayat `main`), tidak ada kerusakan fatal yang lolos ke `main` tanpa terdeteksi.
+1. **Disiplin Kolaborasi Branch & CI Hijau:** Seluruh anggota bekerja pada branch masing-masing dan hanya melakukan merge ke `main` lewat Pull Request dengan CI MySQL 8.0 yang menjalankan migrasi, seeding, feature test, dan skrip otorisasi. Ketika audit produksi akhir pasca `PR #89` menemukan celah regresi pada `AssignmentController::update()` yang belum tercakup test, tim langsung menutupnya disertai feature test baru agar tidak terulang.
 2. **Arsitektur Policy & Fitur Diferensiasi yang Bersih:** Pemisahan otorisasi ke 7 berkas Policy dan query scoping menjaga seluruh endpoint aman dari IDOR. Penambahan Fitur Diferensiasi **Rubrik Penilaian Bertingkat** pada 4 tabel baru terbukti tidak mengganggu skema inti maupun test fitur wajib.
-3. **Budaya Verifikasi Berbasis Bukti (Debugbar, Feature Test, & Uji Produksi):** Masalah N+1, error log, dan integrasi akhir tidak hanya ditebak, melainkan diukur langsung dengan Laravel Debugbar (`docs/performa.md`), direkam pada `docs/debugging.md`, dikunci dengan 110 test, serta diuji langsung dari nol di server produksi Railway (`docs/integrasi.md`).
+3. **Budaya Verifikasi Berbasis Bukti (Debugbar, Feature Test, & Uji Produksi):** Masalah N+1, error log, dan integrasi akhir tidak hanya ditebak, melainkan diukur langsung dengan Laravel Debugbar (`docs/performa.md`), direkam pada `docs/debugging.md`, dikunci dengan 113 test, serta diuji langsung dari nol di server produksi Railway (`docs/integrasi.md`).
 
 ### 8.2 Kegagalan, Kesalahan, & Kendala Nyata yang Dialami
 Sebagai evaluasi jujur sepanjang 15 minggu pengerjaan proyek, berikut kesalahan dan kendala nyata yang sempat menghambat tim:
@@ -498,14 +498,14 @@ Sebagai evaluasi jujur sepanjang 15 minggu pengerjaan proyek, berikut kesalahan 
 
 ## 9. Pembagian Kerja
 
-Pembagian tanggung jawab tim disesuaikan secara jujur dengan catatan kontribusi aktual di `README.md` dan keluaran riwayat repositori `git shortlog -sne HEAD` (per 2 Desember 2026):
+Pembagian tanggung jawab tim disesuaikan secara jujur dengan catatan kontribusi aktual di `README.md` dan keluaran riwayat repositori `git shortlog -sne HEAD` (per 10 Desember 2026, HEAD `3096324` pasca `PR #89` sebelum commit penutup regresi & dokumentasi):
 
 | Nama Lengkap | NIM | Akun Git (`git shortlog`) | Total Commit | Bagian Utama yang Dikerjakan |
 |---|---|---|:---:|---|
-| **Chiko Dhiva Pramana** | `10241017` | `chikoci` | **96** | **Project Lead & Arsitektur Sistem:** Autentikasi Web, proteksi *brute force* & *session fixation*, lupa/reset kata sandi, layout utama & dashboard, REST API `/api/v1` Sanctum + API Resources, Dockerfile/entrypoint Railway + guard idempoten seeder, perbaikan N+1 detail pengguna, penyelarasan Web-API & rumus nilai, serta pembersihan kode mati & Pint Minggu 15. |
-| **Bella Alviana** | `10241015` | `BellaAlviana` *(67)* + `lalacantiks` *(1)* | **68** | **Mata Kuliah, Materi Privat & UI/UX:** CRUD & Policy mata kuliah (`CoursePolicy`) dan materi privat (`MaterialPolicy`), Form Request validasi (`StoreCourseRequest`, `UpdateCourseRequest`), komponen lonceng notifikasi & optimisasi query detail kelas, rekap pengumpulan kelas, perbaikan lazy loading detail tugas (`415bf97`), *floating toast* terpusat, judul ringkas (`short_title`), penyederhanaan rekap nilai *expandable*, serta penyesuaian UI/UX Blade & Rubrik Bertingkat (`PR #85`). |
-| **Armansyah** | `10241013` | `Armansyah` *(56)* + `kuahtelor` *(4)* | **60** | **Keamanan, Queue, Cache & Fitur Diferensiasi:** `UserPolicy` & anti *privilege escalation*, dokumen matriks IDOR (`docs/keamanan.md`), skrip `scripts/test-authz.sh`, GitHub Actions CI, event & listener antrean asinkron (`SubmissionGraded`), caching dashboard + invalidasi otomatis, serta implementasi backend & feature test **Rubrik Penilaian Bertingkat**. |
-| **Dawwas Eryansyah Pratama** | `10241019` | `Dawassss` *(37)* + `DawwasErry` *(21)* | **58** | **Tugas, Penilaian, Konsistensi UI & Mobile UX:** CRUD & Policy tugas (`AssignmentPolicy`), alur pengumpulan privat & penilaian (`SubmissionPolicy`, `GradePolicy`), Rekap Nilai Kelas & Transkrip Nilai Saya, indeks komposit performa, halaman error kustom `419`/`500`, konsistensi Bahasa Indonesia & WITA + `Carbon::setLocale('id')`, optimisasi responsivitas mobile (`overflow-x: clip`, breadcrumb elipsis, pagination peserta, collapsible list), review merge PR, uji alur penuh produksi 20 mahasiswa (`docs/integrasi.md`), serta penyusunan laporan akhir. |
+| **Chiko Dhiva Pramana** | `10241017` | `chikoci` | **98** | **Project Lead & Arsitektur Sistem:** Autentikasi Web, proteksi *brute force* & *session fixation*, lupa/reset kata sandi, layout utama & dashboard, REST API `/api/v1` Sanctum + API Resources, Dockerfile/entrypoint Railway + guard idempoten seeder, perbaikan N+1 detail pengguna, penyelarasan Web-API & rumus nilai, perbaikan regresi `AssignmentController::update()` + test penutup, serta pembersihan kode mati & Pint Minggu 15. |
+| **Bella Alviana** | `10241015` | `BellaAlviana` *(73)* + `lalacantiks` *(1)* | **74** | **Mata Kuliah, Materi Privat & UI/UX:** CRUD & Policy mata kuliah (`CoursePolicy`) dan materi privat (`MaterialPolicy`), Form Request validasi (`StoreCourseRequest`, `UpdateCourseRequest`), komponen lonceng notifikasi & optimisasi query detail kelas, multi-select pendaftaran peserta (`PR #87`), rekap pengumpulan kelas, perbaikan lazy loading detail tugas (`415bf97`), *floating toast* terpusat termasuk saat login/logout (`PR #87`), judul ringkas (`short_title`), penyederhanaan rekap nilai *expandable*, review merge PR (`PR #89`), serta penyesuaian UI/UX Blade & Rubrik Bertingkat (`PR #85`). |
+| **Armansyah** | `10241013` | `Armansyah` *(58)* + `kuahtelor` *(4)* | **62** | **Keamanan, Queue, Cache & Fitur Diferensiasi:** `UserPolicy` & anti *privilege escalation*, dokumen matriks IDOR (`docs/keamanan.md`), skrip `scripts/test-authz.sh`, GitHub Actions CI, event & listener antrean asinkron (`SubmissionGraded`), caching dashboard + invalidasi otomatis, catatan M14–M15 (`PR #88`), serta implementasi backend & feature test **Rubrik Penilaian Bertingkat**. |
+| **Dawwas Eryansyah Pratama** | `10241019` | `Dawassss` *(40)* + `DawwasErry` *(22)* | **62** | **Tugas, Penilaian, Konsistensi UI & Mobile UX:** CRUD & Policy tugas (`AssignmentPolicy`), alur pengumpulan privat & penilaian (`SubmissionPolicy`, `GradePolicy`), Rekap Nilai Kelas & Transkrip Nilai Saya, indeks komposit performa, halaman error kustom `419`/`500`, konsistensi Bahasa Indonesia & WITA + `Carbon::setLocale('id')`, optimisasi responsivitas mobile (`overflow-x: clip`, breadcrumb elipsis, pagination peserta, collapsible list), proteksi anti-duplikasi submit (`PreventBackHistory`, `PreventsDuplicateFormSubmission`) & toggle ikon mata password (`PR #89`), review merge PR (`PR #85`, `#87`), uji alur penuh produksi 20 mahasiswa (`docs/integrasi.md`), serta penyusunan laporan akhir. |
 
 > **Catatan Transparansi `git shortlog`:** Pada riwayat repositori terdapat alias nama/email lokal dari perangkat pengembangan yang sama (seperti `Dawassss` & `DawwasErry` untuk Dawwas Eryansyah Pratama; `Armansyah` & `kuahtelor` untuk Armansyah; serta `BellaAlviana` & `lalacantiks` untuk Bella Alviana). Hal ini dicatat terbuka di laporan agar hasil pencocokan `git shortlog` saat asesmen UAS tetap transparan dan dapat diverifikasi melalui alamat surel pada log commit.
 
@@ -519,7 +519,7 @@ Keluaran eksekusi `php artisan test` pada environment testing dengan database My
    PASS  Tests\Unit\ExampleTest (1 test)
    PASS  Tests\Feature\ApiTest (11 tests)
    PASS  Tests\Feature\AuthzTest (42 tests)
-   PASS  Tests\Feature\EnrollmentAndGradingTest (7 tests)
+   PASS  Tests\Feature\EnrollmentAndGradingTest (10 tests)
    PASS  Tests\Feature\ExampleTest (1 test)
    PASS  Tests\Feature\FileStorageTest (9 tests)
    PASS  Tests\Feature\NotificationQueueTest (13 tests)
@@ -527,8 +527,8 @@ Keluaran eksekusi `php artisan test` pada environment testing dengan database My
    PASS  Tests\Feature\ProductionAndSeedingIntegrityTest (2 tests)
    PASS  Tests\Feature\RubricTieredGradingTest (11 tests)
 
-  Tests:    110 passed (452 assertions)
-  Duration: 13.83s
+  Tests:    113 passed (538 assertions)
+  Duration: 34.73s
 ```
 
 ### Lampiran B — Tangkapan Layar Implementasi Produksi, Keamanan, CI, & Dokumentasi Pendukung
